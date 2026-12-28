@@ -41,5 +41,8 @@
     "testMatch": [
       "**/tests/**/*.test.js"
     ]
+  },
+  "overrides": {
+    "gcp-metadata": "8.1.2"
   }
 }
