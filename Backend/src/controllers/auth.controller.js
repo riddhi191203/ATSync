@@ -2,6 +2,12 @@ const userModel = require("../models/user.model")
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
+const mongoose = require("mongoose")
+const { isValidEmail, isValidName, normalizeEmail, passwordMessage } = require("../utils/validators")
+const { sendPasswordResetEmail } = require("../utils/mailer")
+
+// Emails are matched ignoring upper/lower case so "A@x.com" and "a@x.com" are one account.
+const caseInsensitive = { locale: "en", strength: 2 }
 
 const normalizeOrigin = (value = "") => value.trim().replace(/\/+$/, "").toLowerCase()
 const isLocalOrigin = (origin = "") => {
@@ -39,17 +45,36 @@ const getCookieOptions = (req) => {
  */
 async function registerUserController(req, res) {
 
-    const { username, email, password } = req.body
+    const { username, email: rawEmail, password } = req.body
 
-    if (!username || !email || !password) {
+    if (!username || !rawEmail || !password) {
         return res.status(400).json({
             message: "Please provide username, email and password"
         })
     }
 
+    if (!isValidName(username)) {
+        return res.status(400).json({
+            message: "Name must be 2-40 characters and use only letters, numbers, spaces and . _ ' -"
+        })
+    }
+
+    if (!isValidEmail(rawEmail)) {
+        return res.status(400).json({
+            message: "Please enter a valid email address."
+        })
+    }
+
+    const passwordIssue = passwordMessage(password)
+    if (passwordIssue) {
+        return res.status(400).json({ message: passwordIssue })
+    }
+
+    const email = normalizeEmail(rawEmail)
+
     const isUserAlreadyExists = await userModel.findOne({
-        $or: [ { username }, { email } ]
-    })
+        $or: [ { username: username.trim() }, { email } ]
+    }).collation(caseInsensitive)
 
     if (isUserAlreadyExists) {
         return res.status(400).json({
@@ -60,7 +85,7 @@ async function registerUserController(req, res) {
     const hash = await bcrypt.hash(password, 10)
 
     const user = await userModel.create({
-        username,
+        username: username.trim(),
         email,
         password: hash
     })
@@ -96,7 +121,14 @@ async function loginUserController(req, res) {
 
     const { email, password } = req.body
 
-    const user = await userModel.findOne({ email })
+    // Reject objects/arrays so the value can never be used as a database operator.
+    if (typeof email !== "string" || typeof password !== "string") {
+        return res.status(400).json({
+            message: "Email and password are required"
+        })
+    }
+
+    const user = await userModel.findOne({ email: normalizeEmail(email) }).collation(caseInsensitive)
 
     if (!user) {
         return res.status(400).json({
@@ -159,7 +191,11 @@ async function getMeController(req, res) {
 
     const user = await userModel.findById(req.user.id)
 
-
+    if (!user) {
+        return res.status(401).json({
+            message: "Account no longer exists."
+        })
+    }
 
     res.status(200).json({
         message: "User details fetched successfully",
@@ -181,20 +217,23 @@ async function forgotPasswordController(req, res) {
     try {
         const { email } = req.body
 
-        if (!email) {
+        if (!isValidEmail(email)) {
             return res.status(400).json({
-                message: "Please provide an email address"
+                message: "Please enter a valid email address."
             })
         }
 
-        const user = await userModel.findOne({ email })
+        // The answer is always the same, so nobody can use this form to find out who has an account.
+        const genericReply = {
+            message: "If an account exists for this email, a password reset link has been sent."
+        }
+
+        const user = await userModel.findOne({ email: normalizeEmail(email) }).collation(caseInsensitive)
         if (!user) {
-            return res.status(400).json({
-                message: "No account found with this email address"
-            })
+            return res.status(200).json(genericReply)
         }
 
-        // Generate single-use token by incorporating the current hashed password
+        // Single-use token: it is signed with the current password hash, so it stops working once the password changes.
         const secret = process.env.JWT_SECRET + user.password
         const token = jwt.sign(
             { id: user._id, email: user.email },
@@ -202,17 +241,16 @@ async function forgotPasswordController(req, res) {
             { expiresIn: "15m" }
         )
 
-        // Build reset link using VITE_API_URL or CLIENT_URL or fallback
-        const clientUrl = process.env.CLIENT_URL || "http://localhost:5173"
+        const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").split(",")[0].trim().replace(/\/+$/, "")
         const resetLink = `${clientUrl}/reset-password/${user._id}/${token}`
 
-        console.log(`[DEVELOPMENT HELP] Reset Link for ${email}: ${resetLink}`)
+        try {
+            await sendPasswordResetEmail(user.email, resetLink)
+        } catch (mailError) {
+            console.error("Could not send reset email:", mailError.message)
+        }
 
-        res.status(200).json({
-            message: "Password reset link generated successfully",
-            resetLink,
-            token
-        })
+        return res.status(200).json(genericReply)
     } catch (err) {
         console.error(err)
         res.status(500).json({
@@ -236,11 +274,20 @@ async function resetPasswordController(req, res) {
             })
         }
 
+        const passwordIssue = passwordMessage(newPassword)
+        if (passwordIssue) {
+            return res.status(400).json({ message: passwordIssue })
+        }
+
+        const invalidLink = { message: "Invalid or expired password reset token" }
+
+        if (typeof token !== "string" || !mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json(invalidLink)
+        }
+
         const user = await userModel.findById(userId)
         if (!user) {
-            return res.status(400).json({
-                message: "User not found"
-            })
+            return res.status(400).json(invalidLink)
         }
 
         // Verify token using the user's password hash in the secret

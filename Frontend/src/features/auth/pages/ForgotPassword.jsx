@@ -2,6 +2,8 @@ import React, { useState } from "react"
 import { Link } from "react-router"
 import { forgotPassword } from "../services/auth.api"
 import { useSeo } from "../../../shared/seo/useSeo"
+import { validateEmail } from "../../../lib/validators"
+import FormError from "../components/FormError"
 
 const ForgotPassword = () => {
     useSeo({
@@ -15,24 +17,25 @@ const ForgotPassword = () => {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const [successMsg, setSuccessMsg] = useState("")
-    const [testResetLink, setTestResetLink] = useState("")
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        setLoading(true)
         setError("")
         setSuccessMsg("")
-        setTestResetLink("")
+
+        const emailProblem = validateEmail(email)
+        if (emailProblem) {
+            setError(emailProblem)
+            return
+        }
+
+        setLoading(true)
 
         try {
-            const data = await forgotPassword({ email })
-            setSuccessMsg("A password reset link has been generated.")
-            if (data.resetLink) {
-                const url = new URL(data.resetLink)
-                setTestResetLink(url.pathname)
-            }
+            const data = await forgotPassword({ email: email.trim() })
+            setSuccessMsg(data.message || "If an account exists for this email, a password reset link has been sent.")
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to generate password reset request.")
+            setError(err.response?.data?.message || "Could not send the reset link. Please try again.")
         } finally {
             setLoading(false)
         }
@@ -53,7 +56,7 @@ const ForgotPassword = () => {
                 </div>
 
                 <div className="relative z-20 flex h-full flex-col justify-between p-14">
-                    <Link to="/" className="text-4xl font-black tracking-tight text-white">
+                    <Link to="/" className="text-3xl font-black tracking-tight text-white">
                         ATSync AI
                     </Link>
 
@@ -64,10 +67,10 @@ const ForgotPassword = () => {
                             </span>
                             Account Recovery
                         </div>
-                        <h1 className="text-6xl font-black leading-[1.05] tracking-tight text-white">
+                        <h1 className="text-4xl xl:text-5xl font-black leading-[1.1] tracking-tight text-white">
                             Recover Your Account Access
                         </h1>
-                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+                        <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
                             Provide your registered email address, and we will help you establish a new secure login.
                         </p>
                     </div>
@@ -85,11 +88,11 @@ const ForgotPassword = () => {
                     </div>
 
                     {/* Header */}
-                    <div className="mb-10">
+                    <div className="mb-7">
                         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-sky-300">
                             Reset Password
                         </div>
-                        <h2 className="text-4xl font-black tracking-tight text-white">
+                        <h2 className="text-3xl font-black tracking-tight text-white">
                             Forgot Password?
                         </h2>
                         <p className="mt-3 text-slate-400">
@@ -106,24 +109,9 @@ const ForgotPassword = () => {
                                 </div>
                             </div>
 
-                            {testResetLink && (
-                                <div className="rounded-2xl border border-sky-500/30 bg-[#0f172a] p-6 space-y-4 shadow-2xl">
-                                    <div className="flex items-center gap-2 text-sky-400">
-                                        <span className="material-symbols-outlined text-[20px]">terminal</span>
-                                        <span className="text-xs font-bold uppercase tracking-wider">Dev Test Assistance</span>
-                                    </div>
-                                    <p className="text-sm text-slate-300">
-                                        Since no SMTP email server is configured in development, you can reset your password directly by clicking below:
-                                    </p>
-                                    <Link
-                                        to={testResetLink}
-                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 py-3 font-semibold text-white transition hover:bg-sky-400"
-                                    >
-                                        <span>Proceed to Reset Password</span>
-                                        <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                                    </Link>
-                                </div>
-                            )}
+                            <p className="text-sm text-slate-400">
+                                Check your inbox, and your spam folder too. The link works for 15 minutes.
+                            </p>
 
                             <div className="text-center">
                                 <Link to="/login" className="text-sm font-semibold text-sky-400 hover:text-sky-300">
@@ -132,9 +120,9 @@ const ForgotPassword = () => {
                             </div>
                         </div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="space-y-5">
+                        <form onSubmit={handleSubmit} noValidate className="space-y-4">
                             <div>
-                                <label htmlFor="email" className="mb-2 block text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+                                <label htmlFor="email" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                     Email Address
                                 </label>
                                 <input
@@ -144,22 +132,18 @@ const ForgotPassword = () => {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
-                                    className="w-full rounded-2xl border border-slate-800 bg-[#0f172a] px-5 py-4 text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                    className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
                                 />
                             </div>
 
-                            {error && (
-                                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
-                                    {error}
-                                </div>
-                            )}
+                            <FormError message={error} />
 
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-sky-500 py-4 font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+                                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-sky-500 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
                             >
-                                <span>{loading ? "Generating Link..." : "Send Reset Link"}</span>
+                                <span>{loading ? "Sending..." : "Send Reset Link"}</span>
                                 {!loading && (
                                     <span className="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">
                                         arrow_forward

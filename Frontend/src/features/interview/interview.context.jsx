@@ -1,3 +1,5 @@
+// The context object and its provider live together on purpose (tiny file).
+/* eslint-disable react-refresh/only-export-components */
 import { createContext,useState } from "react";
 
 

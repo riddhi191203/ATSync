@@ -2,6 +2,10 @@ import React, { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { resetPassword } from "../services/auth.api"
 import { useSeo } from "../../../shared/seo/useSeo"
+import { validatePassword } from "../../../lib/validators"
+import FormError from "../components/FormError"
+import PasswordInput from "../components/PasswordInput"
+import PasswordChecklist from "../components/PasswordChecklist"
 
 const ResetPassword = () => {
     useSeo({
@@ -22,6 +26,12 @@ const ResetPassword = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        const passwordProblem = validatePassword(password)
+        if (passwordProblem) {
+            setError(passwordProblem)
+            return
+        }
 
         if (password !== confirmPassword) {
             setError("Passwords do not match.")
@@ -60,7 +70,7 @@ const ResetPassword = () => {
                 </div>
 
                 <div className="relative z-20 flex h-full flex-col justify-between p-14">
-                    <Link to="/" className="text-4xl font-black tracking-tight text-white">
+                    <Link to="/" className="text-3xl font-black tracking-tight text-white">
                         ATSync AI
                     </Link>
 
@@ -71,10 +81,10 @@ const ResetPassword = () => {
                             </span>
                             Password Configuration
                         </div>
-                        <h1 className="text-6xl font-black leading-[1.05] tracking-tight text-white">
+                        <h1 className="text-4xl xl:text-5xl font-black leading-[1.1] tracking-tight text-white">
                             Establish a New Secure Password
                         </h1>
-                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+                        <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
                             Input a new combination of characters to protect your account. Make sure it is strong and easy to recall.
                         </p>
                     </div>
@@ -92,11 +102,11 @@ const ResetPassword = () => {
                     </div>
 
                     {/* Header */}
-                    <div className="mb-10">
+                    <div className="mb-7">
                         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-sky-300">
                             New Password
                         </div>
-                        <h2 className="text-4xl font-black tracking-tight text-white">
+                        <h2 className="text-3xl font-black tracking-tight text-white">
                             Create New Password
                         </h2>
                         <p className="mt-3 text-slate-400">
@@ -121,36 +131,37 @@ const ResetPassword = () => {
                             </Link>
                         </div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="space-y-5">
+                        <form onSubmit={handleSubmit} noValidate className="space-y-4">
                             {/* Password */}
                             <div>
-                                <label htmlFor="pass" className="mb-2 block text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+                                <label htmlFor="pass" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                     New Password
                                 </label>
-                                <input
+                                <PasswordInput
                                     id="pass"
-                                    type="password"
-                                    placeholder="••••••••"
+                                    autoComplete="new-password"
+                                    placeholder="Create a strong password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
-                                    className="w-full rounded-2xl border border-slate-800 bg-[#0f172a] px-5 py-4 text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                    className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
                                 />
+                                <PasswordChecklist value={password} />
                             </div>
 
                             {/* Confirm Password */}
                             <div>
-                                <label htmlFor="confirm" className="mb-2 block text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+                                <label htmlFor="confirm" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                     Confirm New Password
                                 </label>
-                                <input
+                                <PasswordInput
                                     id="confirm"
-                                    type="password"
-                                    placeholder="••••••••"
+                                    autoComplete="new-password"
+                                    placeholder="Repeat the new password"
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     required
-                                    className="w-full rounded-2xl border border-slate-800 bg-[#0f172a] px-5 py-4 text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                    className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
                                 />
                             </div>
 
@@ -163,7 +174,7 @@ const ResetPassword = () => {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-sky-500 py-4 font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+                                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-sky-500 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
                             >
                                 <span>{loading ? "Resetting Password..." : "Update Password"}</span>
                                 {!loading && (

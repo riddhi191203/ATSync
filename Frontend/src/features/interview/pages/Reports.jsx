@@ -22,7 +22,8 @@ const Reports = () => {
 
     const filteredReports = (reports || [])
         .filter((report) => {
-            const query = searchQuery.toLowerCase()
+            const query = searchQuery.trim().toLowerCase()
+            if (!query) return true
             return (
                 report?.title?.toLowerCase().includes(query) ||
                 report?.company?.toLowerCase().includes(query)
@@ -167,7 +168,7 @@ const Reports = () => {
 
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                             <div>
-                                <h1 className="text-4xl font-black tracking-tight text-white sm:text-5xl">
+                                <h1 className="text-4xl font-black tracking-tight text-white sm:text-3xl">
                                     All Reports
                                 </h1>
                                 <p className="mt-2 text-slate-400 max-w-xl">
@@ -222,16 +223,18 @@ const Reports = () => {
                                 <div
                                     key={report._id}
                                     onClick={() => navigate(`/interview/${report._id}`)}
-                                    className="group cursor-pointer rounded-3xl border border-slate-800 bg-[#0f172a] p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-2xl"
+                                    className="group cursor-pointer rounded-2xl border border-slate-800 bg-[#0f172a] p-5 shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-2xl"
                                 >
                                     <div className="mb-4 flex items-start justify-between gap-4">
                                         <div className="min-w-0">
-                                            <h3 className="text-lg font-bold text-white group-hover:text-sky-300 transition line-clamp-1">
+                                            <h3 className="text-base font-semibold leading-snug text-white group-hover:text-sky-300 transition line-clamp-2">
                                                 {report.title || "Untitled Role"}
                                             </h3>
-                                            <p className="text-xs text-slate-400 mt-1 line-clamp-1">
-                                                {report.company || "Not specified"}
-                                            </p>
+                                            {report.company && (
+                                                <p className="text-xs text-slate-400 mt-1 line-clamp-1">
+                                                    {report.company}
+                                                </p>
+                                            )}
                                         </div>
 
                                         <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-black ${getScoreColor(report.matchScore)}`}>
@@ -271,7 +274,7 @@ const Reports = () => {
                         </div>
                     ) : (
                         <div className="rounded-3xl border border-dashed border-slate-800 p-12 text-center max-w-md mx-auto space-y-4">
-                            <span className="material-symbols-outlined text-5xl text-slate-600">folder_open</span>
+                            <span className="material-symbols-outlined text-3xl text-slate-600">folder_open</span>
                             <h3 className="text-xl font-bold text-white">No Reports Found</h3>
                             <p className="text-sm text-slate-400 leading-relaxed">
                                 {searchQuery ? "No reports match your search query. Try adjusting your terms." : "You haven't generated any resume analysis reports yet. Upload a resume to get started!"}

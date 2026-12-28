@@ -51,7 +51,7 @@ export const useAuth = () => {
             await logout()
             setUser(null)
             clearAuthToken()
-        } catch (err) {
+        } catch {
             setUser(null)
             clearAuthToken()
         } finally {
@@ -66,7 +66,7 @@ export const useAuth = () => {
 
                 const data = await getMe()
                 setUser(data.user)
-            } catch (err) {
+            } catch {
                 clearAuthToken()
                 setUser(null)
             } finally {

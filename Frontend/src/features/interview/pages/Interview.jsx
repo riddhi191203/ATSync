@@ -1,26 +1,9 @@
 import React, { useEffect, useRef, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
-
-const FALLBACK_QUOTES = [
-  {
-    content:
-      "Success is where preparation and opportunity meet.",
-    author: "Bobby Unser",
-  },
-  {
-    content:
-      "Quality means doing it right when no one is looking.",
-    author: "Henry Ford",
-  },
-  {
-    content:
-      "Well done is better than well said.",
-    author: "Benjamin Franklin",
-  },
-]
+import NextStepsCard from "../components/NextStepsCard"
 
 const NAV_ITEMS = [
   {
@@ -169,9 +152,6 @@ const Interview = () => {
   const { interviewId } =
     useParams()
 
-  const navigate =
-    useNavigate()
-
   const {
     report,
     getReportById,
@@ -196,14 +176,6 @@ const Interview = () => {
   const [activeTab, setActiveTab] =
     useState("technical")
 
-  const [quote, setQuote] =
-    useState(
-      FALLBACK_QUOTES[0]
-    )
-
-  const [quoteLoading, setQuoteLoading] =
-    useState(false)
-
   const userMenuRef =
     useRef()
 
@@ -219,44 +191,6 @@ const Interview = () => {
       )
     }
   }, [interviewId])
-
-  const fetchQuote =
-    async () => {
-      setQuoteLoading(true)
-
-      try {
-        const response =
-          await fetch(
-            "https://dummyjson.com/quotes/random"
-          )
-
-        const data =
-          await response.json()
-
-        setQuote({
-          content:
-            data.quote,
-          author:
-            data.author,
-        })
-      } catch {
-        const random =
-          FALLBACK_QUOTES[
-            Math.floor(
-              Math.random() *
-                FALLBACK_QUOTES.length
-            )
-          ]
-
-        setQuote(random)
-      } finally {
-        setQuoteLoading(false)
-      }
-    }
-
-  useEffect(() => {
-    fetchQuote()
-  }, [])
 
   useEffect(() => {
     const handleOutside =
@@ -291,7 +225,7 @@ const Interview = () => {
         <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-sky-500 border-t-transparent"></div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+            <h1 className="text-xl sm:text-xl font-semibold text-white leading-snug">
               ATSync AI is preparing your interview dashboard...
             </h1>
             <p className="mt-2 text-sm text-slate-400">
@@ -405,8 +339,16 @@ const Interview = () => {
         {/* HEADER */}
         <section className="mb-12">
           <div className="mb-5 flex items-center gap-3">
+            <Link
+              to="/reports"
+              className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 transition hover:text-sky-300"
+            >
+              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+              All reports
+            </Link>
+
             <span className="text-xs uppercase tracking-[0.2em] text-sky-400">
-              Interview Dashboard
+              / Interview Dashboard
             </span>
 
             <div className="h-px flex-1 bg-slate-800"></div>
@@ -414,7 +356,7 @@ const Interview = () => {
 
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div>
-              <h1 className="text-3xl sm:text-4xl md:text-6xl font-black leading-tight tracking-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold leading-tight tracking-tight">
                 {
                   report.title
                 }
@@ -501,12 +443,12 @@ const Interview = () => {
         {/* LAYOUT */}
         <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
           {/* MAIN */}
-          <div className="rounded-3xl border border-slate-800 bg-[#0f172a] p-8 shadow-2xl">
+          <div className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
             {activeTab !==
             "roadmap" ? (
               <>
                 <div className="mb-8 flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-white">
+                  <h2 className="text-xl font-semibold text-white">
                     {activeTab.charAt(
                       0
                     ).toUpperCase() +
@@ -553,7 +495,7 @@ const Interview = () => {
             ) : (
               <>
                 <div className="mb-8 flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-white">
+                  <h2 className="text-xl font-semibold text-white">
                     Preparation Roadmap
                   </h2>
 
@@ -590,7 +532,7 @@ const Interview = () => {
           {/* SIDEBAR */}
           <aside className="space-y-8">
             {/* MATCH SCORE */}
-            <section className="overflow-hidden rounded-[32px] border border-slate-800 bg-[#071226] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+            <section className="overflow-hidden rounded-[32px] border border-slate-800 bg-[#071226] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
               {/* HEADER */}
               <div className="mb-8 flex items-center justify-between">
                 <h3 className="text-3xl font-black tracking-tight text-white">
@@ -683,7 +625,7 @@ const Interview = () => {
             </section>
 
             {/* SKILL GAPS */}
-            <section className="rounded-3xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
+            <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
               <div className="mb-5 flex items-center justify-between">
                 <h3 className="text-lg font-bold text-white">
                   Skill Gaps
@@ -720,45 +662,10 @@ const Interview = () => {
               </div>
             </section>
 
-            {/* QUOTE */}
-            <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
-              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 via-cyan-400 to-sky-500"></div>
-
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-xs uppercase tracking-[0.2em] text-sky-400">
-                  AI Insight
-                </span>
-
-                <button
-                  onClick={
-                    fetchQuote
-                  }
-                  disabled={
-                    quoteLoading
-                  }
-                  className="text-sm text-slate-500 transition hover:text-white"
-                >
-                  {quoteLoading
-                    ? "Loading..."
-                    : "Refresh"}
-                </button>
-              </div>
-
-              <p className="text-lg leading-relaxed text-slate-200">
-                "
-                {
-                  quote.content
-                }
-                "
-              </p>
-
-              <p className="mt-5 text-sm text-slate-500">
-                —{" "}
-                {
-                  quote.author
-                }
-              </p>
-            </section>
+            <NextStepsCard
+              report={report}
+              onOpenRoadmap={() => setActiveTab("roadmap")}
+            />
           </aside>
         </div>
       </main>

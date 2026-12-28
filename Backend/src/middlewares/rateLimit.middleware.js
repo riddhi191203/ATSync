@@ -1,0 +1,27 @@
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit")
+
+const byUserOrIp = (req) => (req.user?.id ? `user:${req.user.id}` : ipKeyGenerator(req.ip))
+
+const tooMany = (message) => (req, res) => res.status(429).json({ message })
+
+// Every AI call costs money, so each user gets a small hourly budget.
+const aiLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: Number(process.env.AI_RATE_LIMIT) || 10,
+    keyGenerator: byUserOrIp,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: tooMany("You have reached the hourly limit for AI requests. Please try again later.")
+})
+
+// Slows down password guessing and sign-up spam.
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: Number(process.env.AUTH_RATE_LIMIT) || 30,
+    keyGenerator: byUserOrIp,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: tooMany("Too many attempts. Please wait a few minutes and try again.")
+})
+
+module.exports = { aiLimiter, authLimiter }
