@@ -1,23 +1,12 @@
-import React, { useEffect, useRef, useState } from "react"
-import { useNavigate } from "react-router"
+import React, { useState } from "react"
+import { Link, useNavigate } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
+import ProgressCard from "../components/ProgressCard"
 
-const FALLBACK_QUOTES = [
-  {
-    content: "Success is where preparation and opportunity meet.",
-    author: "Bobby Unser",
-  },
-  {
-    content: "Well done is better than well said.",
-    author: "Benjamin Franklin",
-  },
-  {
-    content: "Quality means doing it right when no one is looking.",
-    author: "Henry Ford",
-  },
-]
+const MAX_RESUME_BYTES = 5 * 1024 * 1024
+const RECENT_LIMIT = 5
 
 const Home = () => {
   useSeo({
@@ -43,7 +32,7 @@ const Home = () => {
   const { loading, generateReport, reports } =
     useInterview()
 
-  const resumeInputRef = useRef()
+  const [resumeFile, setResumeFile] = useState(null)
 
   const [jobDescription, setJobDescription] =
     useState("")
@@ -54,13 +43,6 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState("")
 
   const [submitError, setSubmitError] = useState("")
-
-  const [quote, setQuote] = useState(
-    FALLBACK_QUOTES[0]
-  )
-
-  const [quoteLoading, setQuoteLoading] =
-    useState(false)
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -76,7 +58,9 @@ const Home = () => {
 
   const filteredReports = (reports || []).filter(
     (report) => {
-      const query = searchQuery.toLowerCase()
+      const query = searchQuery.trim().toLowerCase()
+
+      if (!query) return true
 
       return (
         report?.title
@@ -89,47 +73,28 @@ const Home = () => {
     }
   )
 
-  const fetchQuote = async () => {
-    setQuoteLoading(true)
+  const chooseResume = (file) => {
+    if (!file) return
 
-    try {
-      const response = await fetch(
-        "https://dummyjson.com/quotes/random"
-      )
+    const isPdf =
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf")
 
-      const data = await response.json()
-
-      setQuote({
-        content:
-          data?.quote ||
-          FALLBACK_QUOTES[0].content,
-        author:
-          data?.author ||
-          FALLBACK_QUOTES[0].author,
-      })
-    } catch (error) {
-      const random =
-        FALLBACK_QUOTES[
-          Math.floor(
-            Math.random() *
-              FALLBACK_QUOTES.length
-          )
-        ]
-
-      setQuote(random)
-    } finally {
-      setQuoteLoading(false)
+    if (!isPdf) {
+      setSubmitError("Only PDF resumes are supported.")
+      return
     }
+
+    if (file.size > MAX_RESUME_BYTES) {
+      setSubmitError("That PDF is larger than 5 MB.")
+      return
+    }
+
+    setSubmitError("")
+    setResumeFile(file)
   }
 
-  useEffect(() => {
-    fetchQuote()
-  }, [])
-
   const handleGenerateReport = async () => {
-    const resumeFile =
-      resumeInputRef.current?.files?.[0]
-
     setSubmitError("")
 
     if (!jobDescription.trim()) {
@@ -173,7 +138,7 @@ const Home = () => {
         <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-sky-500 border-t-transparent"></div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+            <h1 className="text-xl sm:text-lg font-semibold text-white leading-snug">
               ATSync AI is analyzing your resume...
             </h1>
             <p className="mt-2 text-sm text-slate-400">
@@ -312,7 +277,7 @@ const Home = () => {
 
           <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
             <div>
-              <h1 className="text-4xl xs:text-5xl font-black leading-tight tracking-tight text-white md:text-6xl">
+              <h1 className="text-4xl xs:text-4xl font-black leading-tight tracking-tight text-white md:text-4xl">
                 Analyze Your <br />
                 Resume With AI.
               </h1>
@@ -326,32 +291,7 @@ const Home = () => {
               </p>
             </div>
 
-            {/* Quote */}
-            <div className="w-full max-w-sm rounded-3xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm font-semibold uppercase tracking-widest text-sky-400">
-                  AI Insight
-                </span>
-
-                <button
-                  onClick={fetchQuote}
-                  disabled={quoteLoading}
-                  className="text-sm font-medium text-slate-400 hover:text-white"
-                >
-                  {quoteLoading
-                    ? "Loading..."
-                    : "Refresh"}
-                </button>
-              </div>
-
-              <p className="text-lg leading-relaxed text-slate-200">
-                "{quote.content}"
-              </p>
-
-              <p className="mt-4 text-sm text-slate-500">
-                — {quote.author}
-              </p>
-            </div>
+            <ProgressCard reports={reports} />
           </div>
         </section>
 
@@ -360,9 +300,9 @@ const Home = () => {
           {/* Left */}
           <div>
             {/* Job Description */}
-            <section className="mb-8 rounded-3xl border border-slate-800 bg-[#0f172a] p-8 shadow-2xl">
+            <section className="mb-8 rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-xl shadow-black/20">
               <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-white">
+                <h2 className="text-lg font-semibold text-white">
                   Job Description
                 </h2>
 
@@ -372,7 +312,7 @@ const Home = () => {
               </div>
 
               <textarea
-                rows={10}
+                rows={6}
                 value={jobDescription}
                 onChange={(e) =>
                   setJobDescription(
@@ -380,7 +320,7 @@ const Home = () => {
                   )
                 }
                 placeholder="Paste job description here..."
-                className="w-full rounded-2xl border border-slate-700 bg-[#020617] p-4 sm:p-5 text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
+                className="w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
               />
 
               <div className="mt-3 flex justify-between text-xs text-slate-500">
@@ -398,33 +338,53 @@ const Home = () => {
             </section>
 
             {/* Resume */}
-            <section className="rounded-3xl border border-slate-800 bg-[#0f172a] p-8 shadow-2xl">
-              <h2 className="mb-6 text-2xl font-bold text-white">
+            <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-xl shadow-black/20">
+              <h2 className="mb-4 text-lg font-semibold text-white">
                 Upload Resume
               </h2>
 
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-700 bg-[#020617] p-6 sm:p-12 transition hover:border-sky-500 hover:bg-slate-900">
-                <span className="material-symbols-outlined mb-4 text-5xl text-sky-400">
-                  upload_file
+              <label
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  chooseResume(e.dataTransfer.files?.[0])
+                }}
+                className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-[#020617] p-6 sm:p-8 transition hover:border-sky-500 hover:bg-slate-900"
+              >
+                <span className="material-symbols-outlined mb-4 text-4xl text-sky-400">
+                  {resumeFile ? "task" : "upload_file"}
                 </span>
 
-                <p className="font-semibold text-white">
-                  {resumeInputRef.current
-                    ?.files?.[0]?.name ||
-                    "Upload PDF Resume"}
+                <p className="max-w-full truncate font-semibold text-white">
+                  {resumeFile ? resumeFile.name : "Upload or drop a PDF resume"}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  PDF only • Max 5MB
+                  {resumeFile
+                    ? `${(resumeFile.size / 1024).toFixed(0)} KB - click to change`
+                    : "PDF only • Max 5MB"}
                 </p>
 
                 <input
-                  ref={resumeInputRef}
                   type="file"
-                  accept=".pdf"
+                  accept=".pdf,application/pdf"
                   className="hidden"
+                  onChange={(e) => {
+                    chooseResume(e.target.files?.[0])
+                    e.target.value = ""
+                  }}
                 />
               </label>
+
+              {resumeFile && (
+                <button
+                  type="button"
+                  onClick={() => setResumeFile(null)}
+                  className="mt-3 text-sm font-medium text-slate-400 transition hover:text-rose-400 cursor-pointer"
+                >
+                  Remove file
+                </button>
+              )}
 
               <div className="my-6 flex items-center gap-4">
                 <div className="h-px flex-1 bg-slate-800"></div>
@@ -445,7 +405,7 @@ const Home = () => {
                   )
                 }
                 placeholder="Quick candidate summary..."
-                className="w-full rounded-2xl border border-slate-700 bg-[#020617] p-4 text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
+                className="w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
               />
 
               {submitError && (
@@ -458,7 +418,7 @@ const Home = () => {
                 onClick={
                   handleGenerateReport
                 }
-                className="mt-8 w-full rounded-2xl bg-sky-500 px-6 py-4 font-semibold text-white shadow-lg shadow-sky-500/20 transition-all duration-300 hover:bg-sky-400"
+                className="mt-6 w-full rounded-xl bg-sky-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition-all duration-300 hover:bg-sky-400"
               >
                 Analyze Resume →
               </button>
@@ -467,24 +427,21 @@ const Home = () => {
 
           {/* Sidebar */}
           <aside>
-            <section className="rounded-3xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
+            <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-5 shadow-xl shadow-black/20">
               <div className="mb-5 flex items-center justify-between">
-                <h3 className="text-xl font-bold text-white">
+                <h3 className="text-base font-semibold text-white">
                   Recent Reports
                 </h3>
 
                 <span className="text-sm text-slate-500">
-                  {
-                    filteredReports.length
-                  }{" "}
-                  items
+                  {Math.min(filteredReports.length, RECENT_LIMIT)} of {filteredReports.length}
                 </span>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-2.5">
                 {filteredReports.length >
                 0 ? (
-                  filteredReports.map(
+                  filteredReports.slice(0, RECENT_LIMIT).map(
                     (report) => (
                       <div
                         key={
@@ -495,10 +452,10 @@ const Home = () => {
                             `/interview/${report._id}`
                           )
                         }
-                        className="cursor-pointer rounded-2xl border border-slate-700 bg-[#020617] p-4 transition hover:border-sky-500"
+                        className="cursor-pointer rounded-xl border border-slate-800 bg-[#020617] p-3.5 transition hover:border-sky-500/60"
                       >
                         <div className="mb-2 flex items-center justify-between">
-                          <h4 className="font-semibold text-white">
+                          <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-white">
                             {report.title ||
                               "Untitled"}
                           </h4>
@@ -525,6 +482,15 @@ const Home = () => {
                   </div>
                 )}
               </div>
+
+              {filteredReports.length > RECENT_LIMIT && (
+                <Link
+                  to="/reports"
+                  className="mt-5 block rounded-xl border border-slate-700 py-3 text-center text-sm font-semibold text-sky-400 transition hover:border-sky-500 hover:bg-slate-900"
+                >
+                  View all {filteredReports.length} reports →
+                </Link>
+              )}
             </section>
           </aside>
         </div>

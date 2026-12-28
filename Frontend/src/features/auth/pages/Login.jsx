@@ -2,6 +2,9 @@ import React, { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useAuth } from "../hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
+import { validateEmail } from "../../../lib/validators"
+import FormError from "../components/FormError"
+import PasswordInput from "../components/PasswordInput"
 
 const Login = () => {
     useSeo({
@@ -26,15 +29,28 @@ const Login = () => {
 
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [error, setError] = useState("")
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        setError("")
+
+        const emailProblem = validateEmail(email)
+        if (emailProblem) {
+            setError(emailProblem)
+            return
+        }
+
+        if (!password) {
+            setError("Please enter your password.")
+            return
+        }
 
         try {
             await handleLogin({ email, password })
             navigate("/")
-        } catch (error) {
-            console.error(error)
+        } catch (err) {
+            setError(err.response?.data?.message || "Could not sign in. Please check your connection and try again.")
         }
     }
 
@@ -79,7 +95,7 @@ const Login = () => {
                 <div className="relative z-20 flex h-full flex-col justify-between p-14">
                     <Link
                         to="/"
-                        className="text-4xl font-black tracking-tight text-white"
+                        className="text-3xl font-black tracking-tight text-white"
                     >
                         ATSync AI
                     </Link>
@@ -93,29 +109,29 @@ const Login = () => {
                             AI-Powered Career Intelligence
                         </div>
 
-                        <h1 className="text-6xl font-black leading-[1.05] tracking-tight text-white">
+                        <h1 className="text-4xl xl:text-5xl font-black leading-[1.1] tracking-tight text-white">
                             Smarter Resume Analysis For Modern Careers
                         </h1>
 
-                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+                        <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
                             Improve ATS scores, discover skill gaps, generate
                             interview questions, and optimize your career journey
                             using advanced AI insights.
                         </p>
 
                         <div className="mt-10 flex flex-wrap gap-4">
-                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-5 py-4 backdrop-blur-xl">
-                                <p className="text-3xl font-black text-white">
-                                    95%
+                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-4 py-3 backdrop-blur-xl">
+                                <p className="text-2xl font-black text-white">
+                                    ATS
                                 </p>
 
                                 <p className="mt-1 text-sm text-slate-400">
-                                    ATS Accuracy
+                                    Score Check
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-5 py-4 backdrop-blur-xl">
-                                <p className="text-3xl font-black text-white">
+                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-4 py-3 backdrop-blur-xl">
+                                <p className="text-2xl font-black text-white">
                                     AI
                                 </p>
 
@@ -124,8 +140,8 @@ const Login = () => {
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-5 py-4 backdrop-blur-xl">
-                                <p className="text-3xl font-black text-white">
+                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-4 py-3 backdrop-blur-xl">
+                                <p className="text-2xl font-black text-white">
                                     Smart
                                 </p>
 
@@ -152,12 +168,12 @@ const Login = () => {
                     </div>
 
                     {/* Header */}
-                    <div className="mb-10">
+                    <div className="mb-7">
                         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-sky-300">
                             Secure Login
                         </div>
 
-                        <h2 className="text-4xl font-black tracking-tight text-white">
+                        <h2 className="text-3xl font-black tracking-tight text-white">
                             Welcome Back
                         </h2>
 
@@ -167,12 +183,12 @@ const Login = () => {
                     </div>
 
                     {/* Form */}
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                    <form onSubmit={handleSubmit} noValidate className="space-y-4">
                         {/* Email */}
                         <div>
                             <label
                                 htmlFor="email"
-                                className="mb-2 block text-xs font-bold uppercase tracking-[0.2em] text-slate-400"
+                                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400"
                             >
                                 Email Address
                             </label>
@@ -186,7 +202,7 @@ const Login = () => {
                                     setEmail(e.target.value)
                                 }
                                 required
-                                className="w-full rounded-2xl border border-slate-800 bg-[#0f172a] px-5 py-4 text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
                             />
                         </div>
 
@@ -208,24 +224,26 @@ const Login = () => {
                                 </Link>
                             </div>
 
-                            <input
+                            <PasswordInput
                                 id="password"
-                                type="password"
+                                autoComplete="current-password"
                                 placeholder="••••••••"
                                 value={password}
                                 onChange={(e) =>
                                     setPassword(e.target.value)
                                 }
                                 required
-                                className="w-full rounded-2xl border border-slate-800 bg-[#0f172a] px-5 py-4 text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
                             />
                         </div>
+
+                        <FormError message={error} />
 
                         {/* Submit */}
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-sky-500 py-4 font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-70"
+                            className="group flex w-full items-center justify-center gap-3 rounded-xl bg-sky-500 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-70"
                         >
                             <span>Sign In</span>
 
@@ -249,7 +267,7 @@ const Login = () => {
                     </div>
 
                     {/* Security */}
-                    <div className="mt-8 flex items-center justify-center gap-3 rounded-2xl border border-slate-800 bg-[#0f172a] px-5 py-4">
+                    <div className="mt-8 flex items-center justify-center gap-3 rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px]">
                         <span
                             className="material-symbols-outlined text-sky-400"
                             style={{
@@ -261,7 +279,7 @@ const Login = () => {
                         </span>
 
                         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                            End-to-End Encrypted Session
+                            Secure HTTPS Connection
                         </span>
                     </div>
                 </div>

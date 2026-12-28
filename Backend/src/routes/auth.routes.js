@@ -1,5 +1,6 @@
 const { Router } = require('express')
 const authController = require("../controllers/auth.controller")
+const { authLimiter } = require("../middlewares/rateLimit.middleware")
 const authMiddleware = require("../middlewares/auth.middleware")
 
 const authRouter = Router()
@@ -9,7 +10,7 @@ const authRouter = Router()
  * @description Register a new user
  * @access Public
  */
-authRouter.post("/register", authController.registerUserController)
+authRouter.post("/register", authLimiter, authController.registerUserController)
 
 
 /**
@@ -17,7 +18,7 @@ authRouter.post("/register", authController.registerUserController)
  * @description login user with email and password
  * @access Public
  */
-authRouter.post("/login", authController.loginUserController)
+authRouter.post("/login", authLimiter, authController.loginUserController)
 
 
 /**
@@ -41,7 +42,7 @@ authRouter.get("/get-me", authMiddleware.authUser, authController.getMeControlle
  * @description initiate forgot password request
  * @access public
  */
-authRouter.post("/forgot-password", authController.forgotPasswordController)
+authRouter.post("/forgot-password", authLimiter, authController.forgotPasswordController)
 
 
 /**
@@ -49,7 +50,7 @@ authRouter.post("/forgot-password", authController.forgotPasswordController)
  * @description reset user password using token
  * @access public
  */
-authRouter.post("/reset-password", authController.resetPasswordController)
+authRouter.post("/reset-password", authLimiter, authController.resetPasswordController)
 
 
 module.exports = authRouter

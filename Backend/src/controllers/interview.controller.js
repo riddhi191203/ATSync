@@ -1,5 +1,6 @@
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
+const mongoose = require("mongoose")
 const interviewReportModel = require("../models/interviewReport.model")
 
 function isPdfResumeFile(file) {
@@ -7,17 +8,13 @@ function isPdfResumeFile(file) {
         return false
     }
 
-    const mimeType = (file.mimetype || "").toLowerCase()
-    if (mimeType === "application/pdf") {
-        return true
-    }
+    // A real PDF always starts with "%PDF-", whatever the browser says it is.
+    const hasPdfSignature = file.buffer.subarray(0, 5).toString("utf8") === "%PDF-"
+    const looksLikePdf =
+        (file.mimetype || "").toLowerCase() === "application/pdf" ||
+        (file.originalname || "").toLowerCase().endsWith(".pdf")
 
-    const fileName = (file.originalname || "").toLowerCase()
-    const hasPdfExtension = fileName.endsWith(".pdf")
-    const fileHeader = file.buffer.subarray(0, 5).toString("utf8")
-    const hasPdfSignature = fileHeader === "%PDF-"
-
-    return hasPdfExtension && hasPdfSignature
+    return hasPdfSignature && looksLikePdf
 }
 
 
@@ -49,8 +46,14 @@ async function generateInterViewReportController(req, res) {
 
     let resumeText = ""
     if (resumeFile) {
-        const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(resumeFile.buffer))).getText()
-        resumeText = resumeContent.text || ""
+        try {
+            const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(resumeFile.buffer))).getText()
+            resumeText = resumeContent.text || ""
+        } catch (err) {
+            return res.status(400).json({
+                message: "We could not read this PDF. Please upload a text-based (not scanned) PDF resume."
+            })
+        }
     }
 
     const roadmapDays = Number(req.body.roadmapDays)
@@ -88,6 +91,12 @@ async function getInterviewReportByIdController(req, res) {
 
     const { interviewId } = req.params
 
+    if (!mongoose.Types.ObjectId.isValid(interviewId)) {
+        return res.status(404).json({
+            message: "Interview report not found."
+        })
+    }
+
     const interviewReport = await interviewReportModel.findOne({ _id: interviewId, user: req.user.id })
 
     if (!interviewReport) {
@@ -107,7 +116,7 @@ async function getInterviewReportByIdController(req, res) {
  * @description Controller to get all interview reports of logged in user.
  */
 async function getAllInterviewReportsController(req, res) {
-    const interviewReports = await interviewReportModel.find({ user: req.user.id }).sort({ createdAt: -1 }).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -skillGaps -preparationPlan")
+    const interviewReports = await interviewReportModel.find({ user: req.user.id }).sort({ createdAt: -1 }).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -preparationPlan")
 
     res.status(200).json({
         message: "Interview reports fetched successfully.",
@@ -122,7 +131,14 @@ async function getAllInterviewReportsController(req, res) {
 async function generateResumePdfController(req, res) {
     const { interviewReportId } = req.params
 
-    const interviewReport = await interviewReportModel.findById(interviewReportId)
+    if (!mongoose.Types.ObjectId.isValid(interviewReportId)) {
+        return res.status(404).json({
+            message: "Interview report not found."
+        })
+    }
+
+    // Only the owner may build a resume from a report.
+    const interviewReport = await interviewReportModel.findOne({ _id: interviewReportId, user: req.user.id })
 
     if (!interviewReport) {
         return res.status(404).json({

@@ -6,11 +6,19 @@ const mongoose = require("mongoose")
 const userModel = require("../models/user.model")
 const interviewReportModel = require("../models/interviewReport.model")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
+const crypto = require("crypto")
+const { createHourlyLimiter } = require("../utils/hourlyLimit")
 
 const botToken = process.env.TELEGRAM_BOT_TOKEN
 const webhookPath = "/telegram/webhook"
 const bot = botToken ? new Telegraf(botToken) : null
 const sessions = new Map()
+const allowAiRequest = createHourlyLimiter(Number(process.env.TELEGRAM_AI_LIMIT) || 5)
+
+// Telegram sends this header with every webhook call; anything without it is not from Telegram.
+const webhookSecret = botToken
+    ? crypto.createHash("sha256").update(botToken).digest("hex").slice(0, 32)
+    : null
 
 const defaultInterviewOptions = {
     roadmapDays: 25,
@@ -163,6 +171,11 @@ if (bot) {
                 return
             }
 
+            if (!allowAiRequest(ctx.from.id)) {
+                await ctx.reply("You have reached the hourly limit. Please try again later.")
+                return
+            }
+
             await ctx.reply("Generating your tailored resume PDF. This can take a minute...")
             const pdfBuffer = await generateResumePdf({
                 resume: report.resume,
@@ -225,6 +238,13 @@ if (bot) {
         if (session.step === "awaiting_job_description") {
             try {
                 session.jobDescription = ctx.message.text
+
+                if (!allowAiRequest(ctx.from.id)) {
+                    await ctx.reply("You have reached the hourly limit. Please try again later.")
+                    clearSession(ctx.chat.id)
+                    return
+                }
+
                 const user = await getOrCreateTelegramUser(ctx)
 
                 await ctx.reply("Generating your interview report. Please wait...")
@@ -262,27 +282,44 @@ if (bot) {
     })
 }
 
-const setupTelegramWebhook = async () => {
+const isPublicHttps = (url) => /^https:\/\//i.test(url) && !/localhost|127\.0\.0\.1/i.test(url)
+
+// Production: Telegram pushes updates to our webhook. Local dev: the bot polls
+// Telegram instead, since a laptop has no public address.
+const startTelegramBot = async () => {
     if (!bot) {
         console.log("TELEGRAM_BOT_TOKEN not found. Telegram bot is disabled.")
         return
     }
 
-    const normalizedBaseUrl = (process.env.BASE_URL || "").trim().replace(/\/+$/, "")
-    if (!normalizedBaseUrl) {
-        console.log("BASE_URL not found. Set BASE_URL to enable Telegram webhook registration.")
-        return
-    }
+    const baseUrl = (process.env.BASE_URL || "").trim().replace(/\/+$/, "")
 
     try {
-        await bot.telegram.setWebhook(`${normalizedBaseUrl}${webhookPath}`)
-        console.log("Telegram webhook configured.")
+        if (isPublicHttps(baseUrl)) {
+            await bot.telegram.setWebhook(`${baseUrl}${webhookPath}`, { secret_token: webhookSecret })
+            console.log("Telegram bot running via webhook.")
+        } else {
+            await bot.telegram.deleteWebhook()
+            bot.launch({ dropPendingUpdates: true }).catch((err) => console.log("Telegram polling stopped:", err.message))
+            console.log("Telegram bot running via polling (local).")
+        }
     } catch (err) {
-        console.log("Failed to configure Telegram webhook:", err.message)
+        console.log("Failed to start Telegram bot:", err.message)
+    }
+}
+
+const stopTelegramBot = async (reason) => {
+    try {
+        bot?.stop(reason)
+    } catch {
+        // bot was not polling
     }
 }
 
 module.exports = {
-    setupTelegramWebhook,
-    telegramWebhookMiddleware: bot ? bot.webhookCallback() : null
+    bot,
+    startTelegramBot,
+    stopTelegramBot,
+    webhookPath,
+    telegramWebhookMiddleware: bot ? bot.webhookCallback(webhookPath, { secretToken: webhookSecret }) : null
 }

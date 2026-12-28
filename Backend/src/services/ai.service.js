@@ -2,10 +2,28 @@ const { GoogleGenAI } = require("@google/genai")
 const { z } = require("zod")
 const { zodToJsonSchema } = require("zod-to-json-schema")
 const puppeteer = require("puppeteer")
+const { withRetry } = require("../utils/retry")
 
 const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 })
+
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash"
+
+// One place for every Gemini call: JSON out, retried on temporary failures.
+const generateJson = (contents, schema) =>
+    withRetry(async () => {
+        const response = await ai.models.generateContent({
+            model: MODEL,
+            contents,
+            config: {
+                responseMimeType: "application/json",
+                responseSchema: zodToJsonSchema(schema)
+            }
+        })
+
+        return JSON.parse(response.text)
+    })
 
 const ALLOWED_ROADMAP_DAYS = [7, 25, 45, 60]
 const ALLOWED_QUESTION_COUNTS = [10, 15, 20]
@@ -180,19 +198,7 @@ async function generateInterviewReport({
         - ${targetRoadmapDays} roadmap days
     `
 
-    const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-
-        contents: prompt,
-
-        config: {
-            responseMimeType: "application/json",
-            responseSchema:
-                zodToJsonSchema(interviewReportSchema)
-        }
-    })
-
-    const report = JSON.parse(response.text)
+    const report = await generateJson(prompt, interviewReportSchema)
 
     report.technicalQuestions =
         ensureQuestionLength(
@@ -217,63 +223,48 @@ async function generateInterviewReport({
     return report
 }
 
-async function generatePdfFromHtml(htmlContent) {
+let browserPromise = null
 
-    let browser = null
+// Starting Chrome is the slow part of a PDF (up to ~30s on a cold server),
+// so one browser is started on first use and reused for every later PDF.
+const getBrowser = () => {
+    if (!browserPromise) {
+        browserPromise = puppeteer.launch({
+            headless: true,
+            args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
+        }).then((browser) => {
+            browser.on("disconnected", () => { browserPromise = null })
+            return browser
+        }).catch((error) => {
+            browserPromise = null
+            throw error
+        })
+    }
+
+    return browserPromise
+}
+
+async function closeBrowser() {
+    if (!browserPromise) return
+    const browser = await browserPromise.catch(() => null)
+    browserPromise = null
+    await browser?.close().catch(console.error)
+}
+
+async function generatePdfFromHtml(htmlContent) {
+    const browser = await getBrowser()
+    const page = await browser.newPage()
 
     try {
+        await page.setContent(htmlContent, { waitUntil: "load", timeout: 15000 })
 
-        browser = await puppeteer.launch({
-
-            headless: true,
-
-            args: [
-                "--no-sandbox",
-                "--disable-setuid-sandbox"
-            ]
-        })
-
-        const page = await browser.newPage()
-
-        await page.setContent(
-            htmlContent,
-            {
-                waitUntil: "networkidle0"
-            }
-        )
-
-        const pdfBuffer = await page.pdf({
-
+        return await page.pdf({
             format: "A4",
-
             printBackground: true,
-
-            margin: {
-                top: "20mm",
-                bottom: "20mm",
-                left: "15mm",
-                right: "15mm"
-            }
+            margin: { top: "20mm", bottom: "20mm", left: "15mm", right: "15mm" }
         })
-
-        return pdfBuffer
-
-    } catch (error) {
-
-        console.error(
-            "PDF Generation Error:",
-            error
-        )
-
-        throw error
-
     } finally {
-
-        if (browser) {
-
-            await browser.close()
-                .catch(console.error)
-        }
+        await page.close().catch(console.error)
     }
 }
 
@@ -305,22 +296,7 @@ async function generateResumePdf({
         }
     `
 
-    const response = await ai.models.generateContent({
-
-        model: "gemini-2.5-flash",
-
-        contents: prompt,
-
-        config: {
-            responseMimeType: "application/json",
-
-            responseSchema:
-                zodToJsonSchema(resumePdfSchema)
-        }
-    })
-
-    const jsonContent =
-        JSON.parse(response.text)
+    const jsonContent = await generateJson(prompt, resumePdfSchema)
 
     const pdfBuffer =
         await generatePdfFromHtml(
@@ -332,5 +308,9 @@ async function generateResumePdf({
 
 module.exports = {
     generateInterviewReport,
-    generateResumePdf
+    generateResumePdf,
+    closeBrowser,
+    normalizeOption,
+    ensureQuestionLength,
+    ensureRoadmapLength
 }

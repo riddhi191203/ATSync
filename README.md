@@ -519,3 +519,51 @@ This project is licensed under the ISC License.
 # 🔥 ATSync AI
 
 > Build Smarter Careers with AI
+
+---
+
+# 🐳 Run Everything With Docker
+
+```bash
+cp .env.example .env      # then fill in JWT_SECRET and GOOGLE_GENAI_API_KEY
+docker compose up --build
+```
+
+Open **http://localhost:8080**. This starts MongoDB, the API (port 5000) and the web app (port 8080).
+
+---
+
+# ✅ Tests and CI
+
+```bash
+cd Backend && npm test        # 86 tests, no database or AI key needed
+cd Frontend && npm run lint && npm run build
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the backend tests, the frontend lint and build, and a Docker build on every push and pull request.
+
+---
+
+# 🔐 Security and Reliability
+
+- **Passwords:** 8-64 characters with upper and lower case, a number and a symbol. Checked in the form and again on the API.
+- **Email:** validated and stored in lowercase, so `A@x.com` and `a@x.com` are one account.
+- **Forgot password:** the reset link is emailed, valid for 15 minutes, and stops working once used. The API gives the same answer whether or not the email exists.
+- **Rate limits:** 10 AI requests per user per hour and 30 sign-in attempts per 15 minutes (`AI_RATE_LIMIT`, `AUTH_RATE_LIMIT`).
+- **Uploads:** PDF only, 5 MB, checked by file signature and not just file name.
+- **AI failures:** Gemini calls are retried with a growing delay; if the service stays down the user sees a clear "try again" message (HTTP 503).
+- **Ownership:** a resume PDF can only be generated from your own report.
+
+---
+
+# 🤖 Telegram Bot
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) and copy the token into `TELEGRAM_BOT_TOKEN`.
+2. **Local development:** nothing else to do, the bot polls Telegram.
+3. **Production:** set `BASE_URL` to the public https address of the API; the bot registers its webhook on start, protected by a secret header.
+
+Commands: `/analyze` (upload a resume and a job description), `/report <id>`, `/resume <id>`. Each person gets 5 AI requests per hour.
+
+# ✉️ Password Reset Emails
+
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` (a Gmail app password works). Without them the reset link is only printed in the server log, never returned to the browser.
