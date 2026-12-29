@@ -1,22 +1,8 @@
-const nodemailer = require("nodemailer")
-
-const isConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
-
-let transporter = null
-const getTransporter = () => {
-    if (!transporter) {
-        transporter = nodemailer.createTransport({
-            host: process.env.SMTP_HOST,
-            port: Number(process.env.SMTP_PORT) || 587,
-            secure: Number(process.env.SMTP_PORT) === 465,
-            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        })
-    }
-    return transporter
-}
+// Sends over Brevo's HTTPS API (Render's free tier blocks SMTP ports).
+const isConfigured = () => Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM)
 
 /**
- * Emails the reset link. Without SMTP settings the link is only printed in the
+ * Emails the reset link. Without Brevo settings the link is only printed in the
  * server log (local development) and is never sent back to the browser.
  */
 async function sendPasswordResetEmail(to, link) {
@@ -25,13 +11,19 @@ async function sendPasswordResetEmail(to, link) {
         return false
     }
 
-    await getTransporter().sendMail({
-        from: process.env.MAIL_FROM || process.env.SMTP_USER,
-        to,
-        subject: "Reset your ATSync password",
-        text: `Use this link to choose a new password (valid for 15 minutes):\n\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
-        html: `<p>Use this link to choose a new password (valid for 15 minutes):</p><p><a href="${link}">Reset my password</a></p><p>If you did not ask for this, you can ignore this email.</p>`
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({
+            sender: { name: "ATSync", email: process.env.EMAIL_FROM },
+            to: [ { email: to } ],
+            subject: "Reset your ATSync password",
+            textContent: `Use this link to choose a new password (valid for 15 minutes):\n\n${link}\n\nIf you did not ask for this, you can ignore this email.`,
+            htmlContent: `<p>Use this link to choose a new password (valid for 15 minutes):</p><p><a href="${link}">Reset my password</a></p><p>If you did not ask for this, you can ignore this email.</p>`
+        })
     })
+
+    if (!response.ok) throw new Error(`Brevo ${response.status}: ${await response.text()}`)
     return true
 }
 
