@@ -26,11 +26,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in a .env file next to docker-compose.yml}
       GOOGLE_GENAI_API_KEY: ${GOOGLE_GENAI_API_KEY:?Set GOOGLE_GENAI_API_KEY in .env}
       CLIENT_URL: http://localhost:8080
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
-      MAIL_FROM: ${MAIL_FROM:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       BASE_URL: ${BASE_URL:-}
 

@@ -566,4 +566,4 @@ Commands: `/analyze` (upload a resume and a job description), `/report <id>`, `/
 
 # ✉️ Password Reset Emails
 
-Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` (a Gmail app password works). Without them the reset link is only printed in the server log, never returned to the browser.
+Set `BREVO_API_KEY` and `EMAIL_FROM` (a sender address verified in [Brevo](https://www.brevo.com); the free plan works). Without them the reset link is only printed in the server log, never returned to the browser.
