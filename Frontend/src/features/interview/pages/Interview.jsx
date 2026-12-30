@@ -442,7 +442,7 @@ const Interview = () => {
         </div>
 
         {/* LAYOUT */}
-        <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
           {/* MAIN */}
           <div className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
             {activeTab !==
