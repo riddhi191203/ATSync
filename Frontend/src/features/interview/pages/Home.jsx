@@ -4,6 +4,7 @@ import { useInterview } from "../hooks/useInterview"
 import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
 import ProgressCard from "../components/ProgressCard"
+import Logo from "../../../shared/Logo"
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 const RECENT_LIMIT = 5
@@ -160,7 +161,7 @@ const Home = () => {
               onClick={handleScrollToDashboard}
               className="text-2xl font-bold tracking-tight text-white bg-transparent border-none cursor-pointer"
             >
-              ATSync
+              <Logo />
             </button>
 
             <div className="hidden items-center gap-6 md:flex">

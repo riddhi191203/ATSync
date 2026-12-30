@@ -6,6 +6,7 @@ import { validatePassword } from "../../../lib/validators"
 import FormError from "../components/FormError"
 import PasswordInput from "../components/PasswordInput"
 import PasswordChecklist from "../components/PasswordChecklist"
+import Logo from "../../../shared/Logo"
 
 const ResetPassword = () => {
     useSeo({
@@ -71,7 +72,7 @@ const ResetPassword = () => {
 
                 <div className="relative z-20 flex h-full flex-col justify-between p-14">
                     <Link to="/" className="text-3xl font-black tracking-tight text-white">
-                        ATSync AI
+                        <Logo />
                     </Link>
 
                     <div className="max-w-2xl">
@@ -97,7 +98,7 @@ const ResetPassword = () => {
                     {/* Mobile Logo */}
                     <div className="mb-8 lg:hidden">
                         <Link to="/" className="text-3xl font-black tracking-tight text-white">
-                            ATSync AI
+                            <Logo />
                         </Link>
                     </div>
 

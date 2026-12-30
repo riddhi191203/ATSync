@@ -4,6 +4,7 @@ import { useInterview } from "../hooks/useInterview"
 import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
 import NextStepsCard from "../components/NextStepsCard"
+import Logo from "../../../shared/Logo"
 
 const NAV_ITEMS = [
   {
@@ -256,7 +257,7 @@ const Interview = () => {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-10">
             <Link to="/" className="text-2xl font-black tracking-tight text-white hover:opacity-90 transition cursor-pointer">
-              ATSync AI
+              <Logo />
             </Link>
 
             <div className="hidden items-center gap-6 md:flex">

@@ -7,6 +7,7 @@ import FieldError from "../components/FieldError"
 import FormError from "../components/FormError"
 import PasswordInput from "../components/PasswordInput"
 import PasswordChecklist from "../components/PasswordChecklist"
+import Logo from "../../../shared/Logo"
 
 const Register = () => {
     useSeo({
@@ -105,7 +106,7 @@ const Register = () => {
                         to="/"
                         className="text-3xl font-black tracking-tight text-white"
                     >
-                        ATSync AI
+                        <Logo />
                     </Link>
 
                     <div className="max-w-2xl">
@@ -172,7 +173,7 @@ const Register = () => {
                             to="/"
                             className="text-3xl font-black tracking-tight text-white"
                         >
-                            ATSync AI
+                            <Logo />
                         </Link>
                     </div>
 

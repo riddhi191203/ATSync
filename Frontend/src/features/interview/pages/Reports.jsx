@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
+import Logo from "../../../shared/Logo"
 
 const Reports = () => {
     useSeo({
@@ -70,7 +71,7 @@ const Reports = () => {
                     <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
                         <div className="flex items-center gap-10">
                             <Link to="/" className="text-2xl font-bold tracking-tight text-white cursor-pointer">
-                                ATSync
+                                <Logo />
                             </Link>
                             <div className="hidden items-center gap-6 md:flex">
                                 <Link to="/" className="text-sm text-slate-400 transition hover:text-white cursor-pointer">

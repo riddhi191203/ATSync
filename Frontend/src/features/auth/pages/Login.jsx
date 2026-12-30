@@ -5,6 +5,7 @@ import { useSeo } from "../../../shared/seo/useSeo"
 import { validateEmail } from "../../../lib/validators"
 import FormError from "../components/FormError"
 import PasswordInput from "../components/PasswordInput"
+import Logo from "../../../shared/Logo"
 
 const Login = () => {
     useSeo({
@@ -97,7 +98,7 @@ const Login = () => {
                         to="/"
                         className="text-3xl font-black tracking-tight text-white"
                     >
-                        ATSync AI
+                        <Logo />
                     </Link>
 
                     <div className="max-w-2xl">
@@ -163,7 +164,7 @@ const Login = () => {
                             to="/"
                             className="text-3xl font-black tracking-tight text-white"
                         >
-                            ATSync AI
+                            <Logo />
                         </Link>
                     </div>
 
