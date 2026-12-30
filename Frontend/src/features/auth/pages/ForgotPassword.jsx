@@ -4,6 +4,7 @@ import { forgotPassword } from "../services/auth.api"
 import { useSeo } from "../../../shared/seo/useSeo"
 import { validateEmail } from "../../../lib/validators"
 import FormError from "../components/FormError"
+import Logo from "../../../shared/Logo"
 
 const ForgotPassword = () => {
     useSeo({
@@ -57,7 +58,7 @@ const ForgotPassword = () => {
 
                 <div className="relative z-20 flex h-full flex-col justify-between p-14">
                     <Link to="/" className="text-3xl font-black tracking-tight text-white">
-                        ATSync AI
+                        <Logo />
                     </Link>
 
                     <div className="max-w-2xl">
@@ -83,7 +84,7 @@ const ForgotPassword = () => {
                     {/* Mobile Logo */}
                     <div className="mb-8 lg:hidden">
                         <Link to="/" className="text-3xl font-black tracking-tight text-white">
-                            ATSync AI
+                            <Logo />
                         </Link>
                     </div>
 
