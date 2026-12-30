@@ -53,6 +53,14 @@ The platform combines resume analysis, ATS scoring, interview preparation, and p
 - Protected routes
 - Persistent sessions
 
+## 🤖 Telegram Bot
+- Send a resume PDF and job description in chat and get the analysis back
+- Fetch saved reports and tailored resumes with commands
+
+## 🐳 Docker and CI
+- One command starts MongoDB, the API and the web app
+- GitHub Actions runs tests, lint, build and a Docker build
+
 ## 🎨 Modern SaaS UI
 - Fully responsive design
 - Premium dark theme
@@ -117,6 +125,17 @@ ATSync/
 
 ---
 
+# 🐳 Run Everything With Docker
+
+```bash
+cp .env.example .env      # then fill in JWT_SECRET and GOOGLE_GENAI_API_KEY
+docker compose up --build
+```
+
+Open **http://localhost:8080**. This starts MongoDB, the API (port 5000) and the web app (port 8080).
+
+---
+
 # ⚙️ Local Setup
 
 ## 📋 Prerequisites
@@ -156,7 +175,19 @@ GOOGLE_GENAI_API_KEY=your_google_genai_api_key
 
 CLIENT_URL=http://localhost:5173
 
-BASE_URL=http://localhost:5000
+# Password reset emails (without these the link is printed in the server log)
+BREVO_API_KEY=
+EMAIL_FROM=
+
+# Telegram bot (optional). BASE_URL must be a public https address.
+TELEGRAM_BOT_TOKEN=
+BASE_URL=
+
+# Optional
+# GEMINI_MODEL=gemini-2.5-flash
+# AI_RATE_LIMIT=10
+# AUTH_RATE_LIMIT=30
+# TELEGRAM_AI_LIMIT=5
 ```
 
 ## Start Backend
@@ -353,6 +384,12 @@ GOOGLE_GENAI_API_KEY=your_google_genai_api_key
 CLIENT_URL=https://at-sync.vercel.app
 
 BASE_URL=https://atsync.onrender.com
+
+BREVO_API_KEY=your_brevo_api_key
+
+EMAIL_FROM=your_verified_sender@example.com
+
+TELEGRAM_BOT_TOKEN=your_bot_token
 ```
 
 ---
@@ -510,29 +547,6 @@ If you like this project:
 
 ---
 
-# 📜 License
-
-This project is licensed under the ISC License.
-
----
-
-# 🔥 ATSync AI
-
-> Build Smarter Careers with AI
-
----
-
-# 🐳 Run Everything With Docker
-
-```bash
-cp .env.example .env      # then fill in JWT_SECRET and GOOGLE_GENAI_API_KEY
-docker compose up --build
-```
-
-Open **http://localhost:8080**. This starts MongoDB, the API (port 5000) and the web app (port 8080).
-
----
-
 # ✅ Tests and CI
 
 ```bash
@@ -567,3 +581,15 @@ Commands: `/analyze` (upload a resume and a job description), `/report <id>`, `/
 # ✉️ Password Reset Emails
 
 Set `BREVO_API_KEY` and `EMAIL_FROM` (a sender address verified in [Brevo](https://www.brevo.com); the free plan works). Without them the reset link is only printed in the server log, never returned to the browser.
+
+---
+
+# 📜 License
+
+This project is licensed under the ISC License.
+
+---
+
+# 🔥 ATSync AI
+
+> Build Smarter Careers with AI
