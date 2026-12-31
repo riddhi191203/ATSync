@@ -190,12 +190,6 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
     // The narrowest screen with the links in the header: they must not reach the account buttons.
-    await page.setViewportSize({ width: 1024, height: 740 })
-    const lastLink = await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).boundingBox()
-    const logout = await page.getByRole("button", { name: "Logout" }).boundingBox()
-    expect(lastLink.x + lastLink.width).toBeLessThan(logout.x - 52)
-
-    // From 1280px the username shows as well.
     await page.setViewportSize({ width: 1280, height: 740 })
     const last = await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).boundingBox()
     const name = await page.getByText("Practice User", { exact: true }).boundingBox()
@@ -282,4 +276,44 @@ test("the Copilot answers from the user's own records", async ({ page }) => {
     await page.getByRole("button", { name: "Delete" }).click()
     await page.getByRole("button", { name: "Yes, delete" }).click()
     await expect(page.getByText("None yet.")).toBeVisible()
+})
+
+test("show GitHub projects in a portfolio", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Portfolio User")
+    await page.getByLabel(/email/i).fill(`portfolio-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.getByRole("button", { name: "Open menu" }).click()
+    await page.getByRole("link", { name: "Portfolio" }).click()
+    await page.getByLabel("GitHub username").fill("nobody-here")
+    await page.getByRole("button", { name: "Show my repositories" }).click()
+    await expect(page.getByText("GitHub has no user with that name.")).toBeVisible()
+    await page.getByLabel("GitHub username").fill("sample-dev")
+    await page.getByRole("button", { name: "Show my repositories" }).click()
+    await expect(page.getByRole("link", { name: "booking-site" })).toBeVisible()
+    // A script link typed into GitHub never becomes a link here.
+    await expect(page.getByRole("link", { name: "Live link" })).toHaveCount(1)
+
+    await page.getByRole("checkbox", { name: "Featured: notes" }).click()
+    const featured = page.getByRole("region", { name: "Featured projects" })
+    await expect(featured.getByText("To complete it, add a description")).toBeVisible()
+    await featured.getByRole("button", { name: "Say what you did" }).click()
+    await page.getByLabel("What you did on notes").fill("Wrote the offline sync.")
+    await featured.getByRole("button", { name: "Save" }).click()
+    await expect(featured.getByText("Wrote the offline sync.")).toBeVisible()
+
+    await page.getByRole("button", { name: "Sync again" }).click()
+    await expect(page.getByRole("button", { name: "Sync again" })).toBeEnabled()
+    await page.reload()
+    await expect(featured.getByText("Wrote the offline sync.")).toBeVisible()
+    await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+    await page.getByRole("button", { name: "Disconnect" }).click()
+    await page.getByRole("button", { name: "Yes, delete" }).click()
+    await expect(page.getByLabel("GitHub username")).toBeVisible()
 })

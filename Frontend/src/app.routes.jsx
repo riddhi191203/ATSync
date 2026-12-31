@@ -14,6 +14,7 @@ import Skills from "./features/skills/pages/Skills";
 import Practice from "./features/practice/pages/Practice";
 import Session from "./features/practice/pages/Session";
 import Copilot from "./features/copilot/pages/Copilot";
+import Portfolio from "./features/portfolio/pages/Portfolio";
 
 
 export const router = createBrowserRouter([
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
             { path: "/practice", element: <Practice /> },
             { path: "/practice/:sessionId", element: <Session /> },
             { path: "/copilot/:conversationId?", element: <Copilot /> },
+            { path: "/portfolio", element: <Portfolio /> },
             { path: "/interview/:interviewId", element: <Interview /> }
         ]
     }
