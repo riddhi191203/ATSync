@@ -34,6 +34,7 @@ jest.mock("pdf-parse", () => ({
 }))
 
 const request = require("supertest")
+const mongoose = require("mongoose")
 const app = require("../src/app")
 const ai = require("../src/services/ai.service")
 const reportModel = require("../src/models/interviewReport.model")
@@ -131,8 +132,15 @@ describe("POST /api/interview/resume/pdf/:id", () => {
 })
 
 describe("health check", () => {
-    it("answers ok", async () => {
+    it("answers ok when the database is connected", async () => {
+        mongoose.connection.readyState = 1
         const res = await request(app).get("/health")
         expect(res.body).toEqual({ status: "ok" })
+        mongoose.connection.readyState = 0
+    })
+
+    it("answers 503 when the database is not connected", async () => {
+        const res = await request(app).get("/health")
+        expect(res.status).toBe(503)
     })
 })

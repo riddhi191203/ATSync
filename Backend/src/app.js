@@ -1,6 +1,7 @@
 const express = require("express")
 const cookieParser = require("cookie-parser")
 const cors = require("cors")
+const mongoose = require("mongoose")
 
 const app = express()
 
@@ -14,25 +15,15 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
     .concat(allowedLocalOrigins.map((origin) => normalizeOrigin(origin)))
     .filter(Boolean)
 
-app.use(express.json())
-app.use(cookieParser())
 app.use(cors({
     origin: (origin, callback) => {
         if (!origin) {
             return callback(null, true)
         }
 
+        // Exact matches only. To use a preview deployment, add its URL to CLIENT_URL.
         const requestOrigin = normalizeOrigin(origin)
-        const isExactMatch = allowedOrigins.includes(requestOrigin)
-        const isAllowedVercelPreview = allowedOrigins.some((allowedOrigin) => {
-            if (!allowedOrigin.startsWith("https://") || !allowedOrigin.endsWith(".vercel.app")) {
-                return false
-            }
-
-            return requestOrigin.endsWith(".vercel.app")
-        })
-
-        if (isExactMatch || isAllowedVercelPreview) {
+        if (allowedOrigins.includes(requestOrigin)) {
             return callback(null, true)
         }
 
@@ -41,6 +32,14 @@ app.use(cors({
     },
     credentials: true
 }))
+
+// Parsed after CORS so the browser can read "bad request" answers too.
+app.use(express.json())
+app.use(cookieParser())
+app.use((req, res, next) => {
+    req.body ??= {}
+    next()
+})
 
 /* require all the routes here */
 const authRouter = require("./routes/auth.routes")
@@ -57,7 +56,10 @@ if (telegramWebhookMiddleware) {
     app.post(webhookPath, telegramWebhookMiddleware)
 }
 
-app.get("/health", (req, res) => res.json({ status: "ok" }))
+app.get("/health", (req, res) => {
+    const connected = mongoose.connection.readyState === 1
+    res.status(connected ? 200 : 503).json({ status: connected ? "ok" : "database unavailable" })
+})
 
 app.use((err, req, res, next) => {
     if (err instanceof AiUnavailableError) {
@@ -79,6 +81,14 @@ app.use((err, req, res, next) => {
         return res.status(403).json({
             message: "Request blocked by CORS policy."
         })
+    }
+
+    if (err?.type === "entity.parse.failed") {
+        return res.status(400).json({ message: "The request body is not valid JSON." })
+    }
+
+    if (err?.type === "entity.too.large") {
+        return res.status(413).json({ message: "The request is too large." })
     }
 
     console.error(err)

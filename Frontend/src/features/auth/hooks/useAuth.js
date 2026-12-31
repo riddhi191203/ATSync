@@ -8,7 +8,7 @@ import { clearAuthToken, setAuthToken } from "../../../lib/api.client";
 export const useAuth = () => {
 
     const context = useContext(AuthContext)
-    const { user, setUser, loading, setLoading } = context
+    const { user, setUser, loading, setLoading, sessionError, setSessionError } = context
 
 
     const handleLogin = async ({ email, password }) => {
@@ -66,9 +66,16 @@ export const useAuth = () => {
 
                 const data = await getMe()
                 setUser(data.user)
-            } catch {
-                clearAuthToken()
-                setUser(null)
+                setSessionError(false)
+            } catch (err) {
+                // Only a rejected token ends the session. A network or server
+                // problem must not sign the user out.
+                if (err.response?.status === 401) {
+                    clearAuthToken()
+                    setUser(null)
+                } else {
+                    setSessionError(true)
+                }
             } finally {
                 setLoading(false)
             }
@@ -78,5 +85,5 @@ export const useAuth = () => {
 
     }, [])
 
-    return { user, loading, handleRegister, handleLogin, handleLogout }
+    return { user, loading, sessionError, handleRegister, handleLogin, handleLogout }
 }

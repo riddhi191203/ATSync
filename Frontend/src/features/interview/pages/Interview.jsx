@@ -158,6 +158,9 @@ const Interview = () => {
     getReportById,
     loading,
     getResumePdf,
+    loadError,
+    downloading,
+    downloadError,
   } = useInterview()
 
   const {
@@ -186,14 +189,6 @@ const Interview = () => {
   ] = useState(false)
 
   useEffect(() => {
-    if (interviewId) {
-      getReportById(
-        interviewId
-      )
-    }
-  }, [interviewId])
-
-  useEffect(() => {
     const handleOutside =
       (e) => {
         if (
@@ -220,7 +215,30 @@ const Interview = () => {
       )
   }, [])
 
-  if (loading || !report) {
+  if (loadError && !loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#020617] px-6">
+        <div role="alert" className="flex w-full max-w-md flex-col items-center gap-5 text-center">
+          <h1 className="text-xl font-semibold text-white">{loadError}</h1>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => getReportById(interviewId)}
+              className="cursor-pointer rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400"
+            >
+              Try again
+            </button>
+            <Link to="/reports" className="rounded-xl border border-slate-700 px-5 py-2.5 text-sm text-slate-300 hover:text-white">
+              All reports
+            </Link>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  // Never show a previously opened report under this address.
+  if (loading || report?._id !== interviewId) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#020617] px-6">
         <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
@@ -369,16 +387,18 @@ const Interview = () => {
               </p>
             </div>
 
-            <button
-              onClick={() =>
-                getResumePdf(
-                  interviewId
-                )
-              }
-              className="w-full sm:w-auto rounded-2xl bg-sky-500 px-6 py-4 font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 cursor-pointer"
-            >
-              Download Resume PDF
-            </button>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:max-w-xs">
+              <button
+                onClick={() => getResumePdf(interviewId)}
+                disabled={downloading}
+                className="w-full rounded-2xl bg-sky-500 px-6 py-4 font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 cursor-pointer disabled:cursor-wait disabled:opacity-70"
+              >
+                {downloading ? "Preparing PDF..." : "Download Resume PDF"}
+              </button>
+              {downloadError && (
+                <p role="alert" className="text-sm text-rose-300">{downloadError}</p>
+              )}
+            </div>
           </div>
         </section>
 

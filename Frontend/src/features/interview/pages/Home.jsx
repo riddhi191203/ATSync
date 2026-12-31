@@ -30,7 +30,7 @@ const Home = () => {
 
   const { user, handleLogout } = useAuth()
 
-  const { loading, generateReport, reports } =
+  const { loading, generateReport, reports, listError } =
     useInterview()
 
   const [resumeFile, setResumeFile] = useState(null)
@@ -439,6 +439,10 @@ const Home = () => {
                 </span>
               </div>
 
+              {listError && (
+                <p role="alert" className="mb-3 text-sm text-rose-300">{listError}</p>
+              )}
+
               <div className="space-y-2.5">
                 {filteredReports.length >
                 0 ? (
@@ -476,7 +480,7 @@ const Home = () => {
                       </div>
                     )
                   )
-                ) : (
+                ) : listError ? null : (
                   <div className="rounded-2xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-500">
                     No reports generated
                     yet.
