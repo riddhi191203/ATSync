@@ -15,7 +15,7 @@ const Reports = () => {
 
     const navigate = useNavigate()
     const { user, handleLogout } = useAuth()
-    const { reports, loading } = useInterview()
+    const { reports, loading, listError } = useInterview()
 
     const [searchQuery, setSearchQuery] = useState("")
     const [sortBy, setSortBy] = useState("newest") // newest, oldest, score-desc, score-asc
@@ -217,6 +217,10 @@ const Reports = () => {
                         </div>
                     </div>
 
+                    {listError && (
+                        <p role="alert" className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">{listError}</p>
+                    )}
+
                     {/* Reports Grid */}
                     {filteredReports.length > 0 ? (
                         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -273,7 +277,7 @@ const Reports = () => {
                                 </div>
                             ))}
                         </div>
-                    ) : (
+                    ) : listError ? null : (
                         <div className="rounded-3xl border border-dashed border-slate-800 p-12 text-center max-w-md mx-auto space-y-4">
                             <span className="material-symbols-outlined text-3xl text-slate-600">folder_open</span>
                             <h3 className="text-xl font-bold text-white">No Reports Found</h3>

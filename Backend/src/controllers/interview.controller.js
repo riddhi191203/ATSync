@@ -23,16 +23,18 @@ function isPdfResumeFile(file) {
  * @description Controller to generate interview report based on user self description, resume and job description.
  */
 async function generateInterViewReportController(req, res) {
-    const { selfDescription, jobDescription } = req.body
     const resumeFile = req.file
+    const asText = (value) => (typeof value === "string" ? value : "")
+    const selfDescription = asText(req.body.selfDescription)
+    const jobDescription = asText(req.body.jobDescription)
 
-    if (!jobDescription?.trim()) {
+    if (!jobDescription.trim()) {
         return res.status(400).json({
             message: "Job description is required."
         })
     }
 
-    if (!resumeFile && !selfDescription?.trim()) {
+    if (!resumeFile && !selfDescription.trim()) {
         return res.status(400).json({
             message: "Please upload a PDF resume or provide a candidate summary."
         })

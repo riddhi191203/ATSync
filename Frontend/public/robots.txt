@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /interview/
 
-Sitemap: https://resume-scorecard.vercel.app/sitemap.xml
+Sitemap: https://at-sync.vercel.app/sitemap.xml

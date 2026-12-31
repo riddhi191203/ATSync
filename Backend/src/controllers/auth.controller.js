@@ -171,8 +171,19 @@ async function loginUserController(req, res) {
 async function logoutUserController(req, res) {
     const token = req.cookies?.token || getBearerToken(req.get("authorization"))
 
+    // Only tokens we issued and that still work need blocking. Storing anything
+    // else would let a stranger fill the database.
     if (token) {
-        await tokenBlacklistModel.create({ token })
+        let decoded = null
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET)
+        } catch {
+            // expired or forged: it cannot be used anyway
+        }
+
+        if (decoded) {
+            await tokenBlacklistModel.create({ token, expiresAt: new Date(decoded.exp * 1000) })
+        }
     }
 
     res.clearCookie("token", getCookieOptions(req))

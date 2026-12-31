@@ -5,14 +5,17 @@ import { InterviewProvider } from "./features/interview/interview.context.jsx"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 
+// Reset links carry a secret token, which must not reach analytics.
+const hideResetToken = (event) => ({ ...event, url: event.url.replace(/\/reset-password\/.*/, "/reset-password") })
+
 function App() {
 
   return (
     <AuthProvider>
       <InterviewProvider>
         <RouterProvider router={router} />
-        <Analytics />
-        <SpeedInsights />
+        <Analytics beforeSend={hideResetToken} />
+        <SpeedInsights beforeSend={hideResetToken} />
       </InterviewProvider>
     </AuthProvider>
   )

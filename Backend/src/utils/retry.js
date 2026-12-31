@@ -11,7 +11,8 @@ class AiUnavailableError extends Error {
 }
 
 const isRetryable = (err) => {
-    if (err instanceof SyntaxError) return true
+    // Broken or incomplete AI output is worth asking for again.
+    if (err instanceof SyntaxError || err?.name === "ZodError") return true
     const status = Number(err?.status ?? err?.response?.status)
     if (RETRYABLE_STATUS.has(status)) return true
     return RETRYABLE_MESSAGE.test(`${err?.message || ""} ${err?.cause?.code || ""}`)
@@ -20,7 +21,7 @@ const isRetryable = (err) => {
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
- * Runs fn, retrying temporary failures (rate limits, 5xx, network, bad JSON)
+ * Runs fn, retrying temporary failures (rate limits, 5xx, network, bad output)
  * with a growing delay. Anything else, or running out of tries, becomes an
  * AiUnavailableError so callers can show one friendly message.
  */

@@ -4,7 +4,13 @@ const mongoose = require('mongoose')
 const blacklistTokenSchema = new mongoose.Schema({
     token: {
         type: String,
-        required: [ true, "token is required to be added in blacklist" ]
+        required: [ true, "token is required to be added in blacklist" ],
+        index: true
+    },
+    // MongoDB removes the entry once the token would have expired anyway.
+    expiresAt: {
+        type: Date,
+        expires: 0
     }
 }, {
     timestamps: true

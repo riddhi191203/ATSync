@@ -8,10 +8,11 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 })
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash"
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"
 
 // One place for every Gemini call: JSON out, retried on temporary failures.
-const generateJson = (contents, schema) =>
+// `validate` runs inside the retry, so a bad answer is requested again.
+const generateJson = (contents, schema, validate) =>
     withRetry(async () => {
         const response = await ai.models.generateContent({
             model: MODEL,
@@ -22,7 +23,7 @@ const generateJson = (contents, schema) =>
             }
         })
 
-        return JSON.parse(response.text)
+        return validate(JSON.parse(response.text))
     })
 
 const ALLOWED_ROADMAP_DAYS = [7, 25, 45, 60]
@@ -35,78 +36,33 @@ const normalizeOption = (value, allowedValues, fallback) => {
         : fallback
 }
 
-const fillQuestion = (questionType, index) => ({
-    question: `Sample ${questionType} question ${index + 1}`,
-    intention: `Assess ${questionType.toLowerCase()} readiness for this role.`,
-    answer: "Provide a concise, role-relevant answer with concrete examples."
+const text = z.string().trim().min(1)
+
+const questionSchema = z.object({
+    question: text,
+    intention: text,
+    answer: text
 })
 
-const ensureQuestionLength = (
-    questions,
-    targetCount,
-    questionType
-) => {
+// Extra items are trimmed. Too few is an error: we never invent filler.
+const list = (item, target) =>
+    z.array(item)
+        .min(Math.ceil(target / 2))
+        .transform((items) => items.slice(0, target))
 
-    const safeQuestions = Array.isArray(questions)
-        ? [...questions]
-        : []
-
-    const trimmed = safeQuestions.slice(0, targetCount)
-
-    while (trimmed.length < targetCount) {
-        trimmed.push(
-            fillQuestion(questionType, trimmed.length)
-        )
-    }
-
-    return trimmed
-}
-
-const ensureRoadmapLength = (plan, targetDays) => {
-
-    const safePlan = Array.isArray(plan)
-        ? [...plan]
-        : []
-
-    const trimmed = safePlan
-        .slice(0, targetDays)
-        .map((item, index) => ({
-            day: index + 1,
-
-            focus:
-                item?.focus ||
-                `Preparation focus for day ${index + 1}`,
-
-            tasks:
-                Array.isArray(item?.tasks) &&
-                item.tasks.length > 0
-                    ? item.tasks
-                    : [
-                        "Review role requirements and identify weak areas.",
-                        "Practice role-specific questions and refine responses.",
-                        "Summarize key learnings and plan next-day priorities."
-                    ]
-        }))
-
-    while (trimmed.length < targetDays) {
-
-        const day = trimmed.length + 1
-
-        trimmed.push({
-            day,
-
-            focus: `Preparation focus for day ${day}`,
-
-            tasks: [
-                "Review role requirements and identify weak areas.",
-                "Practice role-specific questions and refine responses.",
-                "Summarize key learnings and plan next-day priorities."
-            ]
-        })
-    }
-
-    return trimmed
-}
+const parseReport = (raw, { technical, behavioral, days }) =>
+    z.object({
+        title: text,
+        matchScore: z.number().min(0).max(100),
+        technicalQuestions: list(questionSchema, technical),
+        behavioralQuestions: list(questionSchema, behavioral),
+        skillGaps: z.array(z.object({
+            skill: text,
+            severity: z.enum([ "low", "medium", "high" ])
+        })),
+        preparationPlan: list(z.object({ focus: text, tasks: z.array(text).min(1) }), days)
+            .transform((plan) => plan.map((item, index) => ({ day: index + 1, ...item })))
+    }).parse(raw)
 
 const interviewReportSchema = z.object({
 
@@ -198,29 +154,12 @@ async function generateInterviewReport({
         - ${targetRoadmapDays} roadmap days
     `
 
-    const report = await generateJson(prompt, interviewReportSchema)
-
-    report.technicalQuestions =
-        ensureQuestionLength(
-            report.technicalQuestions,
-            targetTechnicalQuestions,
-            "Technical"
-        )
-
-    report.behavioralQuestions =
-        ensureQuestionLength(
-            report.behavioralQuestions,
-            targetBehavioralQuestions,
-            "Behavioral"
-        )
-
-    report.preparationPlan =
-        ensureRoadmapLength(
-            report.preparationPlan,
-            targetRoadmapDays
-        )
-
-    return report
+    return generateJson(prompt, interviewReportSchema, (raw) =>
+        parseReport(raw, {
+            technical: targetTechnicalQuestions,
+            behavioral: targetBehavioralQuestions,
+            days: targetRoadmapDays
+        }))
 }
 
 let browserPromise = null
@@ -296,7 +235,8 @@ async function generateResumePdf({
         }
     `
 
-    const jsonContent = await generateJson(prompt, resumePdfSchema)
+    const jsonContent = await generateJson(prompt, resumePdfSchema, (raw) =>
+        z.object({ html: text }).parse(raw))
 
     const pdfBuffer =
         await generatePdfFromHtml(
@@ -311,6 +251,5 @@ module.exports = {
     generateResumePdf,
     closeBrowser,
     normalizeOption,
-    ensureQuestionLength,
-    ensureRoadmapLength
+    parseReport
 }

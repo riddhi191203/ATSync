@@ -1,7 +1,7 @@
 process.env.GOOGLE_GENAI_API_KEY = "test-key"
 jest.mock("puppeteer", () => ({ launch: jest.fn() }))
 
-const { normalizeOption, ensureQuestionLength, ensureRoadmapLength } = require("../src/services/ai.service")
+const { normalizeOption, parseReport } = require("../src/services/ai.service")
 
 describe("normalizeOption", () => {
     it("keeps an allowed value", () => {
@@ -14,29 +14,37 @@ describe("normalizeOption", () => {
     })
 })
 
-describe("ensureQuestionLength", () => {
-    const question = (n) => ({ question: `q${n}`, intention: "i", answer: "a" })
-
-    it("fills up missing questions", () => {
-        const result = ensureQuestionLength([question(1)], 3, "Technical")
-        expect(result).toHaveLength(3)
-        expect(result[0].question).toBe("q1")
+describe("parseReport", () => {
+    const targets = { technical: 4, behavioral: 4, days: 4 }
+    const questions = (n) => Array.from({ length: n }, (_, i) => ({ question: `q${i}`, intention: "i", answer: "a" }))
+    const days = (n) => Array.from({ length: n }, () => ({ day: 9, focus: "Basics", tasks: [ "read" ] }))
+    const report = (over = {}) => ({
+        title: "Developer",
+        matchScore: 70,
+        technicalQuestions: questions(4),
+        behavioralQuestions: questions(4),
+        skillGaps: [ { skill: "Docker", severity: "high" } ],
+        preparationPlan: days(4),
+        ...over
     })
 
-    it("trims extra questions", () => {
-        expect(ensureQuestionLength([question(1), question(2), question(3)], 2, "Technical")).toHaveLength(2)
+    it("trims extra items and numbers the days from 1", () => {
+        const result = parseReport(report({ technicalQuestions: questions(9), preparationPlan: days(6) }), targets)
+        expect(result.technicalQuestions).toHaveLength(4)
+        expect(result.preparationPlan.map((d) => d.day)).toEqual([ 1, 2, 3, 4 ])
     })
 
-    it("copes with a missing list", () => {
-        expect(ensureQuestionLength(undefined, 2, "Behavioral")).toHaveLength(2)
+    it("keeps a slightly short list as it is, without inventing filler", () => {
+        expect(parseReport(report({ technicalQuestions: questions(3) }), targets).technicalQuestions).toHaveLength(3)
     })
-})
 
-describe("ensureRoadmapLength", () => {
-    it("returns exactly the requested days, numbered from 1", () => {
-        const plan = ensureRoadmapLength([{ focus: "Basics", tasks: ["read"] }], 7)
-        expect(plan).toHaveLength(7)
-        expect(plan.map((d) => d.day)).toEqual([1, 2, 3, 4, 5, 6, 7])
-        expect(plan[0].focus).toBe("Basics")
+    it.each([
+        [ "far too few questions", { technicalQuestions: questions(1) } ],
+        [ "no roadmap", { preparationPlan: undefined } ],
+        [ "a score above 100", { matchScore: 140 } ],
+        [ "an unknown severity", { skillGaps: [ { skill: "x", severity: "extreme" } ] } ],
+        [ "an empty title", { title: " " } ]
+    ])("rejects %s", (_, over) => {
+        expect(() => parseReport(report(over), targets)).toThrow()
     })
 })
