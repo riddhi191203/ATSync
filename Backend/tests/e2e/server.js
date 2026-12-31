@@ -1,0 +1,70 @@
+// The real API for browser tests: a throwaway in-memory database and a fake Gemini.
+// It deliberately does not load .env, so it can never reach real data or services.
+const { MongoMemoryServer } = require("mongodb-memory-server-core")
+
+const questions = (n, kind) => Array.from({ length: n }, (_, i) => ({
+    question: `${kind} question ${i + 1}`, intention: "Checks experience.", answer: "A concrete example."
+}))
+
+function fakeAnswer(prompt) {
+    const uploaded = prompt.includes("Alex Example")
+
+    if (prompt.includes("<candidate_resume>")) {
+        return {
+            name: uploaded ? "Alex Example" : "", headline: "Developer", contact: [], summary: "Builds web apps.",
+            skills: [], experience: [], projects: [], education: [], additional: []
+        }
+    }
+
+    return {
+        // The title shows whether the text of the uploaded PDF reached the AI.
+        title: uploaded ? "React Developer" : "Resume was not read",
+        matchScore: 74,
+        technicalQuestions: questions(15, "Technical"),
+        behavioralQuestions: questions(15, "Behavioral"),
+        skillGaps: [ { skill: "Docker", severity: "high" } ],
+        preparationPlan: Array.from({ length: 25 }, (_, i) => ({ day: i + 1, focus: `Focus ${i + 1}`, tasks: [ "Practise" ] }))
+    }
+}
+
+const genai = require.resolve("@google/genai")
+require.cache[genai] = {
+    id: genai,
+    filename: genai,
+    loaded: true,
+    exports: {
+        GoogleGenAI: class {
+            models = { generateContent: async ({ contents }) => ({ text: JSON.stringify(fakeAnswer(contents)) }) }
+        }
+    }
+}
+
+async function main() {
+    const database = await MongoMemoryServer.create()
+
+    Object.assign(process.env, {
+        MONGO_URI: database.getUri(),
+        JWT_SECRET: "e2e-only-secret",
+        CLIENT_URL: "http://localhost:4173"
+    })
+    for (const name of [ "TELEGRAM_BOT_TOKEN", "BREVO_API_KEY", "GOOGLE_GENAI_API_KEY" ]) delete process.env[name]
+
+    const mongoose = require("mongoose")
+    const app = require("../../src/app")
+    const { closeBrowser } = require("../../src/services/ai.service")
+
+    await mongoose.connect(process.env.MONGO_URI)
+    app.listen(5055, () => console.log("E2E API on 5055"))
+
+    const stop = async () => {
+        await Promise.allSettled([ closeBrowser(), mongoose.disconnect(), database.stop() ])
+        process.exit(0)
+    }
+    process.once("SIGTERM", stop)
+    process.once("SIGINT", stop)
+}
+
+main().catch((err) => {
+    console.error(err)
+    process.exit(1)
+})
