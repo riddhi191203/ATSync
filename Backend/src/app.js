@@ -41,6 +41,12 @@ app.use((req, res, next) => {
     next()
 })
 
+// Answers are personal, so no proxy or browser may keep a copy.
+app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "private, no-store")
+    next()
+})
+
 /* require all the routes here */
 const authRouter = require("./routes/auth.routes")
 const interviewRouter = require("./routes/interview.routes")
