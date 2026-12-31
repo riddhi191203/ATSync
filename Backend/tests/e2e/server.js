@@ -9,7 +9,7 @@ const questions = (n, kind) => Array.from({ length: n }, (_, i) => ({
 function fakeAnswer(prompt) {
     const uploaded = prompt.includes("Alex Example")
 
-    if (prompt.includes("<candidate_resume>")) {
+    if (prompt.includes("Rewrite the candidate")) {
         return {
             name: uploaded ? "Alex Example" : "", headline: "Developer", contact: [], summary: "Builds web apps.",
             skills: [], experience: [], projects: [], education: [], additional: []
@@ -19,10 +19,13 @@ function fakeAnswer(prompt) {
     return {
         // The title shows whether the text of the uploaded PDF reached the AI.
         title: uploaded ? "React Developer" : "Resume was not read",
-        matchScore: 74,
+        requirements: [
+            { name: "React", importance: "required", jobQuote: "React developer", evidence: uploaded ? "React and Node.js developer" : "" },
+            { name: "Docker", importance: "required", jobQuote: "knows Docker", evidence: "" },
+            { name: "AWS", importance: "preferred", jobQuote: "AWS is a bonus", evidence: "five years of AWS" }
+        ],
         technicalQuestions: questions(15, "Technical"),
         behavioralQuestions: questions(15, "Behavioral"),
-        skillGaps: [ { skill: "Docker", severity: "high" } ],
         preparationPlan: Array.from({ length: 25 }, (_, i) => ({ day: i + 1, focus: `Focus ${i + 1}`, tasks: [ "Practise" ] }))
     }
 }

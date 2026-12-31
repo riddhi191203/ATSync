@@ -57,6 +57,19 @@ describe("sessions after a password reset", () => {
     })
 })
 
+describe("sign-in tokens", () => {
+    it("are never the same twice, so signing in right after signing out works", async () => {
+        const bcrypt = require("bcryptjs")
+        const user = { _id: userId, username: "Jane", email: "a@example.com", password: await bcrypt.hash("Str0ng!pass", 4) }
+        userModel.findOne.mockReturnValue({ collation: () => Promise.resolve(user) })
+        const login = () => request(app).post("/api/auth/login").send({ email: user.email, password: "Str0ng!pass" })
+
+        const [ first, second ] = [ await login(), await login() ]
+
+        expect(first.body.token).not.toBe(second.body.token)
+    })
+})
+
 describe("input limits", () => {
     const analyse = () => request(app).post("/api/interview").set("Authorization", `Bearer ${tokenWith({})}`)
     const withPdf = () => analyse().field("jobDescription", "React developer")

@@ -18,9 +18,9 @@ const steps = [
 ]
 
 const sample = [
-    { label: "Skills match", value: 88 },
-    { label: "Experience match", value: 74 },
-    { label: "Keywords", value: 81 },
+    { label: "Required by the job", value: 80 },
+    { label: "Preferred by the job", value: 75 },
+    { label: "Resume basics", value: 100 },
 ]
 
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/25 transition hover:-translate-y-0.5 hover:bg-sky-400"

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useSeo } from "../../../shared/seo/useSeo"
 import NextStepsCard from "../components/NextStepsCard"
+import ScoreBreakdown from "../components/ScoreBreakdown"
 import { Alert, ErrorState, Loading } from "../../../ui/Status"
 
 const NAV_ITEMS = [
@@ -255,9 +256,6 @@ const Interview = () => {
               <h3 className="text-2xl font-black tracking-tight text-white">
                 Match Score
               </h3>
-              <span className="text-lg font-medium text-slate-500">
-                ATS
-              </span>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
@@ -280,7 +278,7 @@ const Interview = () => {
                     <span className="material-symbols-outlined text-[24px]">trending_up</span>
                   </div>
                   <div className="min-w-0 flex-1 overflow-hidden">
-                    <p className="mb-1 text-[9px] uppercase tracking-[0.3em] opacity-60">AI Evaluation</p>
+                    <p className="mb-1 text-[9px] uppercase tracking-[0.3em] opacity-60">Verdict</p>
                     <h4 className="text-[16px] sm:text-[18px] font-semibold leading-snug break-words">{score.text}</h4>
                   </div>
                 </div>
@@ -407,9 +405,6 @@ const Interview = () => {
                   Match Score
                 </h3>
 
-                <span className="text-xl font-medium text-slate-500">
-                  ATS
-                </span>
               </div>
 
               {/* BODY */}
@@ -480,7 +475,7 @@ const Interview = () => {
                     {/* CONTENT */}
                     <div className="min-w-0 flex-1 overflow-hidden">
                       <p className="mb-2 text-[11px] uppercase tracking-[0.3em] opacity-60">
-                        AI Evaluation
+                        Verdict
                       </p>
 
                       <h4 className="break-words text-[20px] font-semibold leading-snug lg:text-[22px]">
@@ -491,6 +486,8 @@ const Interview = () => {
                 </div>
               </div>
             </section>
+
+            <ScoreBreakdown report={report} />
 
             {/* SKILL GAPS */}
             <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">

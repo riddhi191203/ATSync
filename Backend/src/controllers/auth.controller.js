@@ -1,3 +1,4 @@
+const crypto = require("crypto")
 const userModel = require("../models/user.model")
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
@@ -93,7 +94,7 @@ async function registerUserController(req, res) {
     const token = jwt.sign(
         { id: user._id, username: user.username, v: user.tokenVersion || 0 },
         process.env.JWT_SECRET,
-        { expiresIn: "1d" }
+        { expiresIn: "1d", jwtid: crypto.randomUUID() }
     )
 
     res.cookie("token", token, getCookieOptions(req))
@@ -147,7 +148,7 @@ async function loginUserController(req, res) {
     const token = jwt.sign(
         { id: user._id, username: user.username, v: user.tokenVersion || 0 },
         process.env.JWT_SECRET,
-        { expiresIn: "1d" }
+        { expiresIn: "1d", jwtid: crypto.randomUUID() }
     )
 
     res.cookie("token", token, getCookieOptions(req))
