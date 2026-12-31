@@ -4,7 +4,8 @@ import { useSeo } from "../../../shared/seo/useSeo"
 import ConfirmButton from "../../../ui/ConfirmButton"
 import { Alert, ErrorState, Loading } from "../../../ui/Status"
 import * as api from "../services/practice.api"
-import { field, message, panel, primary } from "../ui"
+import { field, panel, primary } from "../../../ui/styles"
+import { message } from "../ui"
 
 const Practice = () => {
     useSeo({ title: "Practice", description: "Practise interview answers and get feedback.", canonicalPath: "/practice", robots: "noindex,nofollow" })
@@ -65,7 +66,7 @@ const Practice = () => {
     return (
         <>
             <h1 className="text-3xl font-black tracking-tight">Interview practice</h1>
-            <p className="mt-2 max-w-xl text-slate-400">
+            <p className="mt-2 max-w-xl text-muted">
                 Type your answers and get feedback against a scoring guide you can see. To practise the questions from a report, open it and choose “Practise these questions”.
             </p>
 
@@ -74,7 +75,7 @@ const Practice = () => {
             <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                 <form onSubmit={start} noValidate aria-label="New practice session" className={panel}>
                     <h2 className="text-lg font-semibold">Practise for a role</h2>
-                    <div className="mt-4 space-y-4 text-sm text-slate-300">
+                    <div className="mt-4 space-y-4 text-sm text-fg-soft">
                         <label className="block">Role<input value={form.role} maxLength={150} onChange={set("role")} placeholder="React Developer" className={`mt-1.5 ${field}`} /></label>
                         <label className="block">
                             Questions
@@ -92,13 +93,13 @@ const Practice = () => {
 
                 <section aria-label="Past sessions" className={panel}>
                     <h2 className="text-lg font-semibold">Past sessions</h2>
-                    {sessions.length === 0 && <p className="mt-3 text-sm text-slate-500">No practice sessions yet.</p>}
-                    <ul className="mt-2 divide-y divide-slate-800">
+                    {sessions.length === 0 && <p className="mt-3 text-sm text-muted">No practice sessions yet.</p>}
+                    <ul className="mt-2 divide-y divide-line">
                         {sessions.map((session) => (
                             <li key={session._id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                                 <div className="min-w-0">
-                                    <Link to={`/practice/${session._id}`} className="break-words font-medium text-sky-400 hover:text-sky-300">{session.role}</Link>
-                                    <p className="text-xs text-slate-500">
+                                    <Link to={`/practice/${session._id}`} className="break-words font-medium text-link hover:text-link">{session.role}</Link>
+                                    <p className="text-xs text-muted">
                                         {new Date(session.createdAt).toLocaleDateString()} · {session.answered} of {session.total} assessed
                                         {session.averageScore !== null && ` · average ${session.averageScore}%`}
                                     </p>

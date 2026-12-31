@@ -3,7 +3,7 @@ const Logo = () => (
     <span className="inline-flex items-center gap-2.5 align-middle">
         <img src="/favicon.svg" alt="" className="h-[1.3em] w-[1.3em]" />
         <span>
-            ATSync <span className="text-sky-400">AI</span>
+            ATSync <span className="text-link">AI</span>
         </span>
     </span>
 )

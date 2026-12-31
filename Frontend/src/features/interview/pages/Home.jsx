@@ -158,21 +158,21 @@ const Home = () => {
         {/* Hero */}
         <section className="mb-12">
           <div className="mb-4 flex items-center gap-3">
-            <span className="text-sm font-semibold uppercase tracking-widest text-sky-400">
+            <span className="text-sm font-semibold uppercase tracking-widest text-link">
               ATSync Dashboard
             </span>
 
-            <div className="h-px flex-1 bg-slate-800"></div>
+            <div className="h-px flex-1 bg-subtle"></div>
           </div>
 
           <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
             <div>
-              <h1 className="text-4xl xs:text-4xl font-black leading-tight tracking-tight text-white md:text-4xl">
+              <h1 className="text-4xl xs:text-4xl font-black leading-tight tracking-tight text-fg md:text-4xl">
                 Analyze Your <br />
                 Resume With AI.
               </h1>
 
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-400">
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
                 Get ATS scores,
                 skill-gap analysis,
                 interview preparation,
@@ -190,13 +190,13 @@ const Home = () => {
           {/* Left */}
           <div>
             {/* Job Description */}
-            <section className="mb-8 rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-xl shadow-black/20">
+            <section className="mb-8 rounded-2xl border border-line bg-card p-6 shadow-sm">
               <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-white">
+                <h2 className="text-lg font-semibold text-fg">
                   Job Description
                 </h2>
 
-                <span className="rounded-full bg-sky-500/10 px-3 py-1 text-xs font-bold uppercase text-sky-400">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase text-link">
                   Required
                 </span>
               </div>
@@ -210,28 +210,28 @@ const Home = () => {
                   )
                 }
                 placeholder="Paste job description here..."
-                className="w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
+                className="w-full rounded-xl border border-line-strong bg-page px-4 py-3 text-sm text-fg outline-none transition placeholder:text-muted focus:border-primary"
               />
 
-              <div className="mt-3 flex justify-between text-xs text-slate-500">
+              <div className="mt-3 flex justify-between text-xs text-muted">
                 <span>
                   Plain text supported
                 </span>
 
-                <span className={jobDescription.length > MAX_JOB_CHARS ? "font-semibold text-rose-400" : ""}>
+                <span className={jobDescription.length > MAX_JOB_CHARS ? "font-semibold text-danger" : ""}>
                   {jobDescription.length} / {MAX_JOB_CHARS} chars
                 </span>
               </div>
             </section>
 
             {/* Resume */}
-            <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-xl shadow-black/20">
-              <h2 className="mb-4 text-lg font-semibold text-white">
+            <section className="rounded-2xl border border-line bg-card p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-fg">
                 Your Resume
               </h2>
 
               {savedResumes.length > 0 && (
-                <label className="mb-4 block text-sm text-slate-300">
+                <label className="mb-4 block text-sm text-fg-soft">
                   Use a saved resume
                   <select
                     value={resumeId}
@@ -239,7 +239,7 @@ const Home = () => {
                       setResumeId(e.target.value)
                       if (e.target.value) setResumeFile(null)
                     }}
-                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-2.5 text-sm text-white outline-none focus:border-sky-500"
+                    className="mt-1.5 w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-fg outline-none focus:border-primary"
                   >
                     <option value="">None: upload a file below</option>
                     {savedResumes.map((resume) => (
@@ -255,17 +255,17 @@ const Home = () => {
                   e.preventDefault()
                   chooseResume(e.dataTransfer.files?.[0])
                 }}
-                className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-[#020617] p-6 sm:p-8 transition hover:border-sky-500 hover:bg-slate-900"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-strong bg-page p-6 sm:p-8 transition hover:border-primary hover:bg-subtle"
               >
-                <span className="material-symbols-outlined mb-4 text-4xl text-sky-400">
+                <span className="material-symbols-outlined mb-4 text-4xl text-link">
                   {resumeFile ? "task" : "upload_file"}
                 </span>
 
-                <p className="max-w-full truncate font-semibold text-white">
+                <p className="max-w-full truncate font-semibold text-fg">
                   {resumeFile ? resumeFile.name : "Upload or drop a PDF resume"}
                 </p>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-muted">
                   {resumeFile
                     ? `${(resumeFile.size / 1024).toFixed(0)} KB - click to change`
                     : "PDF only • Max 5MB"}
@@ -286,20 +286,20 @@ const Home = () => {
                 <button
                   type="button"
                   onClick={() => setResumeFile(null)}
-                  className="mt-3 text-sm font-medium text-slate-400 transition hover:text-rose-400 cursor-pointer"
+                  className="mt-3 text-sm font-medium text-muted transition hover:text-danger cursor-pointer"
                 >
                   Remove file
                 </button>
               )}
 
               <div className="my-6 flex items-center gap-4">
-                <div className="h-px flex-1 bg-slate-800"></div>
+                <div className="h-px flex-1 bg-subtle"></div>
 
-                <span className="text-xs uppercase text-slate-500">
+                <span className="text-xs uppercase text-muted">
                   OR
                 </span>
 
-                <div className="h-px flex-1 bg-slate-800"></div>
+                <div className="h-px flex-1 bg-subtle"></div>
               </div>
 
               <input
@@ -311,11 +311,11 @@ const Home = () => {
                   )
                 }
                 placeholder="Quick candidate summary..."
-                className="w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
+                className="w-full rounded-xl border border-line-strong bg-page px-4 py-3 text-sm text-fg outline-none transition placeholder:text-muted focus:border-primary"
               />
 
               {submitError && (
-                <div className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+                <div className="mt-5 rounded-2xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
                   {submitError}
                 </div>
               )}
@@ -324,7 +324,7 @@ const Home = () => {
                 onClick={
                   handleGenerateReport
                 }
-                className="mt-6 w-full rounded-xl bg-sky-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition-all duration-300 hover:bg-sky-400"
+                className="mt-6 w-full rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:bg-primary-hover"
               >
                 Analyze Resume →
               </button>
@@ -333,13 +333,13 @@ const Home = () => {
 
           {/* Sidebar */}
           <aside>
-            <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-5 shadow-xl shadow-black/20">
+            <section className="rounded-2xl border border-line bg-card p-5 shadow-sm">
               <div className="mb-5 flex items-center justify-between">
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-semibold text-fg">
                   Recent Reports
                 </h3>
 
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-muted">
                   {Math.min(filteredReports.length, RECENT_LIMIT)} of {filteredReports.length}
                 </span>
               </div>
@@ -350,7 +350,7 @@ const Home = () => {
                 placeholder="Search reports..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="mb-4 w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
+                className="mb-4 w-full rounded-xl border border-line-strong bg-page px-4 py-2 text-sm text-fg outline-none transition placeholder:text-muted focus:border-primary"
               />
 
               <Alert message={listError} className="mb-3" />
@@ -369,22 +369,22 @@ const Home = () => {
                             `/interview/${report._id}`
                           )
                         }
-                        className="cursor-pointer rounded-xl border border-slate-800 bg-[#020617] p-3.5 transition hover:border-sky-500/60"
+                        className="cursor-pointer rounded-xl border border-line bg-page p-3.5 transition hover:border-primary/60"
                       >
                         <div className="mb-2 flex items-center justify-between">
-                          <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-white">
+                          <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-fg">
                             {report.title ||
                               "Untitled"}
                           </h4>
 
-                          <span className="rounded-full bg-sky-500/10 px-2 py-1 text-xs font-bold text-sky-400">
+                          <span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-bold text-link">
                             {report.matchScore ||
                               0}
                             %
                           </span>
                         </div>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted">
                           {new Date(
                             report.createdAt
                           ).toLocaleDateString()}
@@ -393,7 +393,7 @@ const Home = () => {
                     )
                   )
                 ) : listError ? null : (
-                  <div className="rounded-2xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-500">
+                  <div className="rounded-2xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">
                     No reports generated
                     yet.
                   </div>
@@ -403,7 +403,7 @@ const Home = () => {
               {filteredReports.length > RECENT_LIMIT && (
                 <Link
                   to="/reports"
-                  className="mt-5 block rounded-xl border border-slate-700 py-3 text-center text-sm font-semibold text-sky-400 transition hover:border-sky-500 hover:bg-slate-900"
+                  className="mt-5 block rounded-xl border border-line-strong py-3 text-center text-sm font-semibold text-link transition hover:border-primary hover:bg-subtle"
                 >
                   View all {filteredReports.length} reports →
                 </Link>

@@ -44,9 +44,9 @@ const Reports = () => {
         })
 
     const getScoreColor = (score) => {
-        if (score >= 80) return "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
-        if (score >= 60) return "text-amber-400 bg-amber-500/10 border-amber-500/20"
-        return "text-rose-400 bg-rose-500/10 border-rose-500/20"
+        if (score >= 80) return "text-success bg-success/10 border-success/20"
+        if (score >= 60) return "text-warning bg-warning/10 border-warning/20"
+        return "text-danger bg-danger/10 border-danger/20"
     }
 
     if (loading) {
@@ -57,18 +57,18 @@ const Reports = () => {
         <>
                     <section className="mb-10">
                         <div className="mb-4 flex items-center gap-3">
-                            <span className="text-sm font-semibold uppercase tracking-widest text-sky-400">
+                            <span className="text-sm font-semibold uppercase tracking-widest text-link">
                                 History
                             </span>
-                            <div className="h-px flex-1 bg-slate-800"></div>
+                            <div className="h-px flex-1 bg-subtle"></div>
                         </div>
 
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                             <div>
-                                <h1 className="text-4xl font-black tracking-tight text-white sm:text-3xl">
+                                <h1 className="text-4xl font-black tracking-tight text-fg sm:text-3xl">
                                     All Reports
                                 </h1>
-                                <p className="mt-2 text-slate-400 max-w-xl">
+                                <p className="mt-2 text-muted max-w-xl">
                                     Browse, filter, and review all AI-powered ATS resume analysis and preparation roadmaps you have generated.
                                 </p>
                             </div>
@@ -76,7 +76,7 @@ const Reports = () => {
                             {/* Back Button */}
                             <Link
                                 to="/"
-                                className="self-start md:self-auto flex items-center gap-2 rounded-2xl border border-slate-700 bg-[#0f172a] px-5 py-3 text-sm text-slate-300 transition hover:border-slate-600 hover:text-white"
+                                className="self-start md:self-auto flex items-center gap-2 rounded-2xl border border-line-strong bg-card px-5 py-3 text-sm text-fg-soft transition hover:border-line-strong hover:text-fg"
                             >
                                 <span className="material-symbols-outlined text-[18px]">arrow_back</span>
                                 Back to Dashboard
@@ -85,25 +85,25 @@ const Reports = () => {
                     </section>
 
                     {/* Filter and Sort bar */}
-                    <div className="mb-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-[#0f172a] p-4">
+                    <div className="mb-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 rounded-2xl border border-line bg-card p-4">
                         <div className="flex-1 max-w-md relative">
-                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-[18px]">search</span>
+                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-muted text-[18px]">search</span>
                             <input
                                 type="text"
                                 placeholder="Search by role or company..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full rounded-xl border border-slate-700 bg-[#020617] pl-10 pr-4 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
+                                className="w-full rounded-xl border border-line-strong bg-page pl-10 pr-4 py-2 text-sm text-fg outline-none transition placeholder:text-muted focus:border-primary"
                             />
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <label htmlFor="sort" className="text-xs font-bold uppercase tracking-wider text-slate-500">Sort By:</label>
+                            <label htmlFor="sort" className="text-xs font-bold uppercase tracking-wider text-muted">Sort By:</label>
                             <select
                                 id="sort"
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
-                                className="rounded-xl border border-slate-700 bg-[#020617] px-4 py-2 text-sm text-white outline-none focus:border-sky-500 cursor-pointer"
+                                className="rounded-xl border border-line-strong bg-page px-4 py-2 text-sm text-fg outline-none focus:border-primary cursor-pointer"
                             >
                                 <option value="newest">Newest First</option>
                                 <option value="oldest">Oldest First</option>
@@ -122,15 +122,15 @@ const Reports = () => {
                                 <div
                                     key={report._id}
                                     onClick={() => navigate(`/interview/${report._id}`)}
-                                    className="group cursor-pointer rounded-2xl border border-slate-800 bg-[#0f172a] p-5 shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/40 hover:shadow-2xl"
+                                    className="group cursor-pointer rounded-2xl border border-line bg-card p-5 shadow-lg shadow-black/5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-sm"
                                 >
                                     <div className="mb-4 flex items-start justify-between gap-4">
                                         <div className="min-w-0">
-                                            <h3 className="text-base font-semibold leading-snug text-white group-hover:text-sky-300 transition line-clamp-2">
+                                            <h3 className="text-base font-semibold leading-snug text-fg group-hover:text-link transition line-clamp-2">
                                                 {report.title || "Untitled Role"}
                                             </h3>
                                             {report.company && (
-                                                <p className="text-xs text-slate-400 mt-1 line-clamp-1">
+                                                <p className="text-xs text-muted mt-1 line-clamp-1">
                                                     {report.company}
                                                 </p>
                                             )}
@@ -144,26 +144,26 @@ const Reports = () => {
                                     <div className="mb-5 flex flex-wrap gap-2">
                                         {report.skillGaps && report.skillGaps.length > 0 ? (
                                             report.skillGaps.slice(0, 3).map((gap, i) => (
-                                                <span key={i} className="rounded-lg bg-[#020617] border border-slate-800 px-2.5 py-1 text-[10px] text-slate-400">
+                                                <span key={i} className="rounded-lg bg-page border border-line px-2.5 py-1 text-[10px] text-muted">
                                                     {gap.skill}
                                                 </span>
                                             ))
                                         ) : (
-                                            <span className="text-[10px] text-emerald-400 bg-emerald-500/10 rounded-lg px-2.5 py-1">All Skills Match</span>
+                                            <span className="text-[10px] text-success bg-success/10 rounded-lg px-2.5 py-1">All Skills Match</span>
                                         )}
                                         {report.skillGaps && report.skillGaps.length > 3 && (
-                                            <span className="rounded-lg bg-[#020617] border border-slate-800 px-2 py-1 text-[10px] text-slate-500">
+                                            <span className="rounded-lg bg-page border border-line px-2 py-1 text-[10px] text-muted">
                                                 +{report.skillGaps.length - 3} more
                                             </span>
                                         )}
                                     </div>
 
-                                    <div className="flex items-center justify-between pt-4 border-t border-slate-800/80 text-xs text-slate-500">
+                                    <div className="flex items-center justify-between pt-4 border-t border-line/80 text-xs text-muted">
                                         <div className="flex items-center gap-1">
                                             <span className="material-symbols-outlined text-[14px]">calendar_month</span>
                                             <span>{new Date(report.createdAt).toLocaleDateString()}</span>
                                         </div>
-                                        <span className="font-semibold text-sky-400 group-hover:underline flex items-center gap-0.5">
+                                        <span className="font-semibold text-link group-hover:underline flex items-center gap-0.5">
                                             Review details
                                             <span className="material-symbols-outlined text-[14px]">chevron_right</span>
                                         </span>
@@ -172,14 +172,14 @@ const Reports = () => {
                             ))}
                         </div>
                     ) : listError ? null : (
-                        <div className="rounded-3xl border border-dashed border-slate-800 p-12 text-center max-w-md mx-auto space-y-4">
-                            <span className="material-symbols-outlined text-3xl text-slate-600">folder_open</span>
-                            <h3 className="text-xl font-bold text-white">No Reports Found</h3>
-                            <p className="text-sm text-slate-400 leading-relaxed">
+                        <div className="rounded-3xl border border-dashed border-line p-12 text-center max-w-md mx-auto space-y-4">
+                            <span className="material-symbols-outlined text-3xl text-muted">folder_open</span>
+                            <h3 className="text-xl font-bold text-fg">No Reports Found</h3>
+                            <p className="text-sm text-muted leading-relaxed">
                                 {searchQuery ? "No reports match your search query. Try adjusting your terms." : "You haven't generated any resume analysis reports yet. Upload a resume to get started!"}
                             </p>
                             {!searchQuery && (
-                                <Link to="/" className="inline-flex rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-400">
+                                <Link to="/" className="inline-flex rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover">
                                     Analyze Resume
                                 </Link>
                             )}

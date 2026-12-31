@@ -86,7 +86,7 @@ const Applications = () => {
             type="button"
             onClick={() => setView(id)}
             aria-pressed={view === id}
-            className={`cursor-pointer rounded-lg px-4 py-2 text-sm ${view === id ? "bg-sky-500 font-semibold text-white" : "text-slate-400 hover:text-white"}`}
+            className={`cursor-pointer rounded-lg px-4 py-2 text-sm ${view === id ? "bg-primary font-semibold text-white" : "text-muted hover:text-fg"}`}
         >
             {label}
         </button>
@@ -97,10 +97,10 @@ const Applications = () => {
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black tracking-tight">Applications</h1>
-                    <p className="mt-2 max-w-xl text-slate-400">Keep track of where you have applied and when to follow up.</p>
+                    <p className="mt-2 max-w-xl text-muted">Keep track of where you have applied and when to follow up.</p>
                 </div>
                 {!editing && (
-                    <button type="button" onClick={() => setEditing({})} className="cursor-pointer rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400">
+                    <button type="button" onClick={() => setEditing({})} className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">
                         Add application
                     </button>
                 )}
@@ -115,16 +115,16 @@ const Applications = () => {
             <Alert message={error} className="mt-6" />
 
             {applications.length === 0 ? (
-                <p className="mt-8 rounded-2xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-500">No applications yet.</p>
+                <p className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">No applications yet.</p>
             ) : (
                 <>
                     <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-                        <div role="group" aria-label="View" className="flex rounded-xl border border-slate-800 bg-[#0f172a] p-1">
+                        <div role="group" aria-label="View" className="flex rounded-xl border border-line bg-card p-1">
                             {toggle("list", "List")}
                             {toggle("board", "Board")}
                         </div>
                         {view === "list" && (
-                            <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2 text-sm text-white">
+                            <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-xl border border-line-strong bg-card px-4 py-2 text-sm text-fg">
                                 <option value="all">All ({applications.length})</option>
                                 <option value="due">Follow-up due ({due})</option>
                                 {STAGES.map((stage) => (
@@ -134,11 +134,11 @@ const Applications = () => {
                         )}
                     </div>
 
-                    {due > 0 && <p className="mt-4 text-sm text-amber-300">{due === 1 ? "1 follow-up is due." : `${due} follow-ups are due.`}</p>}
+                    {due > 0 && <p className="mt-4 text-sm text-warning">{due === 1 ? "1 follow-up is due." : `${due} follow-ups are due.`}</p>}
 
                     {view === "list" ? (
                         shown.length === 0
-                            ? <p className="mt-6 text-sm text-slate-500">Nothing to show here.</p>
+                            ? <p className="mt-6 text-sm text-muted">Nothing to show here.</p>
                             : <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{shown.map(card)}</ul>
                     ) : (
                         // Columns sit side by side on wide screens and stack on a phone.
@@ -147,7 +147,7 @@ const Applications = () => {
                                 const inStage = applications.filter((a) => a.stage === stage.id)
                                 return (
                                     <section key={stage.id} aria-label={stage.label} className="md:w-64 md:shrink-0">
-                                        <h2 className="mb-3 text-sm font-semibold text-slate-300">{stage.label} <span className="text-slate-500">{inStage.length}</span></h2>
+                                        <h2 className="mb-3 text-sm font-semibold text-fg-soft">{stage.label} <span className="text-muted">{inStage.length}</span></h2>
                                         <ul className="space-y-3">{inStage.map(card)}</ul>
                                     </section>
                                 )

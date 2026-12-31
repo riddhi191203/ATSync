@@ -17,6 +17,7 @@ import Copilot from "./features/copilot/pages/Copilot";
 import Portfolio from "./features/portfolio/pages/Portfolio";
 import Jobs from "./features/jobs/pages/Jobs";
 import Account from "./features/auth/pages/Account";
+import NotFound from "./ui/NotFound";
 
 
 export const router = createBrowserRouter([
@@ -55,5 +56,6 @@ export const router = createBrowserRouter([
             { path: "/portfolio", element: <Portfolio /> },
             { path: "/interview/:interviewId", element: <Interview /> }
         ]
-    }
+    },
+    { path: "*", element: <NotFound /> }
 ])
