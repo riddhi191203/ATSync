@@ -159,6 +159,8 @@ test("skills, plan progress and the dashboard come from the user's own reports",
     await expect(mine.getByText("From your resume")).toBeVisible()
     await page.getByLabel("Level for React").selectOption("advanced")
     await expect(page.getByLabel("Level for React")).toHaveValue("advanced")
+    // Fonts differ between machines, so the layout has to survive a much wider one.
+    await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
     expect(await overflow()).toBeLessThanOrEqual(0)
 
     await page.getByRole("button", { name: "Open menu" }).click()
