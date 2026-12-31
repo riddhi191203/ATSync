@@ -1,10 +1,9 @@
 import React, { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useInterview } from "../hooks/useInterview"
-import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
 import ProgressCard from "../components/ProgressCard"
-import Logo from "../../../shared/Logo"
+import { Alert, Loading } from "../../../ui/Status"
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 const RECENT_LIMIT = 5
@@ -28,8 +27,6 @@ const Home = () => {
 
   const navigate = useNavigate()
 
-  const { user, handleLogout } = useAuth()
-
   const { loading, generateReport, reports, listError } =
     useInterview()
 
@@ -44,18 +41,6 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState("")
 
   const [submitError, setSubmitError] = useState("")
-
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-
-  const handleScrollToReports = () => {
-    setIsMobileMenuOpen(false)
-    navigate("/reports")
-  }
-
-  const handleScrollToDashboard = () => {
-    setIsMobileMenuOpen(false)
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }
 
   const filteredReports = (reports || []).filter(
     (report) => {
@@ -134,138 +119,12 @@ const Home = () => {
   }
 
   if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#020617] px-6">
-        <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-sky-500 border-t-transparent"></div>
-          <div>
-            <h1 className="text-xl sm:text-lg font-semibold text-white leading-snug">
-              ATSync AI is analyzing your resume...
-            </h1>
-            <p className="mt-2 text-sm text-slate-400">
-              Generating ATS score and interview insights.
-            </p>
-          </div>
-        </div>
-      </main>
-    )
+    return <Loading title="ATSync AI is analyzing your resume..." text="Generating ATS score and interview insights." />
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 border-b border-slate-800 bg-[#020617]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-10">
-            <button
-              onClick={handleScrollToDashboard}
-              className="text-2xl font-bold tracking-tight text-white bg-transparent border-none cursor-pointer"
-            >
-              <Logo />
-            </button>
-
-            <div className="hidden items-center gap-6 md:flex">
-              <button
-                onClick={handleScrollToDashboard}
-                className="text-sm font-semibold text-sky-400 cursor-pointer"
-              >
-                Dashboard
-              </button>
-
-              <button
-                onClick={handleScrollToReports}
-                className="text-sm text-slate-400 transition hover:text-white cursor-pointer"
-              >
-                Reports
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {/* Search */}
-            <input
-              type="text"
-              placeholder="Search reports..."
-              value={searchQuery}
-              onChange={(e) =>
-                setSearchQuery(
-                  e.target.value
-                )
-              }
-              className="hidden rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500 md:block"
-            />
-
-            {/* User */}
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold text-white">
-                {user?.username?.[0] || "U"}
-              </div>
-
-              <button
-                onClick={handleLogout}
-                className="hidden rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2 text-sm text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white md:block"
-              >
-                Logout
-              </button>
-            </div>
-
-            {/* Hamburger Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-[#0f172a] text-slate-300 transition hover:border-slate-600 md:hidden cursor-pointer"
-            >
-              <span className="material-symbols-outlined">
-                {isMobileMenuOpen ? "close" : "menu"}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu Drawer */}
-        {isMobileMenuOpen && (
-          <div className="border-t border-slate-800 bg-[#020617] px-6 py-4 space-y-4 md:hidden animate-fade-up">
-            {/* Mobile Search */}
-            <div>
-              <input
-                type="text"
-                placeholder="Search reports..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
-              />
-            </div>
-
-            {/* Mobile Nav Links */}
-            <div className="flex flex-col gap-2">
-              <button
-                onClick={handleScrollToDashboard}
-                className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-sky-400 hover:bg-slate-800 w-full cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">dashboard</span>
-                Dashboard
-              </button>
-
-              <button
-                onClick={handleScrollToReports}
-                className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-slate-300 hover:bg-slate-800 hover:text-white w-full cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">description</span>
-                Reports
-              </button>
-
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-rose-400 hover:bg-rose-500/10 w-full cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[18px]">logout</span>
-                Logout ({user?.username})
-              </button>
-            </div>
-          </div>
-        )}</nav>
-
+    <>
       {/* Main */}
-      <main className="mx-auto max-w-7xl px-6 py-10">
         {/* Hero */}
         <section className="mb-12">
           <div className="mb-4 flex items-center gap-3">
@@ -439,9 +298,16 @@ const Home = () => {
                 </span>
               </div>
 
-              {listError && (
-                <p role="alert" className="mb-3 text-sm text-rose-300">{listError}</p>
-              )}
+              <input
+                type="search"
+                aria-label="Search reports"
+                placeholder="Search reports..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="mb-4 w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
+              />
+
+              <Alert message={listError} className="mb-3" />
 
               <div className="space-y-2.5">
                 {filteredReports.length >
@@ -499,21 +365,7 @@ const Home = () => {
             </section>
           </aside>
         </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="mt-16 border-t border-slate-800 py-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-          <span className="text-lg font-bold text-white">
-            ATSync AI
-          </span>
-
-          <span className="text-sm text-slate-500">
-            © 2026 ATSync AI
-          </span>
-        </div>
-      </footer>
-    </div>
+    </>
   )
 }
 

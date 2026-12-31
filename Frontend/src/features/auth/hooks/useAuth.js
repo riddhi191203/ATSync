@@ -1,6 +1,6 @@
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { AuthContext } from "../auth.context";
-import { login, register, logout, getMe } from "../services/auth.api";
+import { login, register, logout } from "../services/auth.api";
 import { clearAuthToken, setAuthToken } from "../../../lib/api.client";
 
 
@@ -19,6 +19,7 @@ export const useAuth = () => {
                 setAuthToken(data.token)
             }
             setUser(data.user)
+            setSessionError(false)
             return data
         } catch (err) {
             clearAuthToken()
@@ -58,32 +59,6 @@ export const useAuth = () => {
             setLoading(false)
         }
     }
-
-    useEffect(() => {
-
-        const getAndSetUser = async () => {
-            try {
-
-                const data = await getMe()
-                setUser(data.user)
-                setSessionError(false)
-            } catch (err) {
-                // Only a rejected token ends the session. A network or server
-                // problem must not sign the user out.
-                if (err.response?.status === 401) {
-                    clearAuthToken()
-                    setUser(null)
-                } else {
-                    setSessionError(true)
-                }
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        getAndSetUser()
-
-    }, [])
 
     return { user, loading, sessionError, handleRegister, handleLogin, handleLogout }
 }
