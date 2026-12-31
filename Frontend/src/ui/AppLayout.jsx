@@ -15,6 +15,7 @@ const GROUPS = [
     {
         label: "Career tools",
         items: [
+            { to: "/analyze", label: "Resume analysis", icon: "troubleshoot", matches: under("/analyze") },
             { to: "/jobs", label: "Jobs", icon: "travel_explore", matches: under("/jobs") },
             { to: "/applications", label: "Applications", icon: "work", matches: under("/applications") },
             { to: "/skills", label: "Skills", icon: "psychology", matches: under("/skills") },

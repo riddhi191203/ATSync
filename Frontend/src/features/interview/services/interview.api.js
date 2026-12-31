@@ -11,7 +11,8 @@ export const generateInterviewReport = async ({
     resumeId,
     roadmapDays,
     technicalQuestionCount,
-    behavioralQuestionCount
+    behavioralQuestionCount,
+    onUploadProgress
 }) => {
 
     const formData = new FormData()
@@ -26,7 +27,7 @@ export const generateInterviewReport = async ({
     formData.append("technicalQuestionCount", String(technicalQuestionCount))
     formData.append("behavioralQuestionCount", String(behavioralQuestionCount))
 
-    const response = await api.post("/api/interview/", formData)
+    const response = await api.post("/api/interview/", formData, { onUploadProgress })
 
     return response.data
 

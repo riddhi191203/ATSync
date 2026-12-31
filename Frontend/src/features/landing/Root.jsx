@@ -1,7 +1,7 @@
 import { useContext } from "react"
 import { AuthContext } from "../auth/auth.context"
 import Protected from "../auth/components/Protected"
-import Home from "../interview/pages/Home"
+import Dashboard from "../dashboard/Dashboard"
 import AppLayout from "../../ui/AppLayout"
 import { getAuthToken } from "../../lib/api.client"
 import Landing from "./Landing"
@@ -11,7 +11,7 @@ import Landing from "./Landing"
 const Root = () => {
     const { user } = useContext(AuthContext)
     return user || getAuthToken()
-        ? <Protected><AppLayout><Home /></AppLayout></Protected>
+        ? <Protected><AppLayout><Dashboard /></AppLayout></Protected>
         : <Landing />
 }
 
