@@ -29,11 +29,13 @@ const getBearerToken = (authHeader = "") => {
 
 const getCookieOptions = (req) => {
     const requestOrigin = normalizeOrigin(req.get("origin") || "")
-    const isCrossSite = Boolean(requestOrigin) && !isLocalOrigin(requestOrigin)
+    // Through the web app's own proxy the page and the API share an address.
+    const isProxied = requestOrigin === `https://${normalizeOrigin(req.get("x-forwarded-host") || "")}`
+    const isCrossSite = Boolean(requestOrigin) && !isLocalOrigin(requestOrigin) && !isProxied
 
     return {
         httpOnly: true,
-        secure: isCrossSite,
+        secure: isCrossSite || isProxied,
         sameSite: isCrossSite ? "none" : "lax",
         maxAge: 24 * 60 * 60 * 1000
     }
