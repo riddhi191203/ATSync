@@ -66,4 +66,14 @@ const githubLimiter = rateLimit({
     handler: tooMany("You have synced GitHub many times this hour. Please try again later.")
 })
 
-module.exports = { githubLimiter, aiLimiter, authLimiter, uploadLimiter, practiceLimiter, copilotLimiter }
+// Job searches share one outside service, so no one user may use it all up.
+const jobsLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: Number(process.env.JOBS_RATE_LIMIT) || 100,
+    keyGenerator: byUserOrIp,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: tooMany("You have searched many times this hour. Please try again later.")
+})
+
+module.exports = { jobsLimiter, githubLimiter, aiLimiter, authLimiter, uploadLimiter, practiceLimiter, copilotLimiter }

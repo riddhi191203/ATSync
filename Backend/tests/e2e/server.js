@@ -79,6 +79,21 @@ require.cache[genai] = {
 
 const realFetch = global.fetch
 global.fetch = async (url, options) => {
+    if (String(url).startsWith("https://himalayas.app/")) {
+        const posted = Math.floor(Date.now() / 1000) - 3600
+        const second = String(url).includes("page=2")
+        const job = (slug, title, extra) => ({
+            guid: `https://himalayas.app/jobs/${slug}`, applicationLink: `https://himalayas.app/jobs/${slug}?utm_source=api`,
+            title, companyName: "Initech", excerpt: "Build web apps.", locationRestrictions: [ "India" ],
+            employmentType: "Full Time", seniority: [ "Senior" ], pubDate: posted, expiryDate: posted + 30 * 86400, ...extra
+        })
+        return Response.json({
+            totalCount: 21,
+            jobs: second
+                ? [ job("data", "Data Engineer") ]
+                : [ job("react", "React Developer (Remote)", { minSalary: 1000000, maxSalary: 1500000, currency: "INR", salaryPeriod: "annual" }) ]
+        })
+    }
     if (!String(url).startsWith("https://api.github.com/")) return realFetch(url, options)
     if (!String(url).includes("/users/sample-dev/")) return new Response("{}", { status: 404 })
     const repo = (id, name, extra) => ({ id, name, html_url: `https://github.com/sample-dev/${name}`, stargazers_count: id, pushed_at: "2026-12-01T00:00:00Z", ...extra })

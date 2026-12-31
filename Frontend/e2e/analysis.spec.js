@@ -317,3 +317,49 @@ test("show GitHub projects in a portfolio", async ({ page }) => {
     await page.getByRole("button", { name: "Yes, delete" }).click()
     await expect(page.getByLabel("GitHub username")).toBeVisible()
 })
+
+test("search remote jobs and save one to the tracker", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Jobs User")
+    await page.getByLabel(/email/i).fill(`jobs-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    // The grouped links on the narrowest desktop header.
+    await page.setViewportSize({ width: 1280, height: 740 })
+    const nav = page.getByRole("navigation", { name: "Main" })
+    await expect(nav.getByRole("link", { name: "Skills" })).toHaveCount(0)
+    await nav.getByRole("button", { name: "More" }).click()
+    await nav.getByRole("link", { name: "Skills" }).click()
+    await expect(page).toHaveURL(/\/skills$/)
+    await expect(nav.getByRole("link", { name: "Skills" })).toHaveCount(0)
+    await nav.getByRole("button", { name: "More" }).click()
+    await page.keyboard.press("Escape")
+    await expect(nav.getByRole("link", { name: "Skills" })).toHaveCount(0)
+
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.getByRole("button", { name: "Open menu" }).click()
+    await page.getByRole("link", { name: "Jobs" }).click()
+
+    const listings = page.getByRole("region", { name: "Listings" })
+    await expect(listings.getByRole("heading", { name: "React Developer (Remote)" })).toBeVisible()
+    await expect(listings.getByText("INR 1,000,000 – 1,500,000 (annual)")).toBeVisible()
+    await expect(listings.getByText(/Posted .+ Source: Himalayas/)).toBeVisible()
+    await expect(listings.getByRole("link", { name: /Apply on Himalayas/ })).toHaveAttribute("href", "https://himalayas.app/jobs/react?utm_source=api")
+    await page.getByRole("button", { name: "Show more" }).click()
+    await expect(listings.getByRole("heading", { name: "Data Engineer" })).toBeVisible()
+
+    await page.getByRole("button", { name: "Save to tracker: React Developer (Remote)" }).click()
+    await expect(listings.getByRole("link", { name: "In your tracker" })).toBeVisible()
+    // Fonts differ between machines, so the layout has to survive a much wider one.
+    await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+    // Still marked after a reload, and in the tracker with its source.
+    await page.reload()
+    await expect(listings.getByRole("link", { name: "In your tracker" })).toBeVisible()
+    await listings.getByRole("link", { name: "In your tracker" }).click()
+    await expect(page.getByRole("heading", { name: "React Developer (Remote)" })).toBeVisible()
+    await expect(page.getByText(/From Himalayas\. Posted/)).toBeVisible()
+})
