@@ -11,6 +11,7 @@ const SECTIONS = [
     { to: "/skills", label: "Skills", icon: "psychology", matches: (path) => path.startsWith("/skills") },
     { to: "/practice", label: "Practice", icon: "record_voice_over", matches: (path) => path.startsWith("/practice") },
     { to: "/copilot", label: "Copilot", icon: "forum", matches: (path) => path.startsWith("/copilot") },
+    { to: "/portfolio", label: "Portfolio", icon: "collections_bookmark", matches: (path) => path.startsWith("/portfolio") },
     { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
 ]
 
@@ -33,7 +34,7 @@ const AppLayout = ({ children }) => {
             >
                 {/* Icons are for the mobile menu; the header has no room for them beside seven links.
                     A wrapper hides them, because the icon font's styles override a class on the icon. */}
-                <span aria-hidden className="flex lg:hidden">
+                <span aria-hidden className="flex xl:hidden">
                     <span className="material-symbols-outlined text-[18px]">{section.icon}</span>
                 </span>
                 {section.label}
@@ -53,12 +54,12 @@ const AppLayout = ({ children }) => {
                         <Link to="/" className="shrink-0 whitespace-nowrap text-2xl font-bold tracking-tight text-white">
                             <Logo />
                         </Link>
-                        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
+                        <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
                             {links("flex items-center gap-2 text-sm transition")}
                         </nav>
                     </div>
 
-                    <div className="hidden items-center gap-3 lg:flex">
+                    <div className="hidden items-center gap-3 xl:flex">
                         <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold uppercase">
                             {user?.username?.[0] || "U"}
                         </span>
@@ -77,14 +78,14 @@ const AppLayout = ({ children }) => {
                         onClick={() => setMenuOpenAt(menuOpen ? null : pathname)}
                         aria-label={menuOpen ? "Close menu" : "Open menu"}
                         aria-expanded={menuOpen}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-700 bg-[#0f172a] text-slate-300 lg:hidden"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-700 bg-[#0f172a] text-slate-300 xl:hidden"
                     >
                         <span aria-hidden className="material-symbols-outlined">{menuOpen ? "close" : "menu"}</span>
                     </button>
                 </div>
 
                 {menuOpen && (
-                    <nav aria-label="Main" className="flex flex-col gap-2 border-t border-slate-800 bg-[#020617] px-6 py-4 lg:hidden">
+                    <nav aria-label="Main" className="flex flex-col gap-2 border-t border-slate-800 bg-[#020617] px-6 py-4 xl:hidden">
                         {links("flex items-center gap-3 rounded-xl px-4 py-3 text-sm hover:bg-slate-800")}
                         <button
                             type="button"

@@ -56,4 +56,14 @@ const copilotLimiter = rateLimit({
     handler: tooMany("You have reached the hourly limit for the Copilot. Please try again later.")
 })
 
-module.exports = { aiLimiter, authLimiter, uploadLimiter, practiceLimiter, copilotLimiter }
+// GitHub limits requests per server, so no one user may use them all up.
+const githubLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: Number(process.env.GITHUB_RATE_LIMIT) || 10,
+    keyGenerator: byUserOrIp,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: tooMany("You have synced GitHub many times this hour. Please try again later.")
+})
+
+module.exports = { githubLimiter, aiLimiter, authLimiter, uploadLimiter, practiceLimiter, copilotLimiter }

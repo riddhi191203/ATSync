@@ -77,6 +77,17 @@ require.cache[genai] = {
     }
 }
 
+const realFetch = global.fetch
+global.fetch = async (url, options) => {
+    if (!String(url).startsWith("https://api.github.com/")) return realFetch(url, options)
+    if (!String(url).includes("/users/sample-dev/")) return new Response("{}", { status: 404 })
+    const repo = (id, name, extra) => ({ id, name, html_url: `https://github.com/sample-dev/${name}`, stargazers_count: id, pushed_at: "2026-12-01T00:00:00Z", ...extra })
+    return Response.json([
+        repo(1, "booking-site", { description: "Books meeting rooms.", language: "JavaScript", homepage: "https://example.com" }),
+        repo(2, "notes", { homepage: "javascript:alert(1)" })
+    ])
+}
+
 async function main() {
     const database = await MongoMemoryServer.create()
 
