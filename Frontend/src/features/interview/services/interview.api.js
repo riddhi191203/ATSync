@@ -8,6 +8,7 @@ export const generateInterviewReport = async ({
     jobDescription,
     selfDescription,
     resumeFile,
+    resumeId,
     roadmapDays,
     technicalQuestionCount,
     behavioralQuestionCount
@@ -18,6 +19,8 @@ export const generateInterviewReport = async ({
     formData.append("selfDescription", selfDescription)
     if (resumeFile) {
         formData.append("resume", resumeFile)
+    } else if (resumeId) {
+        formData.append("resumeId", resumeId)
     }
     formData.append("roadmapDays", String(roadmapDays))
     formData.append("technicalQuestionCount", String(technicalQuestionCount))
@@ -38,6 +41,9 @@ export const getInterviewReportById = async (interviewId) => {
 
     return response.data
 }
+
+
+export const deleteInterviewReport = (interviewId) => api.delete(`/api/interview/report/${interviewId}`)
 
 
 /**

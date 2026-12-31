@@ -6,6 +6,7 @@ import Logo from "../shared/Logo"
 // A section appears here only once it works.
 const SECTIONS = [
     { to: "/", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/" },
+    { to: "/resumes", label: "Resumes", icon: "folder_shared", matches: (path) => path.startsWith("/resumes") },
     { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
 ]
 

@@ -1,7 +1,8 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useSeo } from "../../../shared/seo/useSeo"
+import { listResumes } from "../../resumes/services/resumes.api"
 import ProgressCard from "../components/ProgressCard"
 import { Alert, Loading } from "../../../ui/Status"
 
@@ -43,6 +44,16 @@ const Home = () => {
 
   const [searchQuery, setSearchQuery] = useState("")
 
+  const [savedResumes, setSavedResumes] = useState([])
+  const [resumeId, setResumeId] = useState("")
+
+  useEffect(() => {
+    // Without the library the upload below still works, so a failure is not fatal.
+    listResumes()
+      .then((data) => setSavedResumes(data.resumes))
+      .catch((error) => console.log(error))
+  }, [])
+
   const [submitError, setSubmitError] = useState("")
 
   const filteredReports = (reports || []).filter(
@@ -80,6 +91,7 @@ const Home = () => {
     }
 
     setSubmitError("")
+    setResumeId("")
     setResumeFile(file)
   }
 
@@ -105,6 +117,7 @@ const Home = () => {
 
     if (
       !resumeFile &&
+      !resumeId &&
       !selfDescription.trim()
     ) {
       setSubmitError(
@@ -118,6 +131,7 @@ const Home = () => {
         jobDescription,
         selfDescription,
         resumeFile,
+        resumeId,
       })
 
       if (data?._id) {
@@ -210,8 +224,27 @@ const Home = () => {
             {/* Resume */}
             <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-xl shadow-black/20">
               <h2 className="mb-4 text-lg font-semibold text-white">
-                Upload Resume
+                Your Resume
               </h2>
+
+              {savedResumes.length > 0 && (
+                <label className="mb-4 block text-sm text-slate-300">
+                  Use a saved resume
+                  <select
+                    value={resumeId}
+                    onChange={(e) => {
+                      setResumeId(e.target.value)
+                      if (e.target.value) setResumeFile(null)
+                    }}
+                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-2.5 text-sm text-white outline-none focus:border-sky-500"
+                  >
+                    <option value="">None: upload a file below</option>
+                    {savedResumes.map((resume) => (
+                      <option key={resume._id} value={resume._id}>{resume.name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
 
               <label
                 onDragOver={(e) => e.preventDefault()}

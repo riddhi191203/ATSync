@@ -1,7 +1,9 @@
 import React, { useState } from "react"
-import { Link, useParams } from "react-router"
+import { Link, useNavigate, useParams } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useSeo } from "../../../shared/seo/useSeo"
+import ConfirmButton from "../../../ui/ConfirmButton"
+import { deleteInterviewReport } from "../services/interview.api"
 import NextStepsCard from "../components/NextStepsCard"
 import ScoreBreakdown from "../components/ScoreBreakdown"
 import { Alert, ErrorState, Loading } from "../../../ui/Status"
@@ -172,6 +174,19 @@ const Interview = () => {
       "noindex,nofollow",
   })
 
+  const navigate = useNavigate()
+  const [deleteError, setDeleteError] = useState("")
+
+  const deleteReport = async () => {
+    setDeleteError("")
+    try {
+      await deleteInterviewReport(interviewId)
+      navigate("/reports")
+    } catch (error) {
+      setDeleteError(error.response?.data?.message || "Could not delete the report. Please try again.")
+    }
+  }
+
   const [activeTab, setActiveTab] =
     useState("technical")
 
@@ -245,6 +260,8 @@ const Interview = () => {
                 {downloading ? "Preparing PDF..." : "Download Resume PDF"}
               </button>
               <Alert message={downloadError} />
+              <ConfirmButton label="Delete report" question="Delete this report?" onConfirm={deleteReport} className="justify-center" />
+              <Alert message={deleteError} />
             </div>
           </div>
         </section>

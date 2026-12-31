@@ -80,6 +80,11 @@ const interviewReportSchema = new mongoose.Schema({
         min: 0,
         max: 100,
     },
+    // Set when a saved resume was used. The text is copied into `resume`, so the
+    // report stays readable after that resume is changed or deleted.
+    resumeId: { type: mongoose.Schema.Types.ObjectId, ref: "Resume" },
+    resumeVersionId: { type: mongoose.Schema.Types.ObjectId },
+    resumeName: { type: String },
     // Absent on reports made before the score had a method.
     scoreMethod: {
         type: String,

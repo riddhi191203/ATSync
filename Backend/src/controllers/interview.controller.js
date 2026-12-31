@@ -2,6 +2,7 @@ const { InputError, isPdf, checkLength, readResumeText } = require("../utils/res
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const mongoose = require("mongoose")
 const interviewReportModel = require("../models/interviewReport.model")
+const resumeModel = require("../models/resume.model")
 
 function isPdfResumeFile(file) {
     if (!file || !file.buffer) {
@@ -27,6 +28,7 @@ async function generateInterViewReportController(req, res) {
     const asText = (value) => (typeof value === "string" ? value : "")
     const selfDescription = asText(req.body.selfDescription)
     const jobDescription = asText(req.body.jobDescription)
+    const resumeId = asText(req.body.resumeId)
 
     if (!jobDescription.trim()) {
         return res.status(400).json({
@@ -34,7 +36,13 @@ async function generateInterViewReportController(req, res) {
         })
     }
 
-    if (!resumeFile && !selfDescription.trim()) {
+    if (resumeFile && resumeId) {
+        return res.status(400).json({
+            message: "Choose a saved resume or upload a file, not both."
+        })
+    }
+
+    if (!resumeFile && !resumeId && !selfDescription.trim()) {
         return res.status(400).json({
             message: "Please upload a PDF resume or provide a candidate summary."
         })
@@ -58,6 +66,25 @@ async function generateInterViewReportController(req, res) {
         throw err
     }
 
+    // A saved resume: only the owner's, latest version unless one is named.
+    let source = {}
+    if (resumeId) {
+        const saved = mongoose.Types.ObjectId.isValid(resumeId)
+            ? await resumeModel.findOne({ _id: resumeId, user: req.user.id })
+            : null
+        const versionId = asText(req.body.resumeVersionId)
+        const version = versionId
+            ? saved?.versions.find((v) => String(v._id) === versionId)
+            : saved?.versions.at(-1)
+
+        if (!version) {
+            return res.status(404).json({ message: "Saved resume not found." })
+        }
+
+        resumeText = version.text
+        source = { resumeId: saved._id, resumeVersionId: version._id, resumeName: saved.name }
+    }
+
     const roadmapDays = Number(req.body.roadmapDays)
     const technicalQuestionCount = Number(req.body.technicalQuestionCount)
     const behavioralQuestionCount = Number(req.body.behavioralQuestionCount)
@@ -76,6 +103,7 @@ async function generateInterViewReportController(req, res) {
         resume: resumeText,
         selfDescription,
         jobDescription,
+        ...source,
         ...interViewReportByAi
     })
 
@@ -160,4 +188,21 @@ async function generateResumePdfController(req, res) {
     res.send(pdfBuffer)
 }
 
-module.exports = { generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
+/**
+ * @description Delete one of the signed-in user's reports.
+ */
+async function deleteInterviewReportController(req, res) {
+    const { interviewId } = req.params
+
+    const deleted = mongoose.Types.ObjectId.isValid(interviewId)
+        ? await interviewReportModel.findOneAndDelete({ _id: interviewId, user: req.user.id })
+        : null
+
+    if (!deleted) {
+        return res.status(404).json({ message: "Interview report not found." })
+    }
+
+    res.status(204).end()
+}
+
+module.exports = { deleteInterviewReportController, generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
