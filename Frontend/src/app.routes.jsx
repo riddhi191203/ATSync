@@ -11,6 +11,8 @@ import AppLayout from "./ui/AppLayout";
 import Resumes from "./features/resumes/pages/Resumes";
 import Applications from "./features/applications/pages/Applications";
 import Skills from "./features/skills/pages/Skills";
+import Practice from "./features/practice/pages/Practice";
+import Session from "./features/practice/pages/Session";
 
 
 export const router = createBrowserRouter([
@@ -41,6 +43,8 @@ export const router = createBrowserRouter([
             { path: "/resumes", element: <Resumes /> },
             { path: "/applications", element: <Applications /> },
             { path: "/skills", element: <Skills /> },
+            { path: "/practice", element: <Practice /> },
+            { path: "/practice/:sessionId", element: <Session /> },
             { path: "/interview/:interviewId", element: <Interview /> }
         ]
     }

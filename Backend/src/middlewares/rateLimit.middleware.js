@@ -33,4 +33,17 @@ const uploadLimiter = rateLimit({
     handler: tooMany("You have uploaded many files this hour. Please try again later.")
 })
 
-module.exports = { aiLimiter, authLimiter, uploadLimiter }
+// Practice answers are small calls made many times over, so they have a budget of
+// their own. Starting from a report's questions calls no AI and is not counted.
+const practiceLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: Number(process.env.PRACTICE_RATE_LIMIT) || 30,
+    keyGenerator: byUserOrIp,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipFailedRequests: true,
+    skip: (req) => req.method === "POST" && Boolean(req.body?.reportId),
+    handler: tooMany("You have reached the hourly limit for practice. Please try again later.")
+})
+
+module.exports = { aiLimiter, authLimiter, uploadLimiter, practiceLimiter }
