@@ -394,3 +394,42 @@ test("delete an account and everything in it", async ({ page }) => {
     await page.getByRole("button", { name: "Sign In" }).click()
     await expect(page.getByText("Invalid email or password")).toBeVisible()
 })
+
+test("switch theme, keep it, and get a page for a wrong address", async ({ page }) => {
+    await page.goto("/")
+    const html = page.locator("html")
+    const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    await expect(html).not.toHaveAttribute("data-theme", "dark")
+    expect(await background()).toBe("rgb(247, 248, 250)")
+
+    await page.getByRole("button", { name: "Dark theme" }).click()
+    await expect(html).toHaveAttribute("data-theme", "dark")
+    await page.reload()
+    await expect(html).toHaveAttribute("data-theme", "dark")
+    expect(await background()).toBe("rgb(11, 15, 25)")
+
+    await page.goto("/no-such-page")
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible()
+    await page.getByRole("link", { name: "Go to the home page" }).click()
+    await expect(page).toHaveURL(/localhost:4173\/$/)
+})
+
+test("a report on a phone shows one score and every tab", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Phone User")
+    await page.getByLabel(/email/i).fill(`phone-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+    await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
+    await page.getByPlaceholder("Quick candidate summary...").fill("I have built React apps for two years.")
+    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+
+    await page.setViewportSize({ width: 360, height: 740 })
+    await expect(page.getByRole("heading", { name: "Match Score" }).filter({ visible: true })).toHaveCount(1)
+    for (const tab of ["Technical", "Behavioral", "Roadmap", "Resume tips"]) {
+        const box = await page.getByRole("button", { name: new RegExp(tab) }).first().boundingBox()
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(360)
+    }
+})

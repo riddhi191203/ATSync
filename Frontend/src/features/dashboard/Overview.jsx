@@ -6,14 +6,14 @@ import { listSkills } from "../skills/services/skills.api"
 import { Alert } from "../../ui/Status"
 import { nextMilestone } from "./nextMilestone"
 
-const card = "block rounded-2xl border border-slate-800 bg-[#0f172a] p-4 transition hover:border-sky-500/60"
+const card = "block rounded-2xl border border-line bg-card p-4 transition hover:border-primary/60"
 
 const Action = ({ to, kind, title, detail }) => (
     <li>
         <Link to={to} className={card}>
-            <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">{kind}</p>
-            <p className="mt-1 break-words font-semibold text-white">{title}</p>
-            <p className="break-words text-sm text-slate-400">{detail}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-link">{kind}</p>
+            <p className="mt-1 break-words font-semibold text-fg">{title}</p>
+            <p className="break-words text-sm text-muted">{detail}</p>
         </Link>
     </li>
 )
@@ -103,8 +103,8 @@ const Overview = ({ reports, resumeCount }) => {
                 {counts.map(([ label, value, to ]) => (
                     <li key={label}>
                         <Link to={to} className={card}>
-                            <span className="block text-2xl font-black text-white">{value}</span>
-                            <span className="text-sm text-slate-400">{label}</span>
+                            <span className="block text-2xl font-black text-fg">{value}</span>
+                            <span className="text-sm text-muted">{label}</span>
                         </Link>
                     </li>
                 ))}
