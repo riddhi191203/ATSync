@@ -330,7 +330,32 @@ async function resetPasswordController(req, res) {
 }
 
 
+/**
+ * @name deleteAccountController
+ * @description delete the signed-in user and every record they own, expects the password in the body
+ * @access private
+ */
+async function deleteAccountController(req, res) {
+    const { password } = req.body
+
+    const user = await userModel.findById(req.user.id)
+    // Asked for again, so that an open session alone cannot destroy an account.
+    if (typeof password !== "string" || !user || !await bcrypt.compare(password, user.password)) {
+        return res.status(400).json({ message: "That password is not correct." })
+    }
+
+    // Every collection with a `user` field holds that user's records, including ones added later.
+    // The account goes last: if anything fails, signing in and trying again finishes the job.
+    const owned = Object.values(mongoose.models).filter((model) => model.schema.path("user"))
+    await Promise.all(owned.map((model) => model.deleteMany({ user: user._id })))
+    await user.deleteOne()
+
+    res.clearCookie("token", getCookieOptions(req))
+    res.status(204).end()
+}
+
 module.exports = {
+    deleteAccountController,
     registerUserController,
     loginUserController,
     logoutUserController,
