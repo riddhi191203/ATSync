@@ -1,0 +1,140 @@
+# Added for CodeMind AI. It runs one test that CodeMind sends, on your own
+# GitHub Actions minutes. It gets no secrets and cannot change your repository.
+name: CodeMind tests
+run-name: CodeMind ${{ inputs.id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      id: { required: true, type: string }
+      sha: { required: true, type: string }
+      framework:
+        required: true
+        type: choice
+        options: [node, jest, vitest, mocha, pytest, unittest]
+      test_path: { required: true, type: string }
+      test_code: { required: true, type: string }
+      patch: { required: false, type: string }
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FRAMEWORK: ${{ inputs.framework }}
+      TEST_PATH: ${{ inputs.test_path }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: inputs.framework != 'pytest' && inputs.framework != 'unittest'
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v5
+        if: inputs.framework == 'pytest' || inputs.framework == 'unittest'
+        with:
+          python-version: "3.x"
+
+      - name: Add the test
+        env:
+          TEST_CODE: ${{ inputs.test_code }}
+        run: |
+          case "$TEST_PATH" in /*|-*|*..*) echo "Unsafe test path"; exit 1 ;; esac
+          mkdir -p "$(dirname "$TEST_PATH")"
+          printf '%s' "$TEST_CODE" > "$TEST_PATH"
+
+      - name: Install dependencies
+        run: |
+          folder=$(dirname "$TEST_PATH")
+          case "$FRAMEWORK" in
+            pytest|unittest)
+              if [ "$FRAMEWORK" = pytest ]; then pip install pytest; fi
+              while :; do
+                if [ -f "$folder/requirements.txt" ]; then pip install -r "$folder/requirements.txt"; fi
+                if [ "$folder" = . ]; then break; fi
+                folder=$(dirname "$folder")
+              done ;;
+            *)
+              while [ "$folder" != . ] && [ ! -f "$folder/package.json" ]; do folder=$(dirname "$folder"); done
+              if [ -f "$folder/package.json" ]; then
+                cd "$folder"
+                if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install
+                elif [ -f yarn.lock ]; then corepack enable && yarn install
+                elif [ -f package-lock.json ]; then npm ci
+                else npm install
+                fi
+              fi ;;
+          esac
+
+      - name: Save the test command
+        run: |
+          cat > "$RUNNER_TEMP/codemind-test.sh" <<'SCRIPT'
+          case "$FRAMEWORK" in
+            pytest) PYTHONPATH=".:$(dirname "$TEST_PATH")" python -m pytest "$TEST_PATH" ;;
+            unittest) PYTHONPATH=. python -m unittest discover -s "$(dirname "$TEST_PATH")" -p "$(basename "$TEST_PATH")" ;;
+            *)
+              folder=$(dirname "$TEST_PATH")
+              while [ "$folder" != . ] && [ ! -f "$folder/package.json" ]; do folder=$(dirname "$folder"); done
+              file="./$TEST_PATH"
+              if [ "$folder" != . ]; then file="./${TEST_PATH#"$folder"/}"; cd "$folder"; fi
+              case "$FRAMEWORK" in
+                node) node --test "$file" ;;
+                jest) npx --yes jest --runTestsByPath "$file" ;;
+                vitest) npx --yes vitest run "$file" ;;
+                mocha) npx --yes mocha "$file" ;;
+              esac ;;
+          esac
+          SCRIPT
+
+      # CodeMind reads the results from the names of the steps that ran.
+      - name: Test
+        id: before
+        continue-on-error: true
+        run: |
+          mark=CODEMIND
+          echo "<$mark 1>"
+          status=0
+          bash "$RUNNER_TEMP/codemind-test.sh" 2>&1 || status=$?
+          echo "</$mark 1>"
+          exit $status
+      - name: "Result 1: passed"
+        if: steps.before.outcome == 'success'
+        run: "true"
+      - name: "Result 1: failed"
+        if: steps.before.outcome == 'failure'
+        run: "true"
+
+      - name: Apply the suggested change
+        if: inputs.patch != ''
+        env:
+          PATCH: ${{ inputs.patch }}
+        run: printf '%s\n' "$PATCH" | patch -p1 --forward --ignore-whitespace
+
+      - name: Test again
+        id: after
+        if: inputs.patch != ''
+        continue-on-error: true
+        run: |
+          mark=CODEMIND
+          echo "<$mark 2>"
+          status=0
+          bash "$RUNNER_TEMP/codemind-test.sh" 2>&1 || status=$?
+          echo "</$mark 2>"
+          exit $status
+      - name: "Result 2: passed"
+        if: steps.after.outcome == 'success'
+        run: "true"
+      - name: "Result 2: failed"
+        if: steps.after.outcome == 'failure'
+        run: "true"
+
+      - name: Show a failing test as a failed run
+        if: inputs.patch == '' && steps.before.outcome == 'failure'
+        run: exit 1
