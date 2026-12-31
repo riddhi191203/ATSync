@@ -36,24 +36,24 @@ const NAV_ITEMS = [
 const scoreTheme = (score) => {
   if (score >= 80)
     return {
-      ring: "#10b981",
+      ring: "var(--success)",
       badge:
-        "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
+        "bg-success/10 text-success border border-success/20",
       text: "Strong Role Compatibility",
     }
 
   if (score >= 60)
     return {
-      ring: "#fbbf24",
+      ring: "var(--warning)",
       badge:
-        "bg-amber-500/10 text-amber-300 border border-amber-500/20",
+        "bg-warning/10 text-warning border border-warning/20",
       text: "Good Potential With Improvements",
     }
 
   return {
-    ring: "#f43f5e",
+    ring: "var(--danger)",
     badge:
-      "bg-rose-500/10 text-rose-300 border border-rose-500/20",
+      "bg-danger/10 text-danger border border-danger/20",
       text: "More Preparation Required",
     }
 }
@@ -66,25 +66,25 @@ const QuestionCard = ({
     useState(false)
 
   return (
-    <div className="border-b border-slate-800 last:border-none">
+    <div className="border-b border-line last:border-none">
       <button
         onClick={() =>
           setOpen(!open)
         }
         className="group flex w-full items-start gap-4 py-5 text-left transition"
       >
-        <span className="rounded-lg border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-sky-300">
+        <span className="rounded-lg border border-primary/20 bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-link">
           Q{index + 1}
         </span>
 
-        <p className="flex-1 text-[15px] leading-relaxed text-slate-100 transition group-hover:text-white">
+        <p className="flex-1 text-[15px] leading-relaxed text-fg transition group-hover:text-fg">
           {item.question}
         </p>
 
         <span
-          className={`material-symbols-outlined text-slate-500 transition ${
+          className={`material-symbols-outlined text-muted transition ${
             open
-              ? "rotate-180 text-sky-400"
+              ? "rotate-180 text-link"
               : ""
           }`}
         >
@@ -94,22 +94,22 @@ const QuestionCard = ({
 
       {open && (
         <div className="space-y-5 pb-6 pl-4 sm:pl-14">
-          <div className="border-l-2 border-violet-500 pl-4">
-            <span className="mb-1 block text-[10px] uppercase tracking-widest text-violet-300">
+          <div className="border-l-2 border-primary pl-4">
+            <span className="mb-1 block text-[10px] uppercase tracking-widest text-link">
               Intention
             </span>
 
-            <p className="text-sm leading-relaxed text-slate-400">
+            <p className="text-sm leading-relaxed text-muted">
               {item.intention}
             </p>
           </div>
 
-          <div className="border-l-2 border-emerald-500 pl-4">
-            <span className="mb-1 block text-[10px] uppercase tracking-widest text-emerald-300">
+          <div className="border-l-2 border-success pl-4">
+            <span className="mb-1 block text-[10px] uppercase tracking-widest text-success">
               Model Answer
             </span>
 
-            <p className="text-sm leading-relaxed text-slate-400">
+            <p className="text-sm leading-relaxed text-muted">
               {item.answer}
             </p>
           </div>
@@ -125,23 +125,23 @@ const RoadmapDay = ({
   onToggle,
 }) => (
   <div className="relative pl-8">
-    <div className="absolute left-0 top-2 h-3.5 w-3.5 rounded-full border-2 border-sky-500 bg-[#020617]" />
+    <div className="absolute left-0 top-2 h-3.5 w-3.5 rounded-full border-2 border-primary bg-page" />
 
-    <div className="absolute left-[7px] top-5 bottom-0 w-px bg-gradient-to-b from-sky-500 to-transparent" />
+    <div className="absolute left-[7px] top-5 bottom-0 w-px bg-gradient-to-b from-primary to-transparent" />
 
     <div className="pb-10">
       <div className="mb-4 flex items-center gap-3">
-        <span className="rounded-lg border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[10px] uppercase tracking-widest text-sky-300">
+        <span className="rounded-lg border border-primary/20 bg-primary/10 px-2 py-1 text-[10px] uppercase tracking-widest text-link">
           Day {day.day}
         </span>
 
-        <h3 className="text-xl font-bold text-white">
+        <h3 className="text-xl font-bold text-fg">
           {day.focus}
         </h3>
       </div>
 
-      <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-sm text-slate-300">
-        <input type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} className="h-4 w-4 accent-sky-500" />
+      <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-sm text-fg-soft">
+        <input type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} className="h-4 w-4 accent-primary" />
         Day {day.day} done
       </label>
 
@@ -152,9 +152,9 @@ const RoadmapDay = ({
               key={i}
               className="flex items-start gap-3"
             >
-              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-primary"></span>
 
-              <span className="text-sm leading-relaxed text-slate-400">
+              <span className="text-sm leading-relaxed text-muted">
                 {task}
               </span>
             </li>
@@ -224,7 +224,7 @@ const Interview = () => {
   if (loadError && !loading) {
     return (
       <ErrorState title={loadError} onRetry={() => getReportById(interviewId)}>
-        <Link to="/reports" className="rounded-xl border border-slate-700 px-5 py-2.5 text-sm text-slate-300 hover:text-white">
+        <Link to="/reports" className="rounded-xl border border-line-strong px-5 py-2.5 text-sm text-fg-soft hover:text-fg">
           All reports
         </Link>
       </ErrorState>
@@ -255,17 +255,17 @@ const Interview = () => {
           <div className="mb-5 flex items-center gap-3">
             <Link
               to="/reports"
-              className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 transition hover:text-sky-300"
+              className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted transition hover:text-link"
             >
               <span className="material-symbols-outlined text-[16px]">arrow_back</span>
               All reports
             </Link>
 
-            <span className="text-xs uppercase tracking-[0.2em] text-sky-400">
+            <span className="text-xs uppercase tracking-[0.2em] text-link">
               / Interview Dashboard
             </span>
 
-            <div className="h-px flex-1 bg-slate-800"></div>
+            <div className="h-px flex-1 bg-subtle"></div>
           </div>
 
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -276,7 +276,7 @@ const Interview = () => {
                 }
               </h1>
 
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-400">
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
                 AI-generated interview questions, preparation roadmap,
                 and ATS insights for your target role.
               </p>
@@ -286,7 +286,7 @@ const Interview = () => {
               <button
                 onClick={() => getResumePdf(interviewId)}
                 disabled={downloading}
-                className="w-full rounded-2xl bg-sky-500 px-6 py-4 font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 cursor-pointer disabled:cursor-wait disabled:opacity-70"
+                className="w-full rounded-2xl bg-primary px-6 py-4 font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover cursor-pointer disabled:cursor-wait disabled:opacity-70"
               >
                 {downloading ? "Preparing PDF..." : "Download Resume PDF"}
               </button>
@@ -295,7 +295,7 @@ const Interview = () => {
                 type="button"
                 onClick={practise}
                 disabled={starting}
-                className="w-full cursor-pointer rounded-2xl border border-slate-700 px-6 py-3 text-sm font-semibold text-slate-200 hover:border-sky-500 hover:text-white disabled:cursor-wait disabled:opacity-60"
+                className="w-full cursor-pointer rounded-2xl border border-line-strong px-6 py-3 text-sm font-semibold text-fg-soft hover:border-primary hover:text-fg disabled:cursor-wait disabled:opacity-60"
               >
                 Practise these questions
               </button>
@@ -303,7 +303,7 @@ const Interview = () => {
               <Link
                 to="/applications"
                 state={{ prefill: { jobTitle: report.title, jobDescription: report.jobDescription, reportId: report._id, resumeId: report.resumeId } }}
-                className="w-full rounded-2xl border border-slate-700 px-6 py-3 text-center text-sm font-semibold text-slate-200 hover:border-sky-500 hover:text-white"
+                className="w-full rounded-2xl border border-line-strong px-6 py-3 text-center text-sm font-semibold text-fg-soft hover:border-primary hover:text-fg"
               >
                 Track this job
               </Link>
@@ -315,9 +315,9 @@ const Interview = () => {
 
         {/* Mobile Match Score */}
         <div className="mb-8 lg:hidden">
-          <section className="overflow-hidden rounded-[32px] border border-slate-800 bg-[#071226] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+          <section className="overflow-hidden rounded-[32px] border border-line bg-card p-6 sm:p-8 shadow-sm">
             <div className="mb-6 flex items-center justify-between">
-              <h3 className="text-2xl font-black tracking-tight text-white">
+              <h3 className="text-2xl font-black tracking-tight text-fg">
                 Match Score
               </h3>
             </div>
@@ -325,13 +325,13 @@ const Interview = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
               <div className="relative flex h-[140px] w-[140px] shrink-0 items-center justify-center">
                 <svg viewBox="0 0 100 100" className="-rotate-90">
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="#1e293b" strokeWidth="7" />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" strokeWidth="7" />
                   <circle cx="50" cy="50" r="42" fill="none" stroke={score.ring} strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(report.matchScore / 100) * 264} 264`} />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="flex items-start">
-                    <span className="text-[36px] font-black leading-none tracking-tight text-white">{report.matchScore}</span>
-                    <span className="mt-0.5 text-[20px] font-bold text-white">%</span>
+                    <span className="text-[36px] font-black leading-none tracking-tight text-fg">{report.matchScore}</span>
+                    <span className="mt-0.5 text-[20px] font-bold text-fg">%</span>
                   </div>
                 </div>
               </div>
@@ -342,7 +342,7 @@ const Interview = () => {
                     <span className="material-symbols-outlined text-[24px]">trending_up</span>
                   </div>
                   <div className="min-w-0 flex-1 overflow-hidden">
-                    <p className="mb-1 text-[9px] uppercase tracking-[0.3em] opacity-60">Verdict</p>
+                    <p className="mb-1 text-[9px] uppercase tracking-[0.3em]">Verdict</p>
                     <h4 className="text-[16px] sm:text-[18px] font-semibold leading-snug break-words">{score.text}</h4>
                   </div>
                 </div>
@@ -352,16 +352,16 @@ const Interview = () => {
         </div>
 
         {/* Section tabs */}
-        <div className="mb-6 flex overflow-x-auto rounded-2xl bg-[#0f172a] p-1.5 border border-slate-800 scrollbar-none lg:max-w-xl">
+        <div className="mb-6 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-card p-1.5 sm:grid-cols-4 lg:max-w-xl">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
               aria-pressed={activeTab === item.id}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition shrink-0 cursor-pointer ${
+              className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition cursor-pointer ${
                 activeTab === item.id
-                  ? "bg-sky-500 text-white shadow-lg shadow-sky-500/20"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-primary text-white shadow-lg shadow-primary/20"
+                  : "text-muted hover:text-fg"
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">{item.icon}</span>
@@ -373,14 +373,14 @@ const Interview = () => {
         {/* LAYOUT */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
           {/* MAIN */}
-          <div className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
+          <div className="rounded-2xl border border-line bg-card p-6 shadow-sm">
             {activeTab === "tips" ? (
               <ResumeTips key={report._id} report={report} />
             ) : activeTab !==
             "roadmap" ? (
               <>
                 <div className="mb-8 flex items-center justify-between">
-                  <h2 className="text-xl font-semibold text-white">
+                  <h2 className="text-xl font-semibold text-fg">
                     {activeTab.charAt(
                       0
                     ).toUpperCase() +
@@ -390,7 +390,7 @@ const Interview = () => {
                     Questions
                   </h2>
 
-                  <span className="text-sm text-slate-500">
+                  <span className="text-sm text-muted">
                     {
                       sections[
                         activeTab
@@ -427,11 +427,11 @@ const Interview = () => {
             ) : (
               <>
                 <div className="mb-8 flex items-center justify-between">
-                  <h2 className="text-xl font-semibold text-white">
+                  <h2 className="text-xl font-semibold text-fg">
                     Preparation Roadmap
                   </h2>
 
-                  <span className="text-sm text-slate-500">
+                  <span className="text-sm text-muted">
                     {report.completedDays?.length ?? 0} of {report.preparationPlan?.length ?? 0} days done
                   </span>
                 </div>
@@ -459,10 +459,10 @@ const Interview = () => {
           {/* SIDEBAR */}
           <aside className="space-y-8">
             {/* MATCH SCORE */}
-            <section className="overflow-hidden rounded-[32px] border border-slate-800 bg-[#071226] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+            <section className="hidden lg:block overflow-hidden rounded-[32px] border border-line bg-card p-6 shadow-sm">
               {/* HEADER */}
               <div className="mb-8 flex items-center justify-between">
-                <h3 className="text-3xl font-black tracking-tight text-white">
+                <h3 className="text-3xl font-black tracking-tight text-fg">
                   Match Score
                 </h3>
 
@@ -482,7 +482,7 @@ const Interview = () => {
                       cy="50"
                       r="42"
                       fill="none"
-                      stroke="#1e293b"
+                      stroke="var(--line)"
                       strokeWidth="7"
                     />
 
@@ -508,13 +508,13 @@ const Interview = () => {
                   {/* TEXT */}
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="flex items-start">
-                      <span className="text-[50px] font-black leading-none tracking-tight text-white">
+                      <span className="text-[50px] font-black leading-none tracking-tight text-fg">
                         {
                           report.matchScore
                         }
                       </span>
 
-                      <span className="mt-1 text-[28px] font-bold text-white">
+                      <span className="mt-1 text-[28px] font-bold text-fg">
                         %
                       </span>
                     </div>
@@ -535,7 +535,7 @@ const Interview = () => {
 
                     {/* CONTENT */}
                     <div className="min-w-0 flex-1 overflow-hidden">
-                      <p className="mb-2 text-[11px] uppercase tracking-[0.3em] opacity-60">
+                      <p className="mb-2 text-[11px] uppercase tracking-[0.3em]">
                         Verdict
                       </p>
 
@@ -551,13 +551,13 @@ const Interview = () => {
             <ScoreBreakdown report={report} />
 
             {/* SKILL GAPS */}
-            <section className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
+            <section className="rounded-2xl border border-line bg-card p-6 shadow-sm">
               <div className="mb-5 flex items-center justify-between">
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-fg">
                   Skill Gaps
                 </h3>
 
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-muted">
                   {
                     report
                       .skillGaps
@@ -577,7 +577,7 @@ const Interview = () => {
                       key={
                         i
                       }
-                      className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-300"
+                      className="rounded-lg border border-line-strong bg-subtle px-3 py-2 text-xs font-medium text-fg-soft"
                     >
                       {
                         gap.skill

@@ -1,8 +1,8 @@
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 }
 const SEVERITY_STYLE = {
-    high: "bg-rose-500/10 text-rose-300 border-rose-500/30",
-    medium: "bg-amber-500/10 text-amber-300 border-amber-500/30",
-    low: "bg-sky-500/10 text-sky-300 border-sky-500/30",
+    high: "bg-danger/10 text-danger border-danger/30",
+    medium: "bg-warning/10 text-warning border-warning/30",
+    low: "bg-primary/10 text-link border-primary/30",
 }
 
 const NextStepsCard = ({ report, onOpenRoadmap }) => {
@@ -13,30 +13,30 @@ const NextStepsCard = ({ report, onOpenRoadmap }) => {
     const [first, ...rest] = gaps
 
     return (
-        <section className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[#0f172a] p-5 shadow-xl shadow-black/20">
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 via-cyan-400 to-sky-500"></div>
+        <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 shadow-sm">
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary to-primary"></div>
 
-            <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-sky-400">Where to start</span>
+            <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-link">Where to start</span>
 
             {first ? (
                 <>
-                    <p className="text-base leading-relaxed text-slate-200">
+                    <p className="text-base leading-relaxed text-fg-soft">
                         Close your biggest gap first:{" "}
-                        <span className="font-bold text-white">{first.skill}</span>
+                        <span className="font-bold text-fg">{first.skill}</span>
                         <span className={`ml-2 rounded-full border px-2 py-0.5 align-middle text-[10px] font-bold uppercase ${SEVERITY_STYLE[first.severity] || SEVERITY_STYLE.low}`}>
                             {first.severity}
                         </span>
                     </p>
 
                     {rest.length > 0 && (
-                        <p className="mt-3 text-sm text-slate-400">
+                        <p className="mt-3 text-sm text-muted">
                             Then: {rest.slice(0, 3).map((gap) => gap.skill).join(", ")}
                             {rest.length > 3 ? ` and ${rest.length - 3} more` : ""}.
                         </p>
                     )}
                 </>
             ) : (
-                <p className="text-base leading-relaxed text-slate-200">
+                <p className="text-base leading-relaxed text-fg-soft">
                     No major skill gaps found for this role. Spend your time practising the questions.
                 </p>
             )}
@@ -45,7 +45,7 @@ const NextStepsCard = ({ report, onOpenRoadmap }) => {
                 <button
                     type="button"
                     onClick={onOpenRoadmap}
-                    className="mt-5 text-sm font-semibold text-sky-400 transition hover:text-sky-300 cursor-pointer"
+                    className="mt-5 text-sm font-semibold text-link transition hover:text-link cursor-pointer"
                 >
                     Open your {days}-day roadmap →
                 </button>

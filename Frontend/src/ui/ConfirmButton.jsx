@@ -7,7 +7,7 @@ const ConfirmButton = ({ label, question, onConfirm, className = "" }) => {
 
     if (!asking) {
         return (
-            <button type="button" onClick={() => setAsking(true)} className={`cursor-pointer text-sm text-slate-400 hover:text-rose-400 ${className}`}>
+            <button type="button" onClick={() => setAsking(true)} className={`cursor-pointer text-sm text-muted hover:text-danger ${className}`}>
                 {label}
             </button>
         )
@@ -15,7 +15,7 @@ const ConfirmButton = ({ label, question, onConfirm, className = "" }) => {
 
     return (
         <span role="group" aria-label={question} className={`flex flex-wrap items-center gap-3 text-sm ${className}`}>
-            <span className="text-slate-300">{question}</span>
+            <span className="text-fg-soft">{question}</span>
             <button
                 type="button"
                 disabled={busy}
@@ -28,11 +28,11 @@ const ConfirmButton = ({ label, question, onConfirm, className = "" }) => {
                         setAsking(false)
                     }
                 }}
-                className="cursor-pointer font-semibold text-rose-400 hover:text-rose-300 disabled:opacity-60"
+                className="cursor-pointer font-semibold text-danger hover:text-danger disabled:opacity-60"
             >
                 Yes, delete
             </button>
-            <button type="button" autoFocus onClick={() => setAsking(false)} className="cursor-pointer text-slate-400 hover:text-white">
+            <button type="button" autoFocus onClick={() => setAsking(false)} className="cursor-pointer text-muted hover:text-fg">
                 Cancel
             </button>
         </span>

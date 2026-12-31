@@ -5,19 +5,64 @@
 @theme {
   --font-sans: "Inter", sans-serif;
   --font-display: "Manrope", sans-serif;
-  --color-ink-950: #08111f;
-  --color-ink-900: #0f1726;
-  --color-ink-800: #152238;
-  --color-panel: #f6f7fb;
-  --color-line: #d7dde8;
-  --color-brand-500: #ef476f;
-  --color-brand-600: #d8305b;
-  --color-brand-700: #b61f47;
-  --color-cyan-500: #00b7d8;
-  --color-cyan-600: #008fad;
-  --color-success-500: #34d399;
-  --color-warning-500: #f59e0b;
-  --color-danger-500: #f87171;
+}
+
+/* The colours, by what they are for. Components use these names, never raw colours. */
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-subtle: var(--subtle);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+}
+
+:root {
+  color-scheme: light;
+  --page: #f7f8fa;
+  --card: #ffffff;
+  --subtle: #eef0f4;
+  --fg: #1c2230;
+  --fg-soft: #384155;
+  --muted: #555e70;
+  --line: #e3e6ec;
+  --line-strong: #c6ccd8;
+  --primary: #3949ab;
+  --primary-hover: #2f3d91;
+  --link: #3949ab;
+  --success: #1b6b44;
+  --warning: #7d5200;
+  --danger: #ad2f35;
+  --danger-solid: #b3363b;
+}
+
+/* Also used on a single element to keep it dark, whatever the page theme. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0f19;
+  --card: #121826;
+  --subtle: #1b2333;
+  --fg: #f1f3f8;
+  --fg-soft: #c9ced9;
+  --muted: #9aa3b5;
+  --line: #232b3b;
+  --line-strong: #374258;
+  --primary: #4a59ba;
+  --primary-hover: #5968c9;
+  --link: #a3aef7;
+  --success: #5fd39a;
+  --warning: #e7b45a;
+  --danger: #f58f94;
+  --danger-solid: #b3363b;
 }
 
 @layer base {
@@ -32,10 +77,8 @@
   body {
     margin: 0;
     min-width: 320px;
-    background:
-      radial-gradient(circle at top, rgba(0, 183, 216, 0.18), transparent 30%),
-      linear-gradient(180deg, #0b1220 0%, #11192b 45%, #0b1220 100%);
-    color: #f8fafc;
+    background: var(--page);
+    color: var(--fg);
     font-family: var(--font-sans);
   }
 
@@ -58,13 +101,6 @@
 
   .text-balance {
     text-wrap: balance;
-  }
-
-  .glass-panel {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 24px 80px rgba(4, 10, 20, 0.35);
   }
 
   .material-symbols-outlined {

@@ -5,10 +5,8 @@ import { Alert, ErrorState, Loading } from "../../../ui/Status"
 import { createApplication, listApplications } from "../../applications/services/applications.api"
 import { salaryOf, toApplication } from "../listing"
 import { searchJobs } from "../services/jobs.api"
+import { field, panel, primary } from "../../../ui/styles"
 
-const panel = "rounded-2xl border border-slate-800 bg-[#0f172a] p-6"
-const field = "w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-2.5 text-sm text-white outline-none focus:border-sky-500"
-const primary = "cursor-pointer rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400 disabled:cursor-wait disabled:opacity-60"
 const COUNTRIES = [
     [ "IN", "India" ], [ "US", "United States" ], [ "GB", "United Kingdom" ], [ "CA", "Canada" ],
     [ "AU", "Australia" ], [ "DE", "Germany" ], [ "SG", "Singapore" ], [ "AE", "United Arab Emirates" ]
@@ -23,16 +21,16 @@ const Job = ({ job, saved, saving, onSave }) => {
         <li className={`${panel} flex min-w-0 flex-col gap-3`}>
             <div>
                 <h2 className="break-words font-semibold">{job.title}</h2>
-                <p className="break-words text-sm text-slate-300">{job.company}</p>
+                <p className="break-words text-sm text-fg-soft">{job.company}</p>
             </div>
-            <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+            <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                 <span className="break-words">{places || "Anywhere"}</span>
                 {job.employmentType && <span>{job.employmentType}</span>}
                 {job.seniority.length > 0 && <span>{job.seniority.join(", ")}</span>}
-                {salary && <span className="text-emerald-300">{salary}</span>}
+                {salary && <span className="text-success">{salary}</span>}
             </p>
-            {job.excerpt && <p className="line-clamp-3 break-words text-sm text-slate-400">{job.excerpt}</p>}
-            <p className="text-xs text-slate-500">
+            {job.excerpt && <p className="line-clamp-3 break-words text-sm text-muted">{job.excerpt}</p>}
+            <p className="text-xs text-muted">
                 {job.postedAt && <>Posted {new Date(job.postedAt).toLocaleDateString()} · </>}
                 Source: Himalayas
             </p>
@@ -40,9 +38,9 @@ const Job = ({ job, saved, saving, onSave }) => {
                 {/* Their terms: the apply link is used exactly as given. */}
                 <a href={job.url} target="_blank" rel="noopener noreferrer" aria-label={`Apply on Himalayas: ${job.title}`} className={primary}>Apply on Himalayas</a>
                 {saved ? (
-                    <Link to="/applications" className="text-emerald-300 hover:text-emerald-200">In your tracker</Link>
+                    <Link to="/applications" className="text-success hover:text-success">In your tracker</Link>
                 ) : (
-                    <button type="button" disabled={saving} onClick={() => onSave(job)} aria-label={`Save to tracker: ${job.title}`} className="cursor-pointer text-sky-400 hover:text-sky-300 disabled:opacity-60">
+                    <button type="button" disabled={saving} onClick={() => onSave(job)} aria-label={`Save to tracker: ${job.title}`} className="cursor-pointer text-link hover:text-link disabled:opacity-60">
                         Save to tracker
                     </button>
                 )}
@@ -109,25 +107,25 @@ const Jobs = () => {
     return (
         <>
             <h1 className="text-3xl font-black tracking-tight">Jobs</h1>
-            <p className="mt-2 max-w-2xl text-slate-400">
+            <p className="mt-2 max-w-2xl text-muted">
                 Remote jobs only, listed by{" "}
-                <a href="https://himalayas.app" target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:text-sky-300">Himalayas</a>.
+                <a href="https://himalayas.app" target="_blank" rel="noopener noreferrer" className="text-link hover:text-link">Himalayas</a>.
                 ATSync does not check the listings.
             </p>
 
             <form role="search" onSubmit={submit} className={`mt-6 flex flex-col gap-4 md:flex-row md:items-end ${panel}`}>
-                <label className="block flex-1 text-sm text-slate-300">
+                <label className="block flex-1 text-sm text-fg-soft">
                     Role or skill
                     <input type="search" value={form.q} maxLength={100} onChange={(e) => setForm({ ...form, q: e.target.value })} className={`mt-1.5 ${field}`} />
                 </label>
-                <label className="block text-sm text-slate-300">
+                <label className="block text-sm text-fg-soft">
                     Country you work from
                     <select value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className={`mt-1.5 ${field}`}>
                         {COUNTRIES.map(([ code, name ]) => <option key={code} value={code}>{name}</option>)}
                     </select>
                 </label>
-                <label className="flex items-center gap-2 py-2.5 text-sm text-slate-300">
-                    <input type="checkbox" checked={form.worldwide} onChange={(e) => setForm({ ...form, worldwide: e.target.checked })} className="h-4 w-4 accent-sky-500" />
+                <label className="flex items-center gap-2 py-2.5 text-sm text-fg-soft">
+                    <input type="checkbox" checked={form.worldwide} onChange={(e) => setForm({ ...form, worldwide: e.target.checked })} className="h-4 w-4 accent-primary" />
                     Include worldwide jobs
                 </label>
                 <button type="submit" disabled={busy} className={primary}>Search</button>
@@ -139,11 +137,11 @@ const Jobs = () => {
                 busy ? <Loading title="Finding jobs..." /> : <ErrorState title="Could not load jobs" onRetry={() => load({ ...form, q: form.q.trim() })} />
             ) : (
                 <section aria-label="Listings" aria-busy={busy} className="mt-8">
-                    <p role="status" className="text-sm text-slate-500">
+                    <p role="status" className="text-sm text-muted">
                         {busy ? "Searching..." : `${result.total.toLocaleString("en-US")} ${result.total === 1 ? "listing" : "listings"}, newest first`}
                     </p>
                     {result.jobs.length === 0 ? (
-                        <p className="mt-4 text-sm text-slate-400">Nothing matched. Try a broader word or include worldwide jobs.</p>
+                        <p className="mt-4 text-sm text-muted">Nothing matched. Try a broader word or include worldwide jobs.</p>
                     ) : (
                         <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {result.jobs.map((job) => <Job key={job.id} job={job} saved={savedUrls.has(job.url)} saving={savingId === job.id} onSave={save} />)}
