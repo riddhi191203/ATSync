@@ -189,12 +189,6 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
-    // The narrowest screen with the links in the header: they must not reach the account buttons.
-    await page.setViewportSize({ width: 1280, height: 740 })
-    const last = await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).boundingBox()
-    const name = await page.getByText("Practice User", { exact: true }).boundingBox()
-    expect(last.x + last.width).toBeLessThan(name.x - 52)
-
     await page.setViewportSize({ width: 360, height: 740 })
     // Fonts differ between machines, so the layout has to survive a much wider one.
     const overflow = async () => {
@@ -326,18 +320,6 @@ test("search remote jobs and save one to the tracker", async ({ page }) => {
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
-    // The grouped links on the narrowest desktop header.
-    await page.setViewportSize({ width: 1280, height: 740 })
-    const nav = page.getByRole("navigation", { name: "Main" })
-    await expect(nav.getByRole("link", { name: "Skills" })).toHaveCount(0)
-    await nav.getByRole("button", { name: "More" }).click()
-    await nav.getByRole("link", { name: "Skills" }).click()
-    await expect(page).toHaveURL(/\/skills$/)
-    await expect(nav.getByRole("link", { name: "Skills" })).toHaveCount(0)
-    await nav.getByRole("button", { name: "More" }).click()
-    await page.keyboard.press("Escape")
-    await expect(nav.getByRole("link", { name: "Skills" })).toHaveCount(0)
-
     await page.setViewportSize({ width: 360, height: 740 })
     await page.getByRole("button", { name: "Open menu" }).click()
     await page.getByRole("link", { name: "Jobs" }).click()
@@ -433,3 +415,59 @@ test("a report on a phone shows one score and every tab", async ({ page }) => {
         expect(box.x + box.width).toBeLessThanOrEqual(360)
     }
 })
+
+test("the sidebar collapses, stays that way, and becomes a drawer on a phone", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Sidebar User")
+    await page.getByLabel(/email/i).fill(`sidebar-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    const nav = page.getByRole("navigation", { name: "Main" })
+    const toggle = page.getByRole("button", { name: "Sidebar labels" })
+    const width = async () => (await page.locator("aside").first().boundingBox()).width
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+
+    await nav.getByRole("link", { name: "Skills" }).click()
+    await expect(nav.getByRole("link", { name: "Skills" })).toHaveAttribute("aria-current", "page")
+    expect(await width()).toBe(240)
+    await toggle.click()
+    await expect(toggle).toHaveAttribute("aria-expanded", "false")
+    await page.reload()
+    expect(await width()).toBe(72)
+    // Icons only, but each link keeps its name.
+    await nav.getByRole("link", { name: "Portfolio" }).click()
+    await expect(page.getByRole("heading", { name: "Portfolio" })).toBeVisible()
+    await toggle.click()
+    expect(await width()).toBe(240)
+
+    for (const size of [1280, 1024]) {
+        await page.setViewportSize({ width: size, height: 740 })
+        expect(await overflow()).toBeLessThanOrEqual(0)
+    }
+
+    await page.setViewportSize({ width: 390, height: 740 })
+    await expect(nav).toHaveCount(0)
+    const open = page.getByRole("button", { name: "Open menu" })
+    const drawer = page.getByRole("dialog", { name: "Menu" })
+    await open.click()
+    await expect(drawer.getByRole("link", { name: "Dashboard" })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(drawer).toBeHidden()
+    await open.click()
+    // A tap beside the drawer closes it.
+    await page.mouse.click(370, 400)
+    await expect(drawer).toBeHidden()
+    await open.click()
+    await drawer.getByRole("link", { name: "Copilot" }).click()
+    await expect(drawer).toBeHidden()
+    await expect(page.getByRole("heading", { name: "Career Copilot" })).toBeVisible()
+
+    // Widening the window with the drawer open leaves one menu, not two.
+    await open.click()
+    await page.setViewportSize({ width: 1280, height: 740 })
+    await expect(drawer).toBeHidden()
+    await expect(nav).toHaveCount(1)
+})
+
