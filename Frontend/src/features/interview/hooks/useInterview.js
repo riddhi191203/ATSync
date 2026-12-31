@@ -1,4 +1,4 @@
-import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf } from "../services/interview.api"
+import { getAllInterviewReports, generateInterviewReport, getInterviewReportById, generateResumePdf, setPlanDay } from "../services/interview.api"
 import { useContext, useEffect, useState } from "react"
 import { InterviewContext } from "../interview.context"
 import { useParams } from "react-router"
@@ -121,6 +121,26 @@ export const useInterview = () => {
         }
     }
 
+    const [progressError, setProgressError] = useState("")
+
+    const tickDay = async (reportId, day, done) => {
+        // Shown at once, and put back if it cannot be saved.
+        const show = (ticked) => setReport((current) => {
+            if (current?._id !== reportId) return current
+            const others = (current.completedDays ?? []).filter((d) => d !== day)
+            return { ...current, completedDays: ticked ? [ ...others, day ] : others }
+        })
+
+        setProgressError("")
+        show(done)
+        try {
+            await setPlanDay(reportId, day, done)
+        } catch (error) {
+            show(!done)
+            setProgressError(await errorMessage(error, "Could not save your progress. Please try again."))
+        }
+    }
+
     useEffect(() => {
         if (interviewId) {
             getReportById(interviewId)
@@ -155,6 +175,6 @@ export const useInterview = () => {
         }
     }, [ interviewId ])
 
-    return { loading, report, reports, loadError, listError, downloading, downloadError, generateReport, getReportById, getReports, getResumePdf }
+    return { loading, report, reports, loadError, listError, downloading, downloadError, generateReport, getReportById, getReports, getResumePdf, progressError, tickDay }
 
 }

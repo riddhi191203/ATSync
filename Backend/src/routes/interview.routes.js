@@ -47,4 +47,11 @@ interviewRouter.post("/resume/pdf/:interviewReportId", authMiddleware.authUser, 
  */
 interviewRouter.delete("/report/:interviewId", authMiddleware.authUser, interviewController.deleteInterviewReportController)
 
+/**
+ * @route PUT /api/interview/report/:interviewId/progress
+ * @description tick or untick a day of the preparation plan.
+ * @access private
+ */
+interviewRouter.put("/report/:interviewId/progress", authMiddleware.authUser, interviewController.setPlanDayController)
+
 module.exports = interviewRouter
