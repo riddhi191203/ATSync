@@ -1,7 +1,7 @@
 const { Telegraf } = require("telegraf")
 const axios = require("axios")
 const bcrypt = require("bcryptjs")
-const pdfParse = require("pdf-parse")
+const { LIMITS, InputError, isPdf: hasPdfSignature, checkLength, readResumeText } = require("../utils/resumeInput")
 const mongoose = require("mongoose")
 const userModel = require("../models/user.model")
 const interviewReportModel = require("../models/interviewReport.model")
@@ -117,7 +117,7 @@ if (bot) {
         session.selfDescription = ""
         session.jobDescription = ""
 
-        await ctx.reply("Send your resume as a PDF document (max recommended: 3MB).")
+        await ctx.reply("Send your resume as a PDF document (max 5 MB).")
     })
 
     bot.command("report", async (ctx) => {
@@ -211,7 +211,18 @@ if (bot) {
                 return
             }
 
-            session.resumeBuffer = await getTelegramFileBuffer(document.file_id)
+            if (document.file_size > LIMITS.resumeBytes) {
+                await ctx.reply("That file is larger than 5 MB.")
+                return
+            }
+
+            const buffer = await getTelegramFileBuffer(document.file_id)
+            if (!hasPdfSignature(buffer)) {
+                await ctx.reply("That file is not a real PDF.")
+                return
+            }
+
+            session.resumeBuffer = buffer
             session.step = "awaiting_self_description"
 
             await ctx.reply("Resume received. Now send your self-description.")
@@ -239,6 +250,11 @@ if (bot) {
             try {
                 session.jobDescription = ctx.message.text
 
+                checkLength(session.selfDescription, "selfDescription", "Your summary")
+                checkLength(session.jobDescription, "jobDescription", "The job description")
+                // Read the PDF first, so an unreadable file does not use up an AI request.
+                const resumeText = await readResumeText(session.resumeBuffer)
+
                 if (!allowAiRequest(ctx.from.id)) {
                     await ctx.reply("You have reached the hourly limit. Please try again later.")
                     clearSession(ctx.chat.id)
@@ -249,9 +265,8 @@ if (bot) {
 
                 await ctx.reply("Generating your interview report. Please wait...")
 
-                const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(session.resumeBuffer))).getText()
                 const aiReport = await generateInterviewReport({
-                    resume: resumeContent.text,
+                    resume: resumeText,
                     selfDescription: session.selfDescription,
                     jobDescription: session.jobDescription,
                     ...defaultInterviewOptions
@@ -259,7 +274,7 @@ if (bot) {
 
                 const interviewReport = await interviewReportModel.create({
                     user: user._id,
-                    resume: resumeContent.text,
+                    resume: resumeText,
                     selfDescription: session.selfDescription,
                     jobDescription: session.jobDescription,
                     ...aiReport
@@ -272,7 +287,8 @@ if (bot) {
                 )
             } catch (err) {
                 console.log("Telegram analysis error:", err.message)
-                await ctx.reply("Could not generate report right now. Please run /analyze and try again.")
+                const reason = err instanceof InputError ? err.message : "Could not generate report right now."
+                await ctx.reply(`${reason} Please run /analyze and try again.`)
                 clearSession(ctx.chat.id)
             }
             return

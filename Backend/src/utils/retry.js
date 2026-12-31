@@ -1,5 +1,5 @@
 const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504])
-const RETRYABLE_MESSAGE = /ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|fetch failed|UNAVAILABLE|overloaded|timeout/i
+const RETRYABLE_MESSAGE = /ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|fetch failed|UNAVAILABLE|overloaded|timeout|aborted/i
 
 class AiUnavailableError extends Error {
     constructor(message = "The AI service is busy right now. Please try again in a minute.", cause) {

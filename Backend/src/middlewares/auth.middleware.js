@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
+const userModel = require("../models/user.model")
 
 function getBearerToken(authHeader = "") {
     if (!authHeader || typeof authHeader !== "string") {
@@ -35,20 +36,25 @@ async function authUser(req, res, next) {
         })
     }
 
+    let decoded
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET)
-
-        req.user = decoded
-
-        next()
-
-    } catch (err) {
-
+        decoded = jwt.verify(token, process.env.JWT_SECRET)
+    } catch {
         return res.status(401).json({
             message: "Invalid token."
         })
     }
 
+    const user = await userModel.findById(decoded.id).select("tokenVersion")
+
+    if (!user || (user.tokenVersion || 0) !== (decoded.v || 0)) {
+        return res.status(401).json({
+            message: "Your session has ended. Please sign in again."
+        })
+    }
+
+    req.user = decoded
+    next()
 }
 
 

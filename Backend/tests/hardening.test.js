@@ -44,7 +44,7 @@ describe("bad request bodies", () => {
 })
 
 describe("logout", () => {
-    const logout = (token) => request(app).get("/api/auth/logout").set("Authorization", `Bearer ${token}`)
+    const logout = (token) => request(app).post("/api/auth/logout").set("Authorization", `Bearer ${token}`)
 
     it("blocks a real token until it expires", async () => {
         const token = jwt.sign({ id: "u1" }, process.env.JWT_SECRET, { expiresIn: "1d" })

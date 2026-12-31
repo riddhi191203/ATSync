@@ -19,6 +19,12 @@ const userSchema = new mongoose.Schema({
         required: true
     },
 
+    // Raised when the password changes; sign-in tokens carrying an older number stop working.
+    tokenVersion: {
+        type: Number,
+        default: 0
+    },
+
     telegramId: {
         type: String,
         unique: true,

@@ -2,12 +2,16 @@
 const isConfigured = () => Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM)
 
 /**
- * Emails the reset link. Without Brevo settings the link is only printed in the
- * server log (local development) and is never sent back to the browser.
+ * Emails the reset link. Without Brevo settings the link is printed in the server
+ * log outside production and is never sent back to the browser.
  */
 async function sendPasswordResetEmail(to, link) {
     if (!isConfigured()) {
-        console.log(`[mail disabled] Password reset link for ${to}: ${link}`)
+        if (process.env.NODE_ENV === "production") {
+            console.error("Password reset email not sent: BREVO_API_KEY or EMAIL_FROM is missing.")
+        } else {
+            console.log(`[mail disabled] Password reset link for ${to}: ${link}`)
+        }
         return false
     }
 

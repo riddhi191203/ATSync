@@ -91,7 +91,7 @@ async function registerUserController(req, res) {
     })
 
     const token = jwt.sign(
-        { id: user._id, username: user.username },
+        { id: user._id, username: user.username, v: user.tokenVersion || 0 },
         process.env.JWT_SECRET,
         { expiresIn: "1d" }
     )
@@ -145,7 +145,7 @@ async function loginUserController(req, res) {
     }
 
     const token = jwt.sign(
-        { id: user._id, username: user.username },
+        { id: user._id, username: user.username, v: user.tokenVersion || 0 },
         process.env.JWT_SECRET,
         { expiresIn: "1d" }
     )
@@ -314,6 +314,7 @@ async function resetPasswordController(req, res) {
         // Hash new password and update user record
         const hash = await bcrypt.hash(newPassword, 10)
         user.password = hash
+        user.tokenVersion = (user.tokenVersion || 0) + 1
         await user.save()
 
         res.status(200).json({

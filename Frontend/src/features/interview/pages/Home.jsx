@@ -7,6 +7,9 @@ import { Alert, Loading } from "../../../ui/Status"
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 const RECENT_LIMIT = 5
+// Same limits as Backend/src/utils/resumeInput.js
+const MAX_JOB_CHARS = 10000
+const MAX_SUMMARY_CHARS = 5000
 
 const Home = () => {
   useSeo({
@@ -87,6 +90,16 @@ const Home = () => {
       setSubmitError(
         "Job description is required."
       )
+      return
+    }
+
+    if (jobDescription.length > MAX_JOB_CHARS) {
+      setSubmitError("The job description is too long. Please shorten it.")
+      return
+    }
+
+    if (selfDescription.length > MAX_SUMMARY_CHARS) {
+      setSubmitError("Your summary is too long. Please shorten it.")
       return
     }
 
@@ -188,11 +201,8 @@ const Home = () => {
                   Plain text supported
                 </span>
 
-                <span>
-                  {
-                    jobDescription.length
-                  }{" "}
-                  chars
+                <span className={jobDescription.length > MAX_JOB_CHARS ? "font-semibold text-rose-400" : ""}>
+                  {jobDescription.length} / {MAX_JOB_CHARS} chars
                 </span>
               </div>
             </section>

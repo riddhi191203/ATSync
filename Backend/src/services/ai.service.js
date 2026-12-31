@@ -6,7 +6,8 @@ const { withRetry } = require("../utils/retry")
 const { resumeSchema, parseResume, renderResumeHtml } = require("../pdf/resumeTemplate")
 
 const ai = new GoogleGenAI({
-    apiKey: process.env.GOOGLE_GENAI_API_KEY
+    apiKey: process.env.GOOGLE_GENAI_API_KEY,
+    httpOptions: { timeout: 60000 }
 })
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"
