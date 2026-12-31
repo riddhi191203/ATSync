@@ -4,6 +4,7 @@ import { listApplications } from "../applications/services/applications.api"
 import { formatDay, isDue } from "../applications/stages"
 import { listSkills } from "../skills/services/skills.api"
 import { Alert } from "../../ui/Status"
+import Skeleton from "../../ui/Skeleton"
 import { nextMilestone } from "./nextMilestone"
 
 const card = "block rounded-2xl border border-line bg-card p-4 transition hover:border-primary/60"
@@ -38,7 +39,7 @@ const Overview = ({ reports, resumeCount }) => {
     }, [load])
 
     if (failed) return <Alert message="Your overview could not be loaded. Refresh the page to try again." className="mb-8" />
-    if (!data) return null
+    if (!data) return <Skeleton className="mb-10 h-40" />
 
     const { applications, skills, gaps } = data
     const isNew = reports.length === 0 && applications.length === 0
@@ -46,7 +47,7 @@ const Overview = ({ reports, resumeCount }) => {
     if (isNew) {
         const steps = [
             { to: "/resumes", title: "Save your resume", detail: resumeCount ? "Done" : "Upload it once and reuse it." },
-            { to: "/", title: "Analyse a job", detail: "Paste a job description below." },
+            { to: "/analyze", title: "Analyse a job", detail: "Compare your resume with a job description." },
             { to: "/applications", title: "Track an application", detail: "Note where you applied and when to follow up." }
         ]
         return (
