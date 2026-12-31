@@ -6,6 +6,7 @@ import { validateEmail } from "../../../lib/validators"
 import FormError from "../components/FormError"
 import PasswordInput from "../components/PasswordInput"
 import Logo from "../../../shared/Logo"
+import { Loading } from "../../../ui/Status"
 
 const Login = () => {
     useSeo({
@@ -56,23 +57,7 @@ const Login = () => {
     }
 
     if (loading) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-[#020617] px-6">
-                <div className="flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl border border-slate-800 bg-[#0f172a] px-8 py-10 shadow-2xl">
-                    <div className="h-12 w-12 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
-
-                    <div className="text-center">
-                        <h2 className="text-2xl font-bold text-white">
-                            ATSync AI
-                        </h2>
-
-                        <p className="mt-2 text-sm text-slate-400">
-                            Restoring your workspace...
-                        </p>
-                    </div>
-                </div>
-            </div>
-        )
+        return <Loading fullScreen title="Signing you in" text="Restoring your workspace..." />
     }
 
     return (

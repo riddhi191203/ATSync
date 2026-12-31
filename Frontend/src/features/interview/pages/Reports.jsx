@@ -1,9 +1,8 @@
 import React, { useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useInterview } from "../hooks/useInterview"
-import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
-import Logo from "../../../shared/Logo"
+import { Alert, Loading } from "../../../ui/Status"
 
 const Reports = () => {
     useSeo({
@@ -14,12 +13,10 @@ const Reports = () => {
     })
 
     const navigate = useNavigate()
-    const { user, handleLogout } = useAuth()
     const { reports, loading, listError } = useInterview()
 
     const [searchQuery, setSearchQuery] = useState("")
     const [sortBy, setSortBy] = useState("newest") // newest, oldest, score-desc, score-asc
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
     const filteredReports = (reports || [])
         .filter((report) => {
@@ -53,112 +50,11 @@ const Reports = () => {
     }
 
     if (loading) {
-        return (
-            <main className="flex min-h-screen items-center justify-center bg-[#020617] px-6">
-                <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-                    <div className="h-12 w-12 animate-spin rounded-full border-4 border-sky-500 border-t-transparent"></div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-white leading-snug">Loading reports...</h1>
-                </div>
-            </main>
-        )
+        return <Loading title="Loading reports..." />
     }
 
     return (
-        <div className="min-h-screen bg-[#020617] text-white flex flex-col justify-between">
-            <div>
-                {/* Navbar */}
-                <nav className="sticky top-0 z-50 border-b border-slate-800 bg-[#020617]/80 backdrop-blur-xl">
-                    <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-                        <div className="flex items-center gap-10">
-                            <Link to="/" className="text-2xl font-bold tracking-tight text-white cursor-pointer">
-                                <Logo />
-                            </Link>
-                            <div className="hidden items-center gap-6 md:flex">
-                                <Link to="/" className="text-sm text-slate-400 transition hover:text-white cursor-pointer">
-                                    Dashboard
-                                </Link>
-                                <Link to="/reports" className="text-sm font-semibold text-sky-400 cursor-pointer">
-                                    Reports
-                                </Link>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-4">
-                            {/* Search */}
-                            <input
-                                type="text"
-                                placeholder="Search reports..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="hidden rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500 md:block"
-                            />
-
-                            {/* User */}
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold text-white">
-                                    {user?.username?.[0] || "U"}
-                                </div>
-                                <button
-                                    onClick={handleLogout}
-                                    className="hidden rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2 text-sm text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white md:block cursor-pointer"
-                                >
-                                    Logout
-                                </button>
-                            </div>
-
-                            {/* Hamburger Button */}
-                            <button
-                                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-[#0f172a] text-slate-300 transition hover:border-slate-600 md:hidden cursor-pointer"
-                            >
-                                <span className="material-symbols-outlined">
-                                    {isMobileMenuOpen ? "close" : "menu"}
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Mobile Menu Drawer */}
-                    {isMobileMenuOpen && (
-                        <div className="border-t border-slate-800 bg-[#020617] px-6 py-4 space-y-4 md:hidden animate-fade-up">
-                            <div>
-                                <input
-                                    type="text"
-                                    placeholder="Search reports..."
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-sky-500"
-                                />
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <Link
-                                    to="/"
-                                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-slate-300 hover:bg-slate-800 hover:text-white w-full"
-                                >
-                                    <span className="material-symbols-outlined text-[18px]">dashboard</span>
-                                    Dashboard
-                                </Link>
-                                <Link
-                                    to="/reports"
-                                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-sky-400 hover:bg-slate-800 w-full"
-                                >
-                                    <span className="material-symbols-outlined text-[18px]">description</span>
-                                    Reports
-                                </Link>
-                                <button
-                                    onClick={handleLogout}
-                                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-rose-400 hover:bg-rose-500/10 w-full cursor-pointer"
-                                >
-                                    <span className="material-symbols-outlined text-[18px]">logout</span>
-                                    Logout ({user?.username})
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </nav>
-
-                {/* Main Content */}
-                <main className="mx-auto max-w-7xl px-6 py-10">
+        <>
                     <section className="mb-10">
                         <div className="mb-4 flex items-center gap-3">
                             <span className="text-sm font-semibold uppercase tracking-widest text-sky-400">
@@ -217,9 +113,7 @@ const Reports = () => {
                         </div>
                     </div>
 
-                    {listError && (
-                        <p role="alert" className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">{listError}</p>
-                    )}
+                    <Alert message={listError} className="mb-6" />
 
                     {/* Reports Grid */}
                     {filteredReports.length > 0 ? (
@@ -291,21 +185,7 @@ const Reports = () => {
                             )}
                         </div>
                     )}
-                </main>
-            </div>
-
-            {/* Footer */}
-            <footer className="mt-16 border-t border-slate-800 py-8">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-                    <span className="text-lg font-bold text-white">
-                        ATSync AI
-                    </span>
-                    <span className="text-sm text-slate-500">
-                        © 2026 ATSync AI
-                    </span>
-                </div>
-            </footer>
-        </div>
+        </>
     )
 }
 

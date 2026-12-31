@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useState } from "react"
 import { Link, useParams } from "react-router"
 import { useInterview } from "../hooks/useInterview"
-import { useAuth } from "../../auth/hooks/useAuth"
 import { useSeo } from "../../../shared/seo/useSeo"
 import NextStepsCard from "../components/NextStepsCard"
-import Logo from "../../../shared/Logo"
+import { Alert, ErrorState, Loading } from "../../../ui/Status"
 
 const NAV_ITEMS = [
   {
@@ -163,11 +162,6 @@ const Interview = () => {
     downloadError,
   } = useInterview()
 
-  const {
-    user,
-    handleLogout,
-  } = useAuth()
-
   useSeo({
     title: "Interview Dashboard",
     description:
@@ -180,80 +174,19 @@ const Interview = () => {
   const [activeTab, setActiveTab] =
     useState("technical")
 
-  const userMenuRef =
-    useRef()
-
-  const [
-    isUserMenuOpen,
-    setIsUserMenuOpen,
-  ] = useState(false)
-
-  useEffect(() => {
-    const handleOutside =
-      (e) => {
-        if (
-          userMenuRef.current &&
-          !userMenuRef.current.contains(
-            e.target
-          )
-        ) {
-          setIsUserMenuOpen(
-            false
-          )
-        }
-      }
-
-    document.addEventListener(
-      "mousedown",
-      handleOutside
-    )
-
-    return () =>
-      document.removeEventListener(
-        "mousedown",
-        handleOutside
-      )
-  }, [])
-
   if (loadError && !loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#020617] px-6">
-        <div role="alert" className="flex w-full max-w-md flex-col items-center gap-5 text-center">
-          <h1 className="text-xl font-semibold text-white">{loadError}</h1>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => getReportById(interviewId)}
-              className="cursor-pointer rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400"
-            >
-              Try again
-            </button>
-            <Link to="/reports" className="rounded-xl border border-slate-700 px-5 py-2.5 text-sm text-slate-300 hover:text-white">
-              All reports
-            </Link>
-          </div>
-        </div>
-      </main>
+      <ErrorState title={loadError} onRetry={() => getReportById(interviewId)}>
+        <Link to="/reports" className="rounded-xl border border-slate-700 px-5 py-2.5 text-sm text-slate-300 hover:text-white">
+          All reports
+        </Link>
+      </ErrorState>
     )
   }
 
   // Never show a previously opened report under this address.
   if (loading || report?._id !== interviewId) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#020617] px-6">
-        <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-sky-500 border-t-transparent"></div>
-          <div>
-            <h1 className="text-xl sm:text-xl font-semibold text-white leading-snug">
-              ATSync AI is preparing your interview dashboard...
-            </h1>
-            <p className="mt-2 text-sm text-slate-400">
-              Generating questions, skill gaps and roadmap.
-            </p>
-          </div>
-        </div>
-      </main>
-    )
+    return <Loading title="ATSync AI is preparing your interview dashboard..." text="Generating questions, skill gaps and roadmap." />
   }
 
   const score =
@@ -269,92 +202,7 @@ const Interview = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white">
-      {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 border-b border-slate-800 bg-[#020617]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-10">
-            <Link to="/" className="text-2xl font-black tracking-tight text-white hover:opacity-90 transition cursor-pointer">
-              <Logo />
-            </Link>
-
-            <div className="hidden items-center gap-6 md:flex">
-              {NAV_ITEMS.map(
-                (item) => (
-                  <button
-                    key={
-                      item.id
-                    }
-                    onClick={() =>
-                      setActiveTab(
-                        item.id
-                      )
-                    }
-                    className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm transition ${
-                      activeTab ===
-                      item.id
-                        ? "bg-sky-500/10 text-sky-300"
-                        : "text-slate-400 hover:bg-slate-800 hover:text-white"
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[18px]">
-                      {
-                        item.icon
-                      }
-                    </span>
-
-                    {
-                      item.label
-                    }
-                  </button>
-                )
-              )}
-            </div>
-          </div>
-
-          {/* USER */}
-          <div
-            className="relative"
-            ref={userMenuRef}
-          >
-            <button
-              onClick={() =>
-                setIsUserMenuOpen(
-                  !isUserMenuOpen
-                )
-              }
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold text-white"
-            >
-              {user?.username?.[0] ||
-                "U"}
-            </button>
-
-            {isUserMenuOpen && (
-              <div className="absolute right-0 top-12 w-52 overflow-hidden rounded-2xl border border-slate-800 bg-[#0f172a] shadow-2xl">
-                <div className="border-b border-slate-800 p-4">
-                  <p className="text-sm font-semibold text-white">
-                    {
-                      user?.username
-                    }
-                  </p>
-                </div>
-
-                <button
-                  onClick={
-                    handleLogout
-                  }
-                  className="w-full px-4 py-3 text-left text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
-                >
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </nav>
-
-      {/* CONTENT */}
-      <main className="mx-auto max-w-7xl px-6 py-10">
+    <>
         {/* HEADER */}
         <section className="mb-12">
           <div className="mb-5 flex items-center gap-3">
@@ -395,9 +243,7 @@ const Interview = () => {
               >
                 {downloading ? "Preparing PDF..." : "Download Resume PDF"}
               </button>
-              {downloadError && (
-                <p role="alert" className="text-sm text-rose-300">{downloadError}</p>
-              )}
+              <Alert message={downloadError} />
             </div>
           </div>
         </section>
@@ -443,12 +289,13 @@ const Interview = () => {
           </section>
         </div>
 
-        {/* Mobile Tab switcher */}
-        <div className="mb-6 flex overflow-x-auto rounded-2xl bg-[#0f172a] p-1.5 border border-slate-800 md:hidden scrollbar-none">
+        {/* Section tabs */}
+        <div className="mb-6 flex overflow-x-auto rounded-2xl bg-[#0f172a] p-1.5 border border-slate-800 scrollbar-none lg:max-w-md">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
+              aria-pressed={activeTab === item.id}
               className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition shrink-0 cursor-pointer ${
                 activeTab === item.id
                   ? "bg-sky-500 text-white shadow-lg shadow-sky-500/20"
@@ -689,21 +536,7 @@ const Interview = () => {
             />
           </aside>
         </div>
-      </main>
-
-      {/* FOOTER */}
-      <footer className="mt-16 border-t border-slate-800 py-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-          <span className="text-lg font-bold text-white">
-            ATSync AI
-          </span>
-
-          <span className="text-sm text-slate-500">
-            © 2026 ATSync AI
-          </span>
-        </div>
-      </footer>
-    </div>
+    </>
   )
 }
 

@@ -7,6 +7,7 @@ import Protected from "./features/auth/components/Protected";
 import Root from "./features/landing/Root";
 import Interview from "./features/interview/pages/Interview";
 import Reports from "./features/interview/pages/Reports";
+import AppLayout from "./ui/AppLayout";
 
 
 export const router = createBrowserRouter([
@@ -31,11 +32,10 @@ export const router = createBrowserRouter([
         element: <Root />
     },
     {
-        path: "/reports",
-        element: <Protected><Reports /></Protected>
-    },
-    {
-        path:"/interview/:interviewId",
-        element: <Protected><Interview /></Protected>
+        element: <Protected><AppLayout /></Protected>,
+        children: [
+            { path: "/reports", element: <Reports /> },
+            { path: "/interview/:interviewId", element: <Interview /> }
+        ]
     }
 ])
