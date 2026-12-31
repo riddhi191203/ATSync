@@ -5,6 +5,7 @@ import { useSeo } from "../../../shared/seo/useSeo"
 import ConfirmButton from "../../../ui/ConfirmButton"
 import { createSession } from "../../practice/services/practice.api"
 import { deleteInterviewReport } from "../services/interview.api"
+import ResumeTips from "../components/ResumeTips"
 import NextStepsCard from "../components/NextStepsCard"
 import ScoreBreakdown from "../components/ScoreBreakdown"
 import { Alert, ErrorState, Loading } from "../../../ui/Status"
@@ -24,6 +25,11 @@ const NAV_ITEMS = [
     id: "roadmap",
     label: "Roadmap",
     icon: "route",
+  },
+  {
+    id: "tips",
+    label: "Resume tips",
+    icon: "edit_note",
   },
 ]
 
@@ -346,7 +352,7 @@ const Interview = () => {
         </div>
 
         {/* Section tabs */}
-        <div className="mb-6 flex overflow-x-auto rounded-2xl bg-[#0f172a] p-1.5 border border-slate-800 scrollbar-none lg:max-w-md">
+        <div className="mb-6 flex overflow-x-auto rounded-2xl bg-[#0f172a] p-1.5 border border-slate-800 scrollbar-none lg:max-w-xl">
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
@@ -368,7 +374,9 @@ const Interview = () => {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
           {/* MAIN */}
           <div className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6 shadow-2xl">
-            {activeTab !==
+            {activeTab === "tips" ? (
+              <ResumeTips key={report._id} report={report} />
+            ) : activeTab !==
             "roadmap" ? (
               <>
                 <div className="mb-8 flex items-center justify-between">

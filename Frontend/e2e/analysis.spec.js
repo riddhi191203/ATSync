@@ -41,6 +41,16 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await expect(page.getByText("1 of 2 shown")).toBeVisible()
     await expect(page.getByText("0 of 1 shown")).toBeVisible()
 
+    // Rewrites of the resume's own lines; the one that claims Docker is not shown.
+    await page.getByRole("button", { name: /Resume tips/ }).click()
+    await page.getByRole("button", { name: "Get suggestions" }).click()
+    await expect(page.getByText("Developer building React and Node.js applications for [which users].")).toBeVisible()
+    await expect(page.getByText("Developer skilled in React and Docker.")).toHaveCount(0)
+    await expect(page.getByRole("region", { name: "Not shown in your resume" })).toContainText("Docker")
+    await page.setViewportSize({ width: 360, height: 740 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    await page.setViewportSize({ width: 1280, height: 720 })
+
     const download = page.waitForEvent("download")
     await page.getByRole("button", { name: "Download Resume PDF" }).click()
     const pdf = await readFile(await (await download).path())

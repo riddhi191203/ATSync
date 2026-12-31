@@ -54,4 +54,11 @@ interviewRouter.delete("/report/:interviewId", authMiddleware.authUser, intervie
  */
 interviewRouter.put("/report/:interviewId/progress", authMiddleware.authUser, interviewController.setPlanDayController)
 
+/**
+ * @route POST /api/interview/report/:interviewId/suggestions
+ * @description suggest rewrites of the report's resume.
+ * @access private
+ */
+interviewRouter.post("/report/:interviewId/suggestions", authMiddleware.authUser, aiLimiter, interviewController.suggestResumeController)
+
 module.exports = interviewRouter
