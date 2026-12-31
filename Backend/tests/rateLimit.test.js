@@ -1,6 +1,7 @@
 process.env.AI_RATE_LIMIT = "3"
 process.env.AUTH_RATE_LIMIT = "2"
 process.env.JWT_SECRET = "test-secret"
+process.env.CLIENT_URL = "https://app.example.com"
 
 jest.mock("../src/middlewares/auth.middleware", () => ({
     authUser: (req, res, next) => {
@@ -38,6 +39,34 @@ describe("login rate limit", () => {
         const third = await send()
         expect(first.status).not.toBe(429)
         expect(third.status).toBe(429)
+    })
+})
+
+describe("login limit behind a shared address", () => {
+    const login = (email) => request(app).post("/api/auth/login").set("x-forwarded-for", "5.5.5.5").send({ email })
+
+    it("counts each account on its own, ignoring letter case", async () => {
+        const statuses = []
+        for (const email of [ "a@example.com", "A@example.com", "a@example.com", "b@example.com" ]) {
+            statuses.push((await login(email)).status)
+        }
+        expect(statuses).toEqual([ 400, 400, 429, 400 ])
+    })
+})
+
+describe("cookie and caching behind the web app's proxy", () => {
+    const logout = (headers) => request(app).post("/api/auth/logout").set(headers)
+
+    it("keeps the cookie to this site when the request came through the proxy", async () => {
+        const res = await logout({ origin: "http://localhost:5173" })
+        expect(res.headers["cache-control"]).toBe("private, no-store")
+
+        const proxied = await logout({ origin: "https://app.example.com", "x-forwarded-host": "app.example.com" })
+        const direct = await logout({ origin: "https://app.example.com" })
+        for (const [ response, sameSite ] of [ [ proxied, "Lax" ], [ direct, "None" ] ]) {
+            expect(response.status).toBe(200)
+            expect(response.headers["set-cookie"][0]).toContain(`SameSite=${sameSite}`)
+        }
     })
 })
 
