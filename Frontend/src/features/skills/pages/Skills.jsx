@@ -68,7 +68,7 @@ const Skills = () => {
 
             <Alert message={error} className="mt-6" />
 
-            <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
+            <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                 <section aria-label="My skills" className={panel}>
                     <h2 className="text-lg font-semibold">My skills <span className="text-slate-500">{skills.length}</span></h2>
 
@@ -85,7 +85,7 @@ const Skills = () => {
                                     <p className="break-words font-medium">{skill.name}</p>
                                     {skill.evidence && <p className="break-words text-xs text-slate-500">From your resume: “{skill.evidence}”</p>}
                                 </div>
-                                <div className="flex items-center gap-4">
+                                <div className="flex flex-wrap items-center gap-4">
                                     <select aria-label={`Level for ${skill.name}`} value={skill.level} onChange={(e) => run(() => api.setLevel(skill._id, e.target.value))} className={field}>
                                         {LEVELS.map(([ value, label ]) => <option key={value} value={value}>{label}</option>)}
                                     </select>
