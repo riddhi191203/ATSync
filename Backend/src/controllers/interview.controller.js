@@ -3,6 +3,7 @@ const { generateInterviewReport, generateResumePdf } = require("../services/ai.s
 const mongoose = require("mongoose")
 const interviewReportModel = require("../models/interviewReport.model")
 const resumeModel = require("../models/resume.model")
+const { suggestImprovements } = require("../services/suggestion.service")
 const applicationModel = require("../models/application.model")
 
 function isPdfResumeFile(file) {
@@ -147,7 +148,7 @@ async function getInterviewReportByIdController(req, res) {
  * @description Controller to get all interview reports of logged in user.
  */
 async function getAllInterviewReportsController(req, res) {
-    const interviewReports = await interviewReportModel.find({ user: req.user.id }).sort({ createdAt: -1 }).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -preparationPlan.tasks -requirements -scoreBreakdown")
+    const interviewReports = await interviewReportModel.find({ user: req.user.id }).sort({ createdAt: -1 }).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -preparationPlan.tasks -requirements -suggestions -scoreBreakdown")
 
     res.status(200).json({
         message: "Interview reports fetched successfully.",
@@ -187,6 +188,34 @@ async function generateResumePdfController(req, res) {
     })
 
     res.send(pdfBuffer)
+}
+
+/**
+ * @description Suggest rewrites of the resume used for a report.
+ */
+async function suggestResumeController(req, res) {
+    const { interviewId } = req.params
+    const report = mongoose.Types.ObjectId.isValid(interviewId)
+        ? await interviewReportModel.findOne({ _id: interviewId, user: req.user.id })
+        : null
+
+    if (!report) {
+        return res.status(404).json({ message: "Interview report not found." })
+    }
+    if (!report.resume?.trim()) {
+        return res.status(400).json({ message: "This report was made without a resume, so there are no lines to improve." })
+    }
+
+    const { resume, selfDescription, jobDescription } = report
+    const missing = report.requirements.filter((r) => !r.met).map((r) => r.name)
+    const items = await suggestImprovements({ resume, selfDescription, jobDescription, missing })
+
+    const updated = await interviewReportModel.findOneAndUpdate(
+        { _id: report._id, user: req.user.id },
+        { suggestions: { items } },
+        { returnDocument: "after" }
+    )
+    res.json({ suggestions: updated.suggestions })
 }
 
 /**
@@ -235,4 +264,4 @@ async function deleteInterviewReportController(req, res) {
     res.status(204).end()
 }
 
-module.exports = { setPlanDayController, deleteInterviewReportController, generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
+module.exports = { suggestResumeController, setPlanDayController, deleteInterviewReportController, generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }

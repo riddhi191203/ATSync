@@ -20,6 +20,17 @@ function fakeAnswer(prompt) {
         return { questions: [ 1, 2, 3, 4, 5 ].map((n) => ({ question: `Practice question ${n}`, intention: "Checks experience.", kind: "technical" })) }
     }
 
+    if (prompt.includes("Suggest improvements to this resume")) {
+        const current = "React and Node.js developer."
+        return {
+            suggestions: [
+                { section: "Summary", current, suggested: "Developer building React and Node.js applications for [which users].", reason: "Says what you build." },
+                // Claims a skill the resume never shows, so it must be thrown away.
+                { section: "Summary", current: "Alex Example React", suggested: "Developer skilled in React and Docker.", reason: "Adds Docker." }
+            ]
+        }
+    }
+
     const uploaded = prompt.includes("Alex Example")
 
     if (prompt.includes("Rewrite the candidate")) {

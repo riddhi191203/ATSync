@@ -108,6 +108,13 @@ const interviewReportSchema = new mongoose.Schema({
     behavioralQuestions: [ behavioralQuestionSchema ],
     skillGaps: [ skillGapSchema ],
     preparationPlan: [ preparationPlanSchema ],
+    // Rewrites of resume lines, made when the user asks for them.
+    suggestions: {
+        type: new mongoose.Schema({
+            items: [ { _id: false, section: String, current: String, suggested: String, reason: String } ],
+            createdAt: { type: Date, default: Date.now }
+        }, { _id: false })
+    },
     // Days of the plan the user has ticked off.
     completedDays: [ Number ],
     user: {
