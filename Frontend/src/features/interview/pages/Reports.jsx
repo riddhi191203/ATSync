@@ -179,8 +179,8 @@ const Reports = () => {
                                 {searchQuery ? "No reports match your search query. Try adjusting your terms." : "You haven't generated any resume analysis reports yet. Upload a resume to get started!"}
                             </p>
                             {!searchQuery && (
-                                <Link to="/" className="inline-flex rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover">
-                                    Analyze Resume
+                                <Link to="/analyze" className="inline-flex rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover">
+                                    Analyse a resume
                                 </Link>
                             )}
                         </div>

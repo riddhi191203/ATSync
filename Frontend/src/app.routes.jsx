@@ -17,6 +17,7 @@ import Copilot from "./features/copilot/pages/Copilot";
 import Portfolio from "./features/portfolio/pages/Portfolio";
 import Jobs from "./features/jobs/pages/Jobs";
 import Account from "./features/auth/pages/Account";
+import Analyze from "./features/interview/pages/Analyze";
 import NotFound from "./ui/NotFound";
 
 
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
             { path: "/reports", element: <Reports /> },
             { path: "/resumes", element: <Resumes /> },
             { path: "/jobs", element: <Jobs /> },
+            { path: "/analyze", element: <Analyze /> },
             { path: "/account", element: <Account /> },
             { path: "/applications", element: <Applications /> },
             { path: "/skills", element: <Skills /> },

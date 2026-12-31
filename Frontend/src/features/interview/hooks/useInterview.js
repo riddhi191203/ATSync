@@ -34,7 +34,8 @@ export const useInterview = () => {
         resumeId,
         roadmapDays,
         technicalQuestionCount,
-        behavioralQuestionCount
+        behavioralQuestionCount,
+        onUploadProgress
     }) => {
         setLoading(true)
         try {
@@ -45,7 +46,8 @@ export const useInterview = () => {
                 resumeId,
                 roadmapDays,
                 technicalQuestionCount,
-                behavioralQuestionCount
+                behavioralQuestionCount,
+                onUploadProgress
             })
             setReport(response.interviewReport)
             return response.interviewReport

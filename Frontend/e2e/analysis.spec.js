@@ -30,9 +30,10 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await page.getByRole("button", { name: "Sign In" }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
+    await page.getByRole("link", { name: "Analyse a resume" }).click()
     await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker. AWS is a bonus.")
     await page.locator("input[type='file']").setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: resume })
-    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await page.getByRole("button", { name: "Analyse resume" }).click()
 
     await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
     await expect(page.getByText("15 Questions")).toBeVisible()
@@ -73,9 +74,10 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await expect(page.locator("pre")).toContainText("Alex Example")
 
     await nav.getByRole("link", { name: "Dashboard" }).click()
+    await page.getByRole("link", { name: "Analyse a resume" }).click()
     await page.getByLabel("Use a saved resume").selectOption({ label: "Frontend roles" })
     await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
-    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await page.getByRole("button", { name: "Analyse resume" }).click()
     await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
     await expect(page.getByText("1 of 2 shown")).toBeVisible()
 
@@ -98,10 +100,11 @@ test("track a job from a report through its stages", async ({ page }) => {
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
+    await page.getByRole("link", { name: "Analyse a resume" }).click()
     await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
     // With no PDF the fake AI titles the report "Resume was not read".
     await page.getByPlaceholder("Quick candidate summary...").fill("I have built React apps for two years.")
-    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await page.getByRole("button", { name: "Analyse resume" }).click()
     await expect(page.getByRole("heading", { name: "Resume was not read" })).toBeVisible()
 
     // The tracker is used on a phone as much as on a desktop.
@@ -145,9 +148,10 @@ test("skills, plan progress and the dashboard come from the user's own reports",
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByRole("region", { name: "Get started" })).toBeVisible()
 
+    await page.getByRole("link", { name: "Analyse a resume" }).click()
     await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker. AWS is a bonus.")
     await page.locator("input[type='file']").setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: resume })
-    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await page.getByRole("button", { name: "Analyse resume" }).click()
     await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
 
     await page.getByRole("button", { name: "route Roadmap" }).click()
@@ -219,9 +223,10 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     // A report's questions can be practised too.
     await page.getByRole("button", { name: "Open menu" }).click()
     await page.getByRole("link", { name: "Dashboard" }).click()
+    await page.getByRole("link", { name: "Analyse a resume" }).click()
     await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
     await page.getByPlaceholder("Quick candidate summary...").fill("I have built React apps for two years.")
-    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await page.getByRole("button", { name: "Analyse resume" }).click()
     await page.getByRole("button", { name: "Practise these questions" }).click()
     await expect(page.getByText("Technical question 1", { exact: true })).toBeVisible()
     await expect(page.getByText("Behavioral question 2", { exact: true })).toBeVisible()
@@ -403,9 +408,10 @@ test("a report on a phone shows one score and every tab", async ({ page }) => {
     await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
+    await page.getByRole("link", { name: "Analyse a resume" }).click()
     await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
     await page.getByPlaceholder("Quick candidate summary...").fill("I have built React apps for two years.")
-    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await page.getByRole("button", { name: "Analyse resume" }).click()
 
     await page.setViewportSize({ width: 360, height: 740 })
     await expect(page.getByRole("heading", { name: "Match Score" }).filter({ visible: true })).toHaveCount(1)
@@ -471,3 +477,53 @@ test("the sidebar collapses, stays that way, and becomes a drawer on a phone", a
     await expect(nav).toHaveCount(1)
 })
 
+
+test("the analysis page checks input, takes a dropped or keyboard-chosen file and keeps the form on failure", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Analyse User")
+    await page.getByLabel(/email/i).fill(`analyse-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByRole("heading", { name: "Welcome back, Analyse User" })).toBeVisible()
+
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Resume analysis" }).click()
+    const go = page.getByRole("button", { name: "Analyse resume" })
+    await go.click()
+    await expect(page.getByRole("alert")).toHaveText("Job description is required.")
+    await page.getByLabel("Job description").fill("React developer who knows Docker.")
+    await go.click()
+    await expect(page.getByRole("alert")).toHaveText("Upload a resume or provide a candidate summary.")
+
+    const input = page.locator("input[type='file']")
+    await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("x") })
+    await expect(page.getByRole("alert")).toHaveText("Only PDF resumes are supported.")
+    await input.focus()
+    await expect(input).toBeFocused()
+    await input.setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 x") })
+    await expect(page.getByText("cv.pdf")).toBeVisible()
+    await page.getByRole("button", { name: "Remove" }).click()
+    await expect(page.getByText("cv.pdf")).toHaveCount(0)
+
+    const dropped = await page.evaluateHandle(() => {
+        const data = new DataTransfer()
+        data.items.add(new File([ "%PDF-1.4 x" ], "dropped.pdf", { type: "application/pdf" }))
+        return data
+    })
+    await page.getByText("Choose a PDF or drop it here").dispatchEvent("drop", { dataTransfer: dropped })
+    await expect(page.getByText("dropped.pdf")).toBeVisible()
+    await page.getByRole("button", { name: "Remove" }).click()
+
+    // A failed analysis leaves what was typed, and can be sent again.
+    await page.getByLabel("Or describe yourself instead").fill("I build React apps.")
+    await page.route("**/api/interview/", (route) => (route.request().method() === "POST"
+        ? route.fulfill({ status: 503, contentType: "application/json", headers: { "access-control-allow-origin": "http://localhost:4173", "access-control-allow-credentials": "true" }, body: JSON.stringify({ message: "The AI is busy." }) })
+        : route.fallback()))
+    await go.click()
+    await expect(page.getByRole("alert")).toHaveText("The AI is busy.")
+    await expect(page.getByLabel("Job description")).toHaveValue("React developer who knows Docker.")
+    await expect(go).toBeEnabled()
+
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+})
