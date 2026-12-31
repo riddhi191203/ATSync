@@ -19,6 +19,10 @@ export async function logout() {
     return response.data
 }
 
+export async function deleteAccount({ password }) {
+    await api.delete("/api/auth/account", { data: { password } })
+}
+
 export async function getMe() {
     const response = await api.get("/api/auth/get-me")
     return response.data

@@ -38,6 +38,14 @@ authRouter.get("/get-me", authMiddleware.authUser, authController.getMeControlle
 
 
 /**
+ * @route DELETE /api/auth/account
+ * @description delete the account and everything saved in it
+ * @access private
+ */
+authRouter.delete("/account", authMiddleware.authUser, authLimiter, authController.deleteAccountController)
+
+
+/**
  * @route POST /api/auth/forgot-password
  * @description initiate forgot password request
  * @access public

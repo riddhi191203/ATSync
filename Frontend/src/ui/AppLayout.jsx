@@ -98,10 +98,12 @@ const AppLayout = ({ children }) => {
                     </div>
 
                     <div className="hidden items-center gap-3 xl:flex">
-                        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold uppercase">
-                            {user?.username?.[0] || "U"}
-                        </span>
-                        <span className="hidden max-w-40 truncate text-sm text-slate-300 xl:inline">{user?.username}</span>
+                        <Link to="/account" title="Your account" className="flex items-center gap-3 text-slate-300 hover:text-white">
+                            <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold uppercase text-white">
+                                {user?.username?.[0] || "U"}
+                            </span>
+                            <span className="hidden max-w-40 truncate text-sm xl:inline">{user?.username}</span>
+                        </Link>
                         <button
                             type="button"
                             onClick={handleLogout}
@@ -125,6 +127,10 @@ const AppLayout = ({ children }) => {
                 {menuOpen && (
                     <nav aria-label="Main" className="flex flex-col gap-2 border-t border-slate-800 bg-[#020617] px-6 py-4 xl:hidden">
                         {links(SECTIONS, "flex items-center gap-3 rounded-xl px-4 py-3 text-sm hover:bg-slate-800")}
+                        <Link to="/account" onClick={() => setMenuOpenAt(null)} className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">
+                            <span aria-hidden className="material-symbols-outlined text-[18px]">account_circle</span>
+                            Account
+                        </Link>
                         <button
                             type="button"
                             onClick={handleLogout}

@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { AuthContext } from "../auth.context";
-import { login, register, logout } from "../services/auth.api";
+import { login, register, logout, deleteAccount } from "../services/auth.api";
 import { clearAuthToken, setAuthToken } from "../../../lib/api.client";
 
 
@@ -60,5 +60,13 @@ export const useAuth = () => {
         }
     }
 
-    return { user, loading, sessionError, handleRegister, handleLogin, handleLogout }
+    // Leaves the session alone unless the account really went, and does not set
+    // `loading`, which would take the page and its error message away.
+    const handleDeleteAccount = async (password) => {
+        await deleteAccount({ password })
+        clearAuthToken()
+        setUser(null)
+    }
+
+    return { user, loading, sessionError, handleRegister, handleLogin, handleLogout, handleDeleteAccount }
 }

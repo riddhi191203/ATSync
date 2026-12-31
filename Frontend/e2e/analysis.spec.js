@@ -363,3 +363,34 @@ test("search remote jobs and save one to the tracker", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "React Developer (Remote)" })).toBeVisible()
     await expect(page.getByText(/From Himalayas\. Posted/)).toBeVisible()
 })
+
+test("delete an account and everything in it", async ({ page }) => {
+    const email = `delete-${Date.now()}@example.com`
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Leaving User")
+    await page.getByLabel(/email/i).fill(email)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.getByRole("button", { name: "Open menu" }).click()
+    await page.getByRole("link", { name: "Account", exact: true }).click()
+    await expect(page.getByText(email)).toBeVisible()
+
+    const remove = page.getByRole("button", { name: "Delete my account" })
+    await page.getByLabel("Your password").fill("not-my-password")
+    await expect(remove).toBeDisabled()
+    await page.getByLabel("I understand this cannot be undone").check()
+    await remove.click()
+    await expect(page.getByText("That password is not correct.")).toBeVisible()
+
+    await page.getByLabel("Your password").fill("Str0ng!pass")
+    await remove.click()
+    await expect(page).toHaveURL(/\/login$/)
+
+    await page.getByLabel("Email Address").fill(email)
+    await page.locator("#password").fill("Str0ng!pass")
+    await page.getByRole("button", { name: "Sign In" }).click()
+    await expect(page.getByText("Invalid email or password")).toBeVisible()
+})
