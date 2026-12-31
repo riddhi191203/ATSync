@@ -30,12 +30,16 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await page.getByRole("button", { name: "Sign In" }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
-    await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
+    await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker. AWS is a bonus.")
     await page.locator("input[type='file']").setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: resume })
     await page.getByRole("button", { name: /Analyze Resume/ }).click()
 
     await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
     await expect(page.getByText("15 Questions")).toBeVisible()
+    await expect(page.getByText("How this score is calculated")).toBeVisible()
+    // One of two required items is quoted from the PDF; the invented AWS quote counts for nothing.
+    await expect(page.getByText("1 of 2 shown")).toBeVisible()
+    await expect(page.getByText("0 of 1 shown")).toBeVisible()
 
     const download = page.waitForEvent("download")
     await page.getByRole("button", { name: "Download Resume PDF" }).click()

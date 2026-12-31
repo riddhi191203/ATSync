@@ -1,4 +1,6 @@
-const ProgressCard = ({ reports = [] }) => {
+const ProgressCard = ({ reports: all = [] }) => {
+    const checked = all.filter((report) => report.scoreMethod)
+    const reports = checked.length ? checked : all
     const scores = reports.map((report) => Number(report.matchScore) || 0)
     const total = scores.length
     const average = total ? Math.round(scores.reduce((sum, score) => sum + score, 0) / total) : 0

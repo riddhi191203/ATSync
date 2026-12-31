@@ -80,6 +80,25 @@ const interviewReportSchema = new mongoose.Schema({
         min: 0,
         max: 100,
     },
+    // Absent on reports made before the score had a method.
+    scoreMethod: {
+        type: String,
+    },
+    scoreBreakdown: [ {
+        _id: false,
+        id: String,
+        label: String,
+        detail: String,
+        earned: Number,
+        max: Number
+    } ],
+    requirements: [ {
+        _id: false,
+        name: String,
+        importance: { type: String, enum: [ "required", "preferred" ] },
+        met: Boolean,
+        evidence: String
+    } ],
     technicalQuestions: [ technicalQuestionSchema ],
     behavioralQuestions: [ behavioralQuestionSchema ],
     skillGaps: [ skillGapSchema ],

@@ -15,17 +15,22 @@ describe("normalizeOption", () => {
 })
 
 describe("parseReport", () => {
-    const targets = { technical: 4, behavioral: 4, days: 4 }
+    const targets = { technical: 4, behavioral: 4, days: 4, jobDescription: "We need React, Node and Docker." }
     const questions = (n) => Array.from({ length: n }, (_, i) => ({ question: `q${i}`, intention: "i", answer: "a" }))
     const days = (n) => Array.from({ length: n }, () => ({ day: 9, focus: "Basics", tasks: [ "read" ] }))
     const report = (over = {}) => ({
         title: "Developer",
-        matchScore: 70,
+        requirements: [ "React", "Node", "Docker" ].map((name) => ({ name, importance: "required", jobQuote: name, evidence: "" })),
         technicalQuestions: questions(4),
         behavioralQuestions: questions(4),
-        skillGaps: [ { skill: "Docker", severity: "high" } ],
         preparationPlan: days(4),
         ...over
+    })
+
+    it("drops invented and repeated requirements", () => {
+        const item = (name, jobQuote) => ({ name, importance: "preferred", jobQuote, evidence: "" })
+        const requirements = [ item("React", "React"), item("react", "React"), item("Git", "Git") ]
+        expect(parseReport(report({ requirements }), targets).requirements.map((r) => r.name)).toEqual([ "React" ])
     })
 
     it("trims extra items and numbers the days from 1", () => {
@@ -41,8 +46,9 @@ describe("parseReport", () => {
     it.each([
         [ "far too few questions", { technicalQuestions: questions(1) } ],
         [ "no roadmap", { preparationPlan: undefined } ],
-        [ "a score above 100", { matchScore: 140 } ],
-        [ "an unknown severity", { skillGaps: [ { skill: "x", severity: "extreme" } ] } ],
+        [ "no job requirements", { requirements: [] } ],
+        [ "only requirements the advert never states", { requirements: [ { name: "Git", importance: "preferred", jobQuote: "Git", evidence: "Git" } ] } ],
+        [ "an unknown importance", { requirements: [ { name: "x", importance: "vital", jobQuote: "React", evidence: "" } ] } ],
         [ "an empty title", { title: " " } ]
     ])("rejects %s", (_, over) => {
         expect(() => parseReport(report(over), targets)).toThrow()
