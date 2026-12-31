@@ -3,7 +3,7 @@ import { listResumes } from "../../resumes/services/resumes.api"
 import { Alert } from "../../../ui/Status"
 import { dayOf, formatDay, stageLabel, STAGES } from "../stages"
 
-const field = "mt-1.5 w-full rounded-xl border border-slate-700 bg-[#020617] px-4 py-2.5 text-sm text-white outline-none focus:border-sky-500"
+const field = "mt-1.5 w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-fg outline-none focus:border-primary"
 
 const valuesFrom = (application) => ({
     company: application.company ?? "",
@@ -61,10 +61,10 @@ const ApplicationForm = ({ initial, onSave, onCancel }) => {
     }
 
     return (
-        <form onSubmit={submit} noValidate aria-label={editing ? "Edit application" : "New application"} className="rounded-2xl border border-slate-800 bg-[#0f172a] p-6">
+        <form onSubmit={submit} noValidate aria-label={editing ? "Edit application" : "New application"} className="rounded-2xl border border-line bg-card p-6">
             <h2 className="text-lg font-semibold">{editing ? "Edit application" : "New application"}</h2>
 
-            <div className="mt-4 grid gap-4 text-sm text-slate-300 md:grid-cols-2">
+            <div className="mt-4 grid gap-4 text-sm text-fg-soft md:grid-cols-2">
                 <label>Company<input autoFocus value={values.company} maxLength={100} onChange={set("company")} className={field} /></label>
                 <label>Job title<input value={values.jobTitle} maxLength={150} onChange={set("jobTitle")} className={field} /></label>
                 <label>Job link<input type="url" value={values.jobUrl} maxLength={2000} placeholder="https://" onChange={set("jobUrl")} className={field} /></label>
@@ -88,7 +88,7 @@ const ApplicationForm = ({ initial, onSave, onCancel }) => {
             </div>
 
             {initial.stageHistory?.length > 0 && (
-                <p className="mt-4 text-xs text-slate-500">
+                <p className="mt-4 text-xs text-muted">
                     History: {initial.stageHistory.map((entry) => `${stageLabel(entry.stage)} ${formatDay(entry.at)}`).join(" → ")}
                 </p>
             )}
@@ -96,10 +96,10 @@ const ApplicationForm = ({ initial, onSave, onCancel }) => {
             <Alert message={error} className="mt-4" />
 
             <div className="mt-5 flex flex-wrap items-center gap-4">
-                <button type="submit" disabled={busy} className="cursor-pointer rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400 disabled:cursor-wait disabled:opacity-60">
+                <button type="submit" disabled={busy} className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60">
                     {busy ? "Saving..." : "Save application"}
                 </button>
-                <button type="button" onClick={onCancel} className="cursor-pointer text-sm text-slate-400 hover:text-white">Cancel</button>
+                <button type="button" onClick={onCancel} className="cursor-pointer text-sm text-muted hover:text-fg">Cancel</button>
             </div>
         </form>
     )

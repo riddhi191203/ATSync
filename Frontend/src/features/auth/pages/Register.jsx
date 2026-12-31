@@ -69,9 +69,9 @@ const Register = () => {
     }
 
     return (
-        <main className="flex min-h-screen overflow-hidden bg-[#020617] text-white">
+        <main className="flex min-h-screen overflow-hidden bg-page text-fg">
             {/* LEFT PANEL */}
-            <section className="relative hidden w-[58%] overflow-hidden lg:flex">
+            <section data-theme="dark" className="relative hidden w-[58%] overflow-hidden bg-page text-fg lg:flex">
                 {/* Background */}
                 <div className="absolute inset-0">
                     <img
@@ -80,22 +80,22 @@ const Register = () => {
                         className="h-full w-full object-cover"
                     />
 
-                    <div className="absolute inset-0 bg-[#020617]/80" />
+                    <div className="absolute inset-0 bg-page/80" />
 
-                    <div className="absolute inset-0 bg-gradient-to-br from-sky-500/10 via-transparent to-violet-500/10" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-primary/10" />
                 </div>
 
                 {/* Content */}
                 <div className="relative z-20 flex h-full flex-col justify-between p-14">
                     <Link
                         to="/"
-                        className="text-3xl font-black tracking-tight text-white"
+                        className="text-3xl font-black tracking-tight text-fg"
                     >
                         <Logo />
                     </Link>
 
                     <div className="max-w-2xl">
-                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-sm text-sky-300">
+                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-sm text-link">
                             <span className="material-symbols-outlined text-[18px]">
                                 psychology
                             </span>
@@ -103,11 +103,11 @@ const Register = () => {
                             AI-Powered Career Intelligence
                         </div>
 
-                        <h1 className="text-4xl xl:text-5xl font-black leading-[1.1] tracking-tight text-white">
+                        <h1 className="text-4xl xl:text-5xl font-black leading-[1.1] tracking-tight text-fg">
                             Build Smarter Careers With ATSync AI
                         </h1>
 
-                        <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-300">
+                        <p className="mt-5 max-w-lg text-base leading-relaxed text-fg-soft">
                             Analyze resumes, improve ATS scores, discover missing
                             skills, and prepare for interviews with intelligent
                             AI-powered career insights.
@@ -115,32 +115,32 @@ const Register = () => {
 
                         {/* Stats */}
                         <div className="mt-10 flex flex-wrap gap-4">
-                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-4 py-3 backdrop-blur-xl">
-                                <p className="text-2xl font-black text-white">
+                            <div className="rounded-2xl border border-line bg-white/5 px-4 py-3 backdrop-blur-xl">
+                                <p className="text-2xl font-black text-fg">
                                     AI
                                 </p>
 
-                                <p className="mt-1 text-sm text-slate-400">
+                                <p className="mt-1 text-sm text-muted">
                                     Resume Analysis
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-4 py-3 backdrop-blur-xl">
-                                <p className="text-2xl font-black text-white">
+                            <div className="rounded-2xl border border-line bg-white/5 px-4 py-3 backdrop-blur-xl">
+                                <p className="text-2xl font-black text-fg">
                                     ATS
                                 </p>
 
-                                <p className="mt-1 text-sm text-slate-400">
+                                <p className="mt-1 text-sm text-muted">
                                     Score Optimization
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl border border-slate-800 bg-white/5 px-4 py-3 backdrop-blur-xl">
-                                <p className="text-2xl font-black text-white">
+                            <div className="rounded-2xl border border-line bg-white/5 px-4 py-3 backdrop-blur-xl">
+                                <p className="text-2xl font-black text-fg">
                                     Smart
                                 </p>
 
-                                <p className="mt-1 text-sm text-slate-400">
+                                <p className="mt-1 text-sm text-muted">
                                     Interview Preparation
                                 </p>
                             </div>
@@ -156,7 +156,7 @@ const Register = () => {
                     <div className="mb-8 lg:hidden">
                         <Link
                             to="/"
-                            className="text-3xl font-black tracking-tight text-white"
+                            className="text-3xl font-black tracking-tight text-fg"
                         >
                             <Logo />
                         </Link>
@@ -164,15 +164,15 @@ const Register = () => {
 
                     {/* Header */}
                     <div className="mb-7">
-                        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-sky-300">
+                        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs uppercase tracking-[0.2em] text-link">
                             Create Account
                         </div>
 
-                        <h2 className="text-3xl font-black tracking-tight text-white">
+                        <h2 className="text-3xl font-black tracking-tight text-fg">
                             Join ATSync AI
                         </h2>
 
-                        <p className="mt-3 text-slate-400">
+                        <p className="mt-3 text-muted">
                             Start your AI-powered career journey today.
                         </p>
                     </div>
@@ -183,7 +183,7 @@ const Register = () => {
                         <div>
                             <label
                                 htmlFor="fullname"
-                                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400"
+                                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted"
                             >
                                 Full Name
                             </label>
@@ -197,7 +197,7 @@ const Register = () => {
                                     setUsername(e.target.value)
                                 }
                                 required
-                                className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                className="w-full rounded-xl border border-line bg-card px-4 py-3 text-[15px] text-fg outline-none transition-all placeholder:text-muted focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
                             />
                             <FieldError message={showError("username", username)} />
                         </div>
@@ -206,7 +206,7 @@ const Register = () => {
                         <div>
                             <label
                                 htmlFor="email"
-                                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400"
+                                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted"
                             >
                                 Email Address
                             </label>
@@ -220,7 +220,7 @@ const Register = () => {
                                     setEmail(e.target.value)
                                 }
                                 required
-                                className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                className="w-full rounded-xl border border-line bg-card px-4 py-3 text-[15px] text-fg outline-none transition-all placeholder:text-muted focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
                             />
                             <FieldError message={showError("email", email)} />
                         </div>
@@ -229,7 +229,7 @@ const Register = () => {
                         <div>
                             <label
                                 htmlFor="password"
-                                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400"
+                                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-muted"
                             >
                                 Password
                             </label>
@@ -243,7 +243,7 @@ const Register = () => {
                                     setPassword(e.target.value)
                                 }
                                 required
-                                className="w-full rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px] text-white outline-none transition-all placeholder:text-slate-500 focus:border-sky-500/40 focus:ring-4 focus:ring-sky-500/10"
+                                className="w-full rounded-xl border border-line bg-card px-4 py-3 text-[15px] text-fg outline-none transition-all placeholder:text-muted focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
                             />
                             <PasswordChecklist value={password} />
                             <FieldError message={submitted ? errors.password : ""} />
@@ -255,7 +255,7 @@ const Register = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group flex w-full items-center justify-center gap-3 rounded-xl bg-sky-500 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/20 transition-all hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-70"
+                            className="group flex w-full items-center justify-center gap-3 rounded-xl bg-primary py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
                         >
                             <span>Create Account</span>
 
@@ -267,11 +267,11 @@ const Register = () => {
 
                     {/* LOGIN */}
                     <div className="mt-8 text-center">
-                        <p className="text-slate-400">
+                        <p className="text-muted">
                             Already have an account?
                             <Link
                                 to="/login"
-                                className="ml-2 font-semibold text-sky-400 hover:text-sky-300"
+                                className="ml-2 font-semibold text-link hover:text-link"
                             >
                                 Sign In
                             </Link>
@@ -279,9 +279,9 @@ const Register = () => {
                     </div>
 
                     {/* SECURITY */}
-                    <div className="mt-8 flex items-center justify-center gap-3 rounded-xl border border-slate-800 bg-[#0f172a] px-4 py-3 text-[15px]">
+                    <div className="mt-8 flex items-center justify-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-[15px]">
                         <span
-                            className="material-symbols-outlined text-sky-400"
+                            className="material-symbols-outlined text-link"
                             style={{
                                 fontVariationSettings:
                                     '"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24',
@@ -290,7 +290,7 @@ const Register = () => {
                             verified_user
                         </span>
 
-                        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                             Secure HTTPS Connection
                         </span>
                     </div>

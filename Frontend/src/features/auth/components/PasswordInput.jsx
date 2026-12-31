@@ -10,7 +10,7 @@ const PasswordInput = ({ className = "", ...props }) => {
                 type="button"
                 onClick={() => setVisible((current) => !current)}
                 aria-label={visible ? "Hide password" : "Show password"}
-                className="absolute inset-y-0 right-4 flex cursor-pointer items-center text-slate-500 transition-colors hover:text-sky-300"
+                className="absolute inset-y-0 right-4 flex cursor-pointer items-center text-muted transition-colors hover:text-link"
             >
                 <span className="material-symbols-outlined text-[22px]">
                     {visible ? "visibility_off" : "visibility"}
