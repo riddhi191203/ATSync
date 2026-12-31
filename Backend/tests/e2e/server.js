@@ -7,6 +7,19 @@ const questions = (n, kind) => Array.from({ length: n }, (_, i) => ({
 }))
 
 function fakeAnswer(prompt) {
+    if (prompt.includes("Assess this interview answer")) {
+        return {
+            criteria: [ "relevance", "evidence", "structure", "depth" ].map((id) => ({
+                id, points: 3, reason: `Rated ${id}.`, quote: id === "evidence" ? "cut the load time" : ""
+            })),
+            strengths: [ "Gives a result" ], improvements: [ "Say how you measured it" ]
+        }
+    }
+
+    if (prompt.includes("Write practice interview questions")) {
+        return { questions: [ 1, 2, 3, 4, 5 ].map((n) => ({ question: `Practice question ${n}`, intention: "Checks experience.", kind: "technical" })) }
+    }
+
     const uploaded = prompt.includes("Alex Example")
 
     if (prompt.includes("Rewrite the candidate")) {

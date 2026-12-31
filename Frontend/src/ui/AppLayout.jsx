@@ -9,6 +9,7 @@ const SECTIONS = [
     { to: "/resumes", label: "Resumes", icon: "folder_shared", matches: (path) => path.startsWith("/resumes") },
     { to: "/applications", label: "Applications", icon: "work", matches: (path) => path.startsWith("/applications") },
     { to: "/skills", label: "Skills", icon: "psychology", matches: (path) => path.startsWith("/skills") },
+    { to: "/practice", label: "Practice", icon: "record_voice_over", matches: (path) => path.startsWith("/practice") },
     { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
 ]
 
@@ -29,7 +30,10 @@ const AppLayout = ({ children }) => {
                 aria-current={active ? "page" : undefined}
                 className={`${className} ${active ? "font-semibold text-sky-400" : "text-slate-400 hover:text-white"}`}
             >
-                <span aria-hidden className="material-symbols-outlined text-[18px] lg:hidden xl:inline">{section.icon}</span>
+                {/* A wrapper hides the icon: the icon font's own styles override a class on it. */}
+                <span aria-hidden className="flex lg:hidden xl:flex">
+                    <span className="material-symbols-outlined text-[18px]">{section.icon}</span>
+                </span>
                 {section.label}
             </Link>
         )

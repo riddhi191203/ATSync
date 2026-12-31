@@ -170,3 +170,55 @@ test("skills, plan progress and the dashboard come from the user's own reports",
     await expect(overview.getByRole("link", { name: /Skills listed/ })).toContainText("1")
     expect(await overflow()).toBeLessThanOrEqual(0)
 })
+
+test("practise interview answers and get feedback against the rubric", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Practice User")
+    await page.getByLabel(/email/i).fill(`practice-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    // The narrowest screen with the links in the header: they must not reach the account buttons.
+    await page.setViewportSize({ width: 1024, height: 740 })
+    const lastLink = await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).boundingBox()
+    const logout = await page.getByRole("button", { name: "Logout" }).boundingBox()
+    expect(lastLink.x + lastLink.width).toBeLessThan(logout.x - 52)
+
+    await page.setViewportSize({ width: 360, height: 740 })
+    // Fonts differ between machines, so the layout has to survive a much wider one.
+    const overflow = async () => {
+        await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
+        return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    }
+
+    await page.getByRole("button", { name: "Open menu" }).click()
+    await page.getByRole("link", { name: "Practice" }).click()
+    await page.getByLabel("Role").fill("React Developer")
+    await page.getByRole("button", { name: "Start practice" }).click()
+    await expect(page.getByText("How your answers are scored")).toBeVisible()
+    await expect(page.getByText("Practice question 5")).toBeVisible()
+
+    await page.getByLabel("Your answer to question 1").fill("I virtualised a long list and cut the load time from six seconds to two.")
+    await page.getByRole("button", { name: "Get feedback" }).first().click()
+    await expect(page.getByText("75%")).toBeVisible()
+    await expect(page.getByText("You wrote: “cut the load time”")).toBeVisible()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+
+    // Still there after a reload, and summed up in the history.
+    await page.reload()
+    await expect(page.getByText("75%")).toBeVisible()
+    await page.getByRole("link", { name: "All sessions" }).click()
+    await expect(page.getByText("1 of 5 assessed · average 75%")).toBeVisible()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+
+    // A report's questions can be practised too.
+    await page.getByRole("button", { name: "Open menu" }).click()
+    await page.getByRole("link", { name: "Dashboard" }).click()
+    await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
+    await page.getByPlaceholder("Quick candidate summary...").fill("I have built React apps for two years.")
+    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await page.getByRole("button", { name: "Practise these questions" }).click()
+    await expect(page.getByText("Technical question 1", { exact: true })).toBeVisible()
+    await expect(page.getByText("Behavioral question 2", { exact: true })).toBeVisible()
+})

@@ -1,33 +1,8 @@
-const { GoogleGenAI } = require("@google/genai")
 const { z } = require("zod")
-const { zodToJsonSchema } = require("zod-to-json-schema")
 const puppeteer = require("puppeteer")
-const { withRetry } = require("../utils/retry")
+const { generateJson } = require("./gemini")
 const { scoreResume, isQuoted } = require("../scoring/matchScore")
 const { resumeSchema, parseResume, renderResumeHtml } = require("../pdf/resumeTemplate")
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GOOGLE_GENAI_API_KEY,
-    httpOptions: { timeout: 60000 }
-})
-
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"
-
-// One place for every Gemini call: JSON out, retried on temporary failures.
-// `validate` runs inside the retry, so a bad answer is requested again.
-const generateJson = (contents, schema, validate) =>
-    withRetry(async () => {
-        const response = await ai.models.generateContent({
-            model: MODEL,
-            contents,
-            config: {
-                responseMimeType: "application/json",
-                responseSchema: zodToJsonSchema(schema, { $refStrategy: "none" })
-            }
-        })
-
-        return validate(JSON.parse(response.text))
-    })
 
 const ALLOWED_ROADMAP_DAYS = [7, 25, 45, 60]
 const ALLOWED_QUESTION_COUNTS = [10, 15, 20]

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useSeo } from "../../../shared/seo/useSeo"
 import ConfirmButton from "../../../ui/ConfirmButton"
+import { createSession } from "../../practice/services/practice.api"
 import { deleteInterviewReport } from "../services/interview.api"
 import NextStepsCard from "../components/NextStepsCard"
 import ScoreBreakdown from "../components/ScoreBreakdown"
@@ -186,6 +187,21 @@ const Interview = () => {
   const navigate = useNavigate()
   const [deleteError, setDeleteError] = useState("")
 
+  const [starting, setStarting] = useState(false)
+  const [practiceError, setPracticeError] = useState("")
+
+  const practise = async () => {
+    setStarting(true)
+    setPracticeError("")
+    try {
+      const { session } = await createSession({ reportId: interviewId })
+      navigate(`/practice/${session._id}`)
+    } catch (error) {
+      setPracticeError(error.response?.data?.message || "Could not start practice. Please try again.")
+      setStarting(false)
+    }
+  }
+
   const deleteReport = async () => {
     setDeleteError("")
     try {
@@ -269,6 +285,15 @@ const Interview = () => {
                 {downloading ? "Preparing PDF..." : "Download Resume PDF"}
               </button>
               <Alert message={downloadError} />
+              <button
+                type="button"
+                onClick={practise}
+                disabled={starting}
+                className="w-full cursor-pointer rounded-2xl border border-slate-700 px-6 py-3 text-sm font-semibold text-slate-200 hover:border-sky-500 hover:text-white disabled:cursor-wait disabled:opacity-60"
+              >
+                Practise these questions
+              </button>
+              <Alert message={practiceError} />
               <Link
                 to="/applications"
                 state={{ prefill: { jobTitle: report.title, jobDescription: report.jobDescription, reportId: report._id, resumeId: report.resumeId } }}
