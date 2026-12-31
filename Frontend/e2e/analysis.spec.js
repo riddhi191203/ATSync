@@ -79,3 +79,45 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await page.getByRole("button", { name: "Yes, delete" }).click()
     await expect(page.getByText("No saved resumes yet.")).toBeVisible()
 })
+
+test("track a job from a report through its stages", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Tracker User")
+    await page.getByLabel(/email/i).fill(`track-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
+    // With no PDF the fake AI titles the report "Resume was not read".
+    await page.getByPlaceholder("Quick candidate summary...").fill("I have built React apps for two years.")
+    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await expect(page.getByRole("heading", { name: "Resume was not read" })).toBeVisible()
+
+    // The tracker is used on a phone as much as on a desktop.
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.getByRole("link", { name: "Track this job" }).click()
+    await expect(page.getByLabel("Job title")).toHaveValue("Resume was not read")
+    await page.getByLabel("Company").fill("Acme")
+    await page.getByLabel("Follow up on").fill("2020-01-01")
+    await page.getByRole("button", { name: "Save application" }).click()
+    await expect(page.getByText("1 follow-up is due.")).toBeVisible()
+
+    const stage = page.getByLabel("Stage for Resume was not read at Acme")
+    for (const next of ["applied", "interview", "offer"]) {
+        await stage.selectOption(next)
+        await expect(stage).toHaveValue(next)
+        await expect(stage).toBeEnabled()
+    }
+    await page.getByRole("button", { name: "Board" }).click()
+    await expect(page.getByRole("region", { name: "Offer" }).getByText("Acme")).toBeVisible()
+    await page.getByRole("button", { name: "Edit" }).click()
+    await expect(page.getByText(/History: Saved .*Applied .*Interview .*Offer/)).toBeVisible()
+    await page.getByRole("button", { name: "Cancel" }).click()
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+    await page.getByRole("button", { name: "Delete" }).click()
+    await page.getByRole("button", { name: "Yes, delete" }).click()
+    await expect(page.getByText("No applications yet.")).toBeVisible()
+})

@@ -260,6 +260,13 @@ const Interview = () => {
                 {downloading ? "Preparing PDF..." : "Download Resume PDF"}
               </button>
               <Alert message={downloadError} />
+              <Link
+                to="/applications"
+                state={{ prefill: { jobTitle: report.title, jobDescription: report.jobDescription, reportId: report._id, resumeId: report.resumeId } }}
+                className="w-full rounded-2xl border border-slate-700 px-6 py-3 text-center text-sm font-semibold text-slate-200 hover:border-sky-500 hover:text-white"
+              >
+                Track this job
+              </Link>
               <ConfirmButton label="Delete report" question="Delete this report?" onConfirm={deleteReport} className="justify-center" />
               <Alert message={deleteError} />
             </div>

@@ -7,6 +7,7 @@ import Logo from "../shared/Logo"
 const SECTIONS = [
     { to: "/", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/" },
     { to: "/resumes", label: "Resumes", icon: "folder_shared", matches: (path) => path.startsWith("/resumes") },
+    { to: "/applications", label: "Applications", icon: "work", matches: (path) => path.startsWith("/applications") },
     { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
 ]
 
@@ -34,7 +35,7 @@ const AppLayout = ({ children }) => {
     })
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#020617] text-left text-white">
+        <div className="flex min-h-screen flex-col scheme-dark bg-[#020617] text-left text-white">
             <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-sky-500 focus:px-4 focus:py-2">
                 Skip to content
             </a>
@@ -42,15 +43,15 @@ const AppLayout = ({ children }) => {
             <header className="sticky top-0 z-50 border-b border-slate-800 bg-[#020617]/90 backdrop-blur-xl">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
                     <div className="flex items-center gap-10">
-                        <Link to="/" className="text-2xl font-bold tracking-tight text-white">
+                        <Link to="/" className="shrink-0 whitespace-nowrap text-2xl font-bold tracking-tight text-white">
                             <Logo />
                         </Link>
-                        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
+                        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
                             {links("flex items-center gap-2 text-sm transition")}
                         </nav>
                     </div>
 
-                    <div className="hidden items-center gap-3 md:flex">
+                    <div className="hidden items-center gap-3 lg:flex">
                         <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold uppercase">
                             {user?.username?.[0] || "U"}
                         </span>
@@ -69,14 +70,14 @@ const AppLayout = ({ children }) => {
                         onClick={() => setMenuOpenAt(menuOpen ? null : pathname)}
                         aria-label={menuOpen ? "Close menu" : "Open menu"}
                         aria-expanded={menuOpen}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-700 bg-[#0f172a] text-slate-300 md:hidden"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-700 bg-[#0f172a] text-slate-300 lg:hidden"
                     >
                         <span aria-hidden className="material-symbols-outlined">{menuOpen ? "close" : "menu"}</span>
                     </button>
                 </div>
 
                 {menuOpen && (
-                    <nav aria-label="Main" className="flex flex-col gap-2 border-t border-slate-800 bg-[#020617] px-6 py-4 md:hidden">
+                    <nav aria-label="Main" className="flex flex-col gap-2 border-t border-slate-800 bg-[#020617] px-6 py-4 lg:hidden">
                         {links("flex items-center gap-3 rounded-xl px-4 py-3 text-sm hover:bg-slate-800")}
                         <button
                             type="button"

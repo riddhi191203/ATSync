@@ -3,6 +3,7 @@ const { generateInterviewReport, generateResumePdf } = require("../services/ai.s
 const mongoose = require("mongoose")
 const interviewReportModel = require("../models/interviewReport.model")
 const resumeModel = require("../models/resume.model")
+const applicationModel = require("../models/application.model")
 
 function isPdfResumeFile(file) {
     if (!file || !file.buffer) {
@@ -201,6 +202,9 @@ async function deleteInterviewReportController(req, res) {
     if (!deleted) {
         return res.status(404).json({ message: "Interview report not found." })
     }
+
+    // A tracked application must not keep a link to a report that is gone.
+    await applicationModel.updateMany({ user: req.user.id, reportId: deleted._id }, { reportId: null })
 
     res.status(204).end()
 }
