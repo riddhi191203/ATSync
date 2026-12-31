@@ -147,7 +147,7 @@ async function getInterviewReportByIdController(req, res) {
  * @description Controller to get all interview reports of logged in user.
  */
 async function getAllInterviewReportsController(req, res) {
-    const interviewReports = await interviewReportModel.find({ user: req.user.id }).sort({ createdAt: -1 }).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -preparationPlan -requirements -scoreBreakdown")
+    const interviewReports = await interviewReportModel.find({ user: req.user.id }).sort({ createdAt: -1 }).select("-resume -selfDescription -jobDescription -__v -technicalQuestions -behavioralQuestions -preparationPlan.tasks -requirements -scoreBreakdown")
 
     res.status(200).json({
         message: "Interview reports fetched successfully.",
@@ -190,6 +190,32 @@ async function generateResumePdfController(req, res) {
 }
 
 /**
+ * @description Tick or untick one day of a report's preparation plan.
+ */
+async function setPlanDayController(req, res) {
+    const { interviewId } = req.params
+    const { day, done } = req.body
+
+    if (!Number.isInteger(day) || typeof done !== "boolean") {
+        return res.status(400).json({ message: "Send the day number and whether it is done." })
+    }
+
+    const report = mongoose.Types.ObjectId.isValid(interviewId)
+        ? await interviewReportModel.findOneAndUpdate(
+            { _id: interviewId, user: req.user.id, "preparationPlan.day": day },
+            done ? { $addToSet: { completedDays: day } } : { $pull: { completedDays: day } },
+            { returnDocument: "after" }
+        )
+        : null
+
+    if (!report) {
+        return res.status(404).json({ message: "That day is not in this report's plan." })
+    }
+
+    res.json({ completedDays: report.completedDays })
+}
+
+/**
  * @description Delete one of the signed-in user's reports.
  */
 async function deleteInterviewReportController(req, res) {
@@ -209,4 +235,4 @@ async function deleteInterviewReportController(req, res) {
     res.status(204).end()
 }
 
-module.exports = { deleteInterviewReportController, generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
+module.exports = { setPlanDayController, deleteInterviewReportController, generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }

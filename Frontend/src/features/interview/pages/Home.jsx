@@ -4,6 +4,7 @@ import { useInterview } from "../hooks/useInterview"
 import { useSeo } from "../../../shared/seo/useSeo"
 import { listResumes } from "../../resumes/services/resumes.api"
 import ProgressCard from "../components/ProgressCard"
+import Overview from "../../dashboard/Overview"
 import { Alert, Loading } from "../../../ui/Status"
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
@@ -151,6 +152,8 @@ const Home = () => {
 
   return (
     <>
+      {!listError && <Overview reports={reports || []} resumeCount={savedResumes.length} />}
+
       {/* Main */}
         {/* Hero */}
         <section className="mb-12">

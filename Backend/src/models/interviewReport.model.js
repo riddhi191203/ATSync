@@ -108,6 +108,8 @@ const interviewReportSchema = new mongoose.Schema({
     behavioralQuestions: [ behavioralQuestionSchema ],
     skillGaps: [ skillGapSchema ],
     preparationPlan: [ preparationPlanSchema ],
+    // Days of the plan the user has ticked off.
+    completedDays: [ Number ],
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "users"

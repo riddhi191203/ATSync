@@ -8,6 +8,7 @@ const SECTIONS = [
     { to: "/", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/" },
     { to: "/resumes", label: "Resumes", icon: "folder_shared", matches: (path) => path.startsWith("/resumes") },
     { to: "/applications", label: "Applications", icon: "work", matches: (path) => path.startsWith("/applications") },
+    { to: "/skills", label: "Skills", icon: "psychology", matches: (path) => path.startsWith("/skills") },
     { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
 ]
 
@@ -28,7 +29,7 @@ const AppLayout = ({ children }) => {
                 aria-current={active ? "page" : undefined}
                 className={`${className} ${active ? "font-semibold text-sky-400" : "text-slate-400 hover:text-white"}`}
             >
-                <span aria-hidden className="material-symbols-outlined text-[18px]">{section.icon}</span>
+                <span aria-hidden className="material-symbols-outlined text-[18px] lg:hidden xl:inline">{section.icon}</span>
                 {section.label}
             </Link>
         )
@@ -55,7 +56,7 @@ const AppLayout = ({ children }) => {
                         <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-500 font-bold uppercase">
                             {user?.username?.[0] || "U"}
                         </span>
-                        <span className="max-w-40 truncate text-sm text-slate-300">{user?.username}</span>
+                        <span className="hidden max-w-40 truncate text-sm text-slate-300 xl:inline">{user?.username}</span>
                         <button
                             type="button"
                             onClick={handleLogout}

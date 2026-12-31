@@ -10,6 +10,7 @@ import Reports from "./features/interview/pages/Reports";
 import AppLayout from "./ui/AppLayout";
 import Resumes from "./features/resumes/pages/Resumes";
 import Applications from "./features/applications/pages/Applications";
+import Skills from "./features/skills/pages/Skills";
 
 
 export const router = createBrowserRouter([
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
             { path: "/reports", element: <Reports /> },
             { path: "/resumes", element: <Resumes /> },
             { path: "/applications", element: <Applications /> },
+            { path: "/skills", element: <Skills /> },
             { path: "/interview/:interviewId", element: <Interview /> }
         ]
     }

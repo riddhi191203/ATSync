@@ -43,6 +43,10 @@ export const getInterviewReportById = async (interviewId) => {
 }
 
 
+export const setPlanDay = (interviewId, day, done) =>
+    api.put(`/api/interview/report/${interviewId}/progress`, { day, done }).then((response) => response.data)
+
+
 export const deleteInterviewReport = (interviewId) => api.delete(`/api/interview/report/${interviewId}`)
 
 

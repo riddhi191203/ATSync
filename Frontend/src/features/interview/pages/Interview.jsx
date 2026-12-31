@@ -114,6 +114,8 @@ const QuestionCard = ({
 
 const RoadmapDay = ({
   day,
+  done,
+  onToggle,
 }) => (
   <div className="relative pl-8">
     <div className="absolute left-0 top-2 h-3.5 w-3.5 rounded-full border-2 border-sky-500 bg-[#020617]" />
@@ -130,6 +132,11 @@ const RoadmapDay = ({
           {day.focus}
         </h3>
       </div>
+
+      <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-sm text-slate-300">
+        <input type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} className="h-4 w-4 accent-sky-500" />
+        Day {day.day} done
+      </label>
 
       <ul className="space-y-3">
         {day.tasks.map(
@@ -163,6 +170,8 @@ const Interview = () => {
     loadError,
     downloading,
     downloadError,
+    progressError,
+    tickDay,
   } = useInterview()
 
   useSeo({
@@ -390,14 +399,11 @@ const Interview = () => {
                   </h2>
 
                   <span className="text-sm text-slate-500">
-                    {
-                      report
-                        .preparationPlan
-                        ?.length
-                    }{" "}
-                    Days
+                    {report.completedDays?.length ?? 0} of {report.preparationPlan?.length ?? 0} days done
                   </span>
                 </div>
+
+                <Alert message={progressError} className="mb-6" />
 
                 <div>
                   {report.preparationPlan?.map(
@@ -405,12 +411,10 @@ const Interview = () => {
                       day
                     ) => (
                       <RoadmapDay
-                        key={
-                          day.day
-                        }
-                        day={
-                          day
-                        }
+                        key={day.day}
+                        day={day}
+                        done={report.completedDays?.includes(day.day) ?? false}
+                        onToggle={(done) => tickDay(report._id, day.day, done)}
                       />
                     )
                   )}
