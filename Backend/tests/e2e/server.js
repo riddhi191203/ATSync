@@ -31,6 +31,17 @@ function fakeAnswer(prompt) {
         }
     }
 
+    if (prompt.includes("You are a career assistant")) {
+        // Names the company only if the user's own application reached the prompt.
+        const company = prompt.match(/\[A1\] .+? at (.+?); stage/)?.[1]
+        return {
+            answer: company ? `Follow up with ${company} this week.` : "You have no applications yet.",
+            actions: [ "Write the follow-up email" ],
+            // R9 was never given, so it must not become a link.
+            sources: company ? [ "A1", "R9" ] : []
+        }
+    }
+
     const uploaded = prompt.includes("Alex Example")
 
     if (prompt.includes("Rewrite the candidate")) {
