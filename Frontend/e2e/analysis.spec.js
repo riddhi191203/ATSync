@@ -51,4 +51,31 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).click()
     await expect(page.getByText("React Developer")).toBeVisible()
+
+    // Save the resume once, then analyse with it without uploading again.
+    const nav = page.getByRole("navigation", { name: "Main" })
+    await nav.getByRole("link", { name: "Resumes" }).click()
+    await page.getByLabel("Name").fill("Frontend roles")
+    await page.getByLabel(/PDF file/).setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: resume })
+    await page.getByRole("button", { name: "Save resume" }).click()
+    await expect(page.getByRole("heading", { name: "Frontend roles" })).toBeVisible()
+    await page.getByRole("button", { name: "View saved text" }).click()
+    await expect(page.locator("pre")).toContainText("Alex Example")
+
+    await nav.getByRole("link", { name: "Dashboard" }).click()
+    await page.getByLabel("Use a saved resume").selectOption({ label: "Frontend roles" })
+    await page.getByPlaceholder("Paste job description here...").fill("React developer who knows Docker.")
+    await page.getByRole("button", { name: /Analyze Resume/ }).click()
+    await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
+    await expect(page.getByText("1 of 2 shown")).toBeVisible()
+
+    await page.getByRole("button", { name: "Delete report" }).click()
+    await page.getByRole("button", { name: "Yes, delete" }).click()
+    await expect(page.getByRole("heading", { name: "All Reports" })).toBeVisible()
+    await expect(page.getByText("Review details")).toHaveCount(1)
+
+    await nav.getByRole("link", { name: "Resumes" }).click()
+    await page.getByRole("button", { name: "Delete resume" }).click()
+    await page.getByRole("button", { name: "Yes, delete" }).click()
+    await expect(page.getByText("No saved resumes yet.")).toBeVisible()
 })

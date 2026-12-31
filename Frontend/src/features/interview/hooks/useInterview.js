@@ -31,6 +31,7 @@ export const useInterview = () => {
         jobDescription,
         selfDescription,
         resumeFile,
+        resumeId,
         roadmapDays,
         technicalQuestionCount,
         behavioralQuestionCount
@@ -41,6 +42,7 @@ export const useInterview = () => {
                 jobDescription,
                 selfDescription,
                 resumeFile,
+                resumeId,
                 roadmapDays,
                 technicalQuestionCount,
                 behavioralQuestionCount

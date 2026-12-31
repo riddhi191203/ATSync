@@ -24,4 +24,13 @@ const authLimiter = rateLimit({
     handler: tooMany("Too many attempts. Please wait a few minutes and try again.")
 })
 
-module.exports = { aiLimiter, authLimiter }
+const uploadLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: Number(process.env.UPLOAD_RATE_LIMIT) || 30,
+    keyGenerator: byUserOrIp,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: tooMany("You have uploaded many files this hour. Please try again later.")
+})
+
+module.exports = { aiLimiter, authLimiter, uploadLimiter }

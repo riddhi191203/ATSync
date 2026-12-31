@@ -8,6 +8,7 @@ import Root from "./features/landing/Root";
 import Interview from "./features/interview/pages/Interview";
 import Reports from "./features/interview/pages/Reports";
 import AppLayout from "./ui/AppLayout";
+import Resumes from "./features/resumes/pages/Resumes";
 
 
 export const router = createBrowserRouter([
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
         element: <Protected><AppLayout /></Protected>,
         children: [
             { path: "/reports", element: <Reports /> },
+            { path: "/resumes", element: <Resumes /> },
             { path: "/interview/:interviewId", element: <Interview /> }
         ]
     }

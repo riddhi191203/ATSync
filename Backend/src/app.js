@@ -44,6 +44,7 @@ app.use((req, res, next) => {
 /* require all the routes here */
 const authRouter = require("./routes/auth.routes")
 const interviewRouter = require("./routes/interview.routes")
+const resumeRouter = require("./routes/resume.routes")
 const { telegramWebhookMiddleware, webhookPath } = require("./bot/telegram.bot")
 const { AiUnavailableError } = require("./utils/retry")
 
@@ -51,6 +52,7 @@ const { AiUnavailableError } = require("./utils/retry")
 /* using all the routes here */
 app.use("/api/auth", authRouter)
 app.use("/api/interview", interviewRouter)
+app.use("/api/v1/resumes", resumeRouter)
 
 if (telegramWebhookMiddleware) {
     app.post(webhookPath, telegramWebhookMiddleware)
