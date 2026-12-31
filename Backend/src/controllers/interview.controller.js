@@ -1,4 +1,4 @@
-const pdfParse = require("pdf-parse")
+const { InputError, isPdf, checkLength, readResumeText } = require("../utils/resumeInput")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const mongoose = require("mongoose")
 const interviewReportModel = require("../models/interviewReport.model")
@@ -9,7 +9,7 @@ function isPdfResumeFile(file) {
     }
 
     // A real PDF always starts with "%PDF-", whatever the browser says it is.
-    const hasPdfSignature = file.buffer.subarray(0, 5).toString("utf8") === "%PDF-"
+    const hasPdfSignature = isPdf(file.buffer)
     const looksLikePdf =
         (file.mimetype || "").toLowerCase() === "application/pdf" ||
         (file.originalname || "").toLowerCase().endsWith(".pdf")
@@ -47,15 +47,15 @@ async function generateInterViewReportController(req, res) {
     }
 
     let resumeText = ""
-    if (resumeFile) {
-        try {
-            const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(resumeFile.buffer))).getText()
-            resumeText = resumeContent.text || ""
-        } catch (err) {
-            return res.status(400).json({
-                message: "We could not read this PDF. Please upload a text-based (not scanned) PDF resume."
-            })
+    try {
+        checkLength(jobDescription, "jobDescription", "The job description")
+        checkLength(selfDescription, "selfDescription", "Your summary")
+        if (resumeFile) resumeText = await readResumeText(resumeFile.buffer)
+    } catch (err) {
+        if (err instanceof InputError) {
+            return res.status(400).json({ message: err.message })
         }
+        throw err
     }
 
     const roadmapDays = Number(req.body.roadmapDays)
