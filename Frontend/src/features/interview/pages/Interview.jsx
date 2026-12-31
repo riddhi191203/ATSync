@@ -314,7 +314,7 @@ const Interview = () => {
         </section>
 
         {/* Mobile Match Score */}
-        <div className="mb-8 lg:hidden">
+        <div className="mb-8 xl:hidden">
           <section className="overflow-hidden rounded-[32px] border border-line bg-card p-6 sm:p-8 shadow-sm">
             <div className="mb-6 flex items-center justify-between">
               <h3 className="text-2xl font-black tracking-tight text-fg">
@@ -371,7 +371,7 @@ const Interview = () => {
         </div>
 
         {/* LAYOUT */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_420px]">
           {/* MAIN */}
           <div className="rounded-2xl border border-line bg-card p-6 shadow-sm">
             {activeTab === "tips" ? (
@@ -459,7 +459,7 @@ const Interview = () => {
           {/* SIDEBAR */}
           <aside className="space-y-8">
             {/* MATCH SCORE */}
-            <section className="hidden lg:block overflow-hidden rounded-[32px] border border-line bg-card p-6 shadow-sm">
+            <section className="hidden xl:block overflow-hidden rounded-[32px] border border-line bg-card p-6 shadow-sm">
               {/* HEADER */}
               <div className="mb-8 flex items-center justify-between">
                 <h3 className="text-3xl font-black tracking-tight text-fg">

@@ -1,163 +1,198 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, Outlet, useLocation } from "react-router"
 import { useAuth } from "../features/auth/hooks/useAuth"
 import Logo from "../shared/Logo"
 import ThemeToggle from "./ThemeToggle"
 
-// A section appears here only once it works. On desktop the ones marked `more`
-// share a menu, because the header has no room for them all.
-const SECTIONS = [
-    { to: "/", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/" },
-    { to: "/jobs", label: "Jobs", icon: "travel_explore", matches: (path) => path.startsWith("/jobs") },
-    { to: "/applications", label: "Applications", icon: "work", matches: (path) => path.startsWith("/applications") },
-    { to: "/resumes", label: "Resumes", icon: "folder_shared", matches: (path) => path.startsWith("/resumes") },
-    { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
-    { to: "/skills", label: "Skills", icon: "psychology", matches: (path) => path.startsWith("/skills"), more: true },
-    { to: "/practice", label: "Practice", icon: "record_voice_over", matches: (path) => path.startsWith("/practice"), more: true },
-    { to: "/copilot", label: "Copilot", icon: "forum", matches: (path) => path.startsWith("/copilot"), more: true },
-    { to: "/portfolio", label: "Portfolio", icon: "collections_bookmark", matches: (path) => path.startsWith("/portfolio"), more: true },
+const under = (to) => (path) => path.startsWith(to)
+
+// A page appears here only once it works.
+const GROUPS = [
+    {
+        label: "Overview",
+        items: [ { to: "/", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/" } ]
+    },
+    {
+        label: "Career tools",
+        items: [
+            { to: "/jobs", label: "Jobs", icon: "travel_explore", matches: under("/jobs") },
+            { to: "/applications", label: "Applications", icon: "work", matches: under("/applications") },
+            { to: "/skills", label: "Skills", icon: "psychology", matches: under("/skills") },
+            { to: "/practice", label: "Interview practice", icon: "record_voice_over", matches: under("/practice") },
+            { to: "/copilot", label: "Copilot", icon: "forum", matches: under("/copilot") }
+        ]
+    },
+    {
+        label: "Workspace",
+        items: [
+            { to: "/resumes", label: "My resumes", icon: "folder_shared", matches: under("/resumes") },
+            { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
+            { to: "/portfolio", label: "Portfolio", icon: "collections_bookmark", matches: under("/portfolio") }
+        ]
+    }
 ]
+
+const STORAGE = "atsync_sidebar"
+const read = () => {
+    try {
+        return localStorage.getItem(STORAGE)
+    } catch {
+        return null
+    }
+}
+
+// Below 1280px there is little room beside the pages, so the sidebar starts as icons.
+const startsCollapsed = () => {
+    const saved = read()
+    return saved ? saved === "collapsed" : window.innerWidth < 1280
+}
+
+const item = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition"
+const idle = "text-muted hover:bg-subtle hover:text-fg"
+const current = "bg-primary/10 font-semibold text-link"
+
+// The fixed width keeps the layout steady if the icon font has not loaded.
+const Icon = ({ name }) => (
+    <span aria-hidden className="material-symbols-outlined w-5 shrink-0 overflow-hidden text-[20px]">{name}</span>
+)
+
+// Collapsed, only icons show; the words stay for screen readers and as a tooltip.
+const Menu = ({ collapsed, pathname, user, onNavigate, onLogout }) => {
+    const words = collapsed ? "sr-only" : "min-w-0 truncate"
+    const link = ({ to, label, icon, matches }) => {
+        const active = matches(pathname)
+        return (
+            <li key={to}>
+                <Link to={to} onClick={onNavigate} title={collapsed ? label : undefined} aria-current={active ? "page" : undefined} className={`${item} ${active ? current : idle}`}>
+                    <Icon name={icon} />
+                    <span className={words}>{label}</span>
+                </Link>
+            </li>
+        )
+    }
+
+    return (
+        <>
+            <nav aria-label="Main" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4">
+                {GROUPS.map((group) => (
+                    <div key={group.label}>
+                        <p className={collapsed ? "sr-only" : "px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted"}>{group.label}</p>
+                        <ul className="space-y-0.5">{group.items.map(link)}</ul>
+                    </div>
+                ))}
+            </nav>
+
+            <div className="space-y-0.5 border-t border-line px-3 py-3">
+                {!collapsed && <p className="truncate px-3 pb-1 text-xs text-muted">{user?.username}</p>}
+                <ul>{link({ to: "/account", label: "Account", icon: "account_circle", matches: under("/account") })}</ul>
+                <button type="button" onClick={onLogout} title={collapsed ? "Logout" : undefined} className={`w-full cursor-pointer ${item} ${idle} hover:text-danger`}>
+                    <Icon name="logout" />
+                    <span className={words}>Logout</span>
+                </button>
+            </div>
+        </>
+    )
+}
+
+const iconButton = "flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line-strong bg-card text-fg-soft hover:text-fg"
 
 const AppLayout = ({ children }) => {
     const { user, handleLogout } = useAuth()
     const { pathname } = useLocation()
-    // Remembering where the menu was opened closes it on any navigation.
-    const [menuOpenAt, setMenuOpenAt] = useState(null)
-    const menuOpen = menuOpenAt === pathname
-    const [moreOpenAt, setMoreOpenAt] = useState(null)
-    const moreOpen = moreOpenAt === pathname
-    const moreActive = SECTIONS.some((section) => section.more && section.matches(pathname))
+    const [collapsed, setCollapsed] = useState(startsCollapsed)
+    const [drawerOpen, setDrawerOpen] = useState(false)
+    const drawer = useRef(null)
 
-    const links = (sections, className) => sections.map((section) => {
-        const active = section.matches(pathname)
-        return (
-            <Link
-                key={section.to}
-                to={section.to}
-                onClick={() => {
-                    setMenuOpenAt(null)
-                    setMoreOpenAt(null)
-                }}
-                aria-current={active ? "page" : undefined}
-                className={`${className} ${active ? "font-semibold text-link" : "text-muted hover:text-fg"}`}
-            >
-                {/* Icons are for the mobile menu; the header has no room for them.
-                    A wrapper hides them, because the icon font's styles override a class on the icon. */}
-                <span aria-hidden className="flex xl:hidden">
-                    <span className="material-symbols-outlined text-[18px]">{section.icon}</span>
-                </span>
-                {section.label}
-            </Link>
-        )
-    })
+    // A modal dialog keeps the keyboard inside it and closes on Escape by itself.
+    useEffect(() => {
+        const dialog = drawer.current
+        if (drawerOpen && !dialog.open) dialog.showModal()
+        if (!drawerOpen && dialog.open) dialog.close()
+    }, [drawerOpen])
+
+    // The drawer has no place once the window is wide enough for the sidebar.
+    useEffect(() => {
+        const wide = window.matchMedia?.("(min-width: 1024px)")
+        const close = (event) => event.matches && setDrawerOpen(false)
+        wide?.addEventListener("change", close)
+        return () => wide?.removeEventListener("change", close)
+    }, [])
+
+    const toggleSidebar = () => {
+        const next = !collapsed
+        try {
+            localStorage.setItem(STORAGE, next ? "collapsed" : "open")
+        } catch {
+            // The choice then lasts until the page is reloaded.
+        }
+        setCollapsed(next)
+    }
+
+    const menu = { pathname, user, onLogout: handleLogout }
 
     return (
-        <div className="flex min-h-screen flex-col bg-page text-left text-fg">
-            <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-primary focus:text-white focus:px-4 focus:py-2">
+        <div className="flex min-h-screen bg-page text-left text-fg">
+            <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-white">
                 Skip to content
             </a>
 
-            <header className="sticky top-0 z-50 border-b border-line bg-page/90 backdrop-blur-xl">
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
-                    <div className="flex items-center gap-10">
-                        <Link to="/" className="shrink-0 whitespace-nowrap text-2xl font-bold tracking-tight text-fg">
+            <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-card lg:flex ${collapsed ? "w-[4.5rem]" : "w-60"}`}>
+                <div className={`flex h-16 items-center gap-2 border-b border-line px-3 ${collapsed ? "justify-center" : "justify-between"}`}>
+                    {!collapsed && (
+                        <Link to="/" className="min-w-0 truncate px-1 text-xl font-bold tracking-tight">
                             <Logo />
                         </Link>
-                        <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
-                            {links(SECTIONS.filter((section) => !section.more), "flex items-center gap-2 text-sm transition")}
-                            {/* Closes on Escape, or when focus leaves it. */}
-                            <div
-                                className="relative"
-                                onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setMoreOpenAt(null)}
-                                onKeyDown={(event) => {
-                                    if (event.key !== "Escape") return
-                                    setMoreOpenAt(null)
-                                    event.currentTarget.querySelector("button").focus()
-                                }}
-                            >
-                                <button
-                                    type="button"
-                                    // Safari does not focus a clicked button by itself, and closing depends on it.
-                                    onClick={(event) => {
-                                        event.currentTarget.focus()
-                                        setMoreOpenAt(moreOpen ? null : pathname)
-                                    }}
-                                    aria-expanded={moreOpen}
-                                    className={`flex cursor-pointer items-center gap-1 text-sm transition ${moreActive ? "font-semibold text-link" : "text-muted hover:text-fg"}`}
-                                >
-                                    More
-                                    <span aria-hidden className="material-symbols-outlined text-[18px]">expand_more</span>
-                                </button>
-                                {moreOpen && (
-                                    // Safari would otherwise blur the button, and close the menu, before the click.
-                                    <div onMouseDown={(event) => event.preventDefault()} className="absolute left-0 top-full mt-3 flex w-44 flex-col rounded-xl border border-line-strong bg-card p-2 shadow-xl">
-                                        {links(SECTIONS.filter((section) => section.more), "rounded-lg px-3 py-2 text-sm hover:bg-subtle")}
-                                    </div>
-                                )}
-                            </div>
-                        </nav>
-                    </div>
-
-                    <div className="hidden items-center gap-3 xl:flex">
-                        <ThemeToggle />
-                        <Link to="/account" title="Your account" className="flex items-center gap-3 text-fg-soft hover:text-fg">
-                            <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-bold uppercase text-white">
-                                {user?.username?.[0] || "U"}
-                            </span>
-                            <span className="hidden max-w-40 truncate text-sm xl:inline">{user?.username}</span>
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="cursor-pointer rounded-xl border border-line-strong bg-card px-4 py-2 text-sm text-fg-soft transition hover:bg-subtle hover:text-fg"
-                        >
-                            Logout
-                        </button>
-                    </div>
-
-                    <div className="flex items-center gap-2 xl:hidden">
-                    <ThemeToggle />
-                    <button
-                        type="button"
-                        onClick={() => setMenuOpenAt(menuOpen ? null : pathname)}
-                        aria-label={menuOpen ? "Close menu" : "Open menu"}
-                        aria-expanded={menuOpen}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-line-strong bg-card text-fg-soft"
-                    >
-                        <span aria-hidden className="material-symbols-outlined">{menuOpen ? "close" : "menu"}</span>
+                    )}
+                    <button type="button" onClick={toggleSidebar} aria-label="Sidebar labels" aria-expanded={!collapsed} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} className={iconButton}>
+                        <Icon name={collapsed ? "chevron_right" : "chevron_left"} />
                     </button>
-                    </div>
                 </div>
+                <Menu collapsed={collapsed} {...menu} />
+                <div className={`flex border-t border-line p-3 ${collapsed ? "justify-center" : ""}`}>
+                    <ThemeToggle />
+                </div>
+            </aside>
 
-                {menuOpen && (
-                    <nav aria-label="Main" className="flex flex-col gap-2 border-t border-line bg-page px-6 py-4 xl:hidden">
-                        {links(SECTIONS, "flex items-center gap-3 rounded-xl px-4 py-3 text-sm hover:bg-subtle")}
-                        <Link to="/account" onClick={() => setMenuOpenAt(null)} className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-muted hover:bg-subtle hover:text-fg">
-                            <span aria-hidden className="material-symbols-outlined text-[18px]">account_circle</span>
-                            Account
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-danger hover:bg-danger/10"
-                        >
-                            <span aria-hidden className="material-symbols-outlined text-[18px]">logout</span>
-                            Logout ({user?.username})
+            <div className="flex min-w-0 flex-1 flex-col">
+                <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-line bg-page/90 px-4 backdrop-blur-xl lg:hidden">
+                    <Link to="/" className="whitespace-nowrap text-xl font-bold tracking-tight">
+                        <Logo />
+                    </Link>
+                    <div className="flex items-center gap-2">
+                        <ThemeToggle />
+                        <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={drawerOpen} className={iconButton}>
+                            <Icon name="menu" />
                         </button>
-                    </nav>
-                )}
-            </header>
+                    </div>
+                </header>
 
-            <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
-                {children ?? <Outlet />}
-            </main>
+                <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+                    {children ?? <Outlet />}
+                </main>
 
-            <footer className="mt-16 border-t border-line py-8">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-                    <span className="text-lg font-bold">ATSync AI</span>
-                    <span className="text-sm text-muted">© {new Date().getFullYear()} ATSync AI</span>
+                <footer className="mt-12 border-t border-line px-4 py-6 text-sm text-muted sm:px-6">
+                    © {new Date().getFullYear()} ATSync AI
+                </footer>
+            </div>
+
+            <dialog
+                ref={drawer}
+                aria-label="Menu"
+                onClose={() => setDrawerOpen(false)}
+                // Only the backdrop is the dialog itself; everything inside is a child of it.
+                onClick={(event) => event.target === event.currentTarget && setDrawerOpen(false)}
+                className="m-0 h-full max-h-full w-72 max-w-[85vw] border-r border-line bg-card p-0 text-fg backdrop:bg-black/50"
+            >
+                <div className="flex h-full flex-col">
+                    <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
+                        <span className="text-xl font-bold tracking-tight"><Logo /></span>
+                        <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close menu" className={iconButton}>
+                            <Icon name="close" />
+                        </button>
+                    </div>
+                    <Menu collapsed={false} {...menu} onNavigate={() => setDrawerOpen(false)} />
                 </div>
-            </footer>
+            </dialog>
         </div>
     )
 }
