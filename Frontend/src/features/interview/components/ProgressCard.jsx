@@ -9,7 +9,7 @@ const ProgressCard = ({ reports: all = [] }) => {
     const change = total > 1 ? scores[0] - scores[1] : null
 
     return (
-        <div className="w-full max-w-xs rounded-2xl border border-line bg-card p-5 shadow-sm">
+        <div className="w-full rounded-2xl border border-line bg-card p-5 shadow-sm">
             <div className="mb-5 flex items-center justify-between">
                 <span className="text-sm font-semibold uppercase tracking-widest text-link">Your progress</span>
                 {total > 0 && <span className="text-xs text-muted">{total} {total === 1 ? "report" : "reports"}</span>}
