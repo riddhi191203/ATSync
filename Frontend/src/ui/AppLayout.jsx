@@ -3,16 +3,18 @@ import { Link, Outlet, useLocation } from "react-router"
 import { useAuth } from "../features/auth/hooks/useAuth"
 import Logo from "../shared/Logo"
 
-// A section appears here only once it works.
+// A section appears here only once it works. On desktop the ones marked `more`
+// share a menu, because the header has no room for them all.
 const SECTIONS = [
     { to: "/", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/" },
-    { to: "/resumes", label: "Resumes", icon: "folder_shared", matches: (path) => path.startsWith("/resumes") },
+    { to: "/jobs", label: "Jobs", icon: "travel_explore", matches: (path) => path.startsWith("/jobs") },
     { to: "/applications", label: "Applications", icon: "work", matches: (path) => path.startsWith("/applications") },
-    { to: "/skills", label: "Skills", icon: "psychology", matches: (path) => path.startsWith("/skills") },
-    { to: "/practice", label: "Practice", icon: "record_voice_over", matches: (path) => path.startsWith("/practice") },
-    { to: "/copilot", label: "Copilot", icon: "forum", matches: (path) => path.startsWith("/copilot") },
-    { to: "/portfolio", label: "Portfolio", icon: "collections_bookmark", matches: (path) => path.startsWith("/portfolio") },
+    { to: "/resumes", label: "Resumes", icon: "folder_shared", matches: (path) => path.startsWith("/resumes") },
     { to: "/reports", label: "Reports", icon: "description", matches: (path) => path.startsWith("/reports") || path.startsWith("/interview") },
+    { to: "/skills", label: "Skills", icon: "psychology", matches: (path) => path.startsWith("/skills"), more: true },
+    { to: "/practice", label: "Practice", icon: "record_voice_over", matches: (path) => path.startsWith("/practice"), more: true },
+    { to: "/copilot", label: "Copilot", icon: "forum", matches: (path) => path.startsWith("/copilot"), more: true },
+    { to: "/portfolio", label: "Portfolio", icon: "collections_bookmark", matches: (path) => path.startsWith("/portfolio"), more: true },
 ]
 
 const AppLayout = ({ children }) => {
@@ -21,18 +23,24 @@ const AppLayout = ({ children }) => {
     // Remembering where the menu was opened closes it on any navigation.
     const [menuOpenAt, setMenuOpenAt] = useState(null)
     const menuOpen = menuOpenAt === pathname
+    const [moreOpenAt, setMoreOpenAt] = useState(null)
+    const moreOpen = moreOpenAt === pathname
+    const moreActive = SECTIONS.some((section) => section.more && section.matches(pathname))
 
-    const links = (className) => SECTIONS.map((section) => {
+    const links = (sections, className) => sections.map((section) => {
         const active = section.matches(pathname)
         return (
             <Link
                 key={section.to}
                 to={section.to}
-                onClick={() => setMenuOpenAt(null)}
+                onClick={() => {
+                    setMenuOpenAt(null)
+                    setMoreOpenAt(null)
+                }}
                 aria-current={active ? "page" : undefined}
                 className={`${className} ${active ? "font-semibold text-sky-400" : "text-slate-400 hover:text-white"}`}
             >
-                {/* Icons are for the mobile menu; the header has no room for them beside seven links.
+                {/* Icons are for the mobile menu; the header has no room for them.
                     A wrapper hides them, because the icon font's styles override a class on the icon. */}
                 <span aria-hidden className="flex xl:hidden">
                     <span className="material-symbols-outlined text-[18px]">{section.icon}</span>
@@ -55,7 +63,37 @@ const AppLayout = ({ children }) => {
                             <Logo />
                         </Link>
                         <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
-                            {links("flex items-center gap-2 text-sm transition")}
+                            {links(SECTIONS.filter((section) => !section.more), "flex items-center gap-2 text-sm transition")}
+                            {/* Closes on Escape, or when focus leaves it. */}
+                            <div
+                                className="relative"
+                                onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setMoreOpenAt(null)}
+                                onKeyDown={(event) => {
+                                    if (event.key !== "Escape") return
+                                    setMoreOpenAt(null)
+                                    event.currentTarget.querySelector("button").focus()
+                                }}
+                            >
+                                <button
+                                    type="button"
+                                    // Safari does not focus a clicked button by itself, and closing depends on it.
+                                    onClick={(event) => {
+                                        event.currentTarget.focus()
+                                        setMoreOpenAt(moreOpen ? null : pathname)
+                                    }}
+                                    aria-expanded={moreOpen}
+                                    className={`flex cursor-pointer items-center gap-1 text-sm transition ${moreActive ? "font-semibold text-sky-400" : "text-slate-400 hover:text-white"}`}
+                                >
+                                    More
+                                    <span aria-hidden className="material-symbols-outlined text-[18px]">expand_more</span>
+                                </button>
+                                {moreOpen && (
+                                    // Safari would otherwise blur the button, and close the menu, before the click.
+                                    <div onMouseDown={(event) => event.preventDefault()} className="absolute left-0 top-full mt-3 flex w-44 flex-col rounded-xl border border-slate-700 bg-[#0f172a] p-2 shadow-xl">
+                                        {links(SECTIONS.filter((section) => section.more), "rounded-lg px-3 py-2 text-sm hover:bg-slate-800")}
+                                    </div>
+                                )}
+                            </div>
                         </nav>
                     </div>
 
@@ -86,7 +124,7 @@ const AppLayout = ({ children }) => {
 
                 {menuOpen && (
                     <nav aria-label="Main" className="flex flex-col gap-2 border-t border-slate-800 bg-[#020617] px-6 py-4 xl:hidden">
-                        {links("flex items-center gap-3 rounded-xl px-4 py-3 text-sm hover:bg-slate-800")}
+                        {links(SECTIONS, "flex items-center gap-3 rounded-xl px-4 py-3 text-sm hover:bg-slate-800")}
                         <button
                             type="button"
                             onClick={handleLogout}

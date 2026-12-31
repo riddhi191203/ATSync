@@ -50,6 +50,7 @@ const skillRouter = require("./routes/skill.routes")
 const practiceRouter = require("./routes/practice.routes")
 const copilotRouter = require("./routes/copilot.routes")
 const portfolioRouter = require("./routes/portfolio.routes")
+const jobsRouter = require("./routes/jobs.routes")
 const { telegramWebhookMiddleware, webhookPath } = require("./bot/telegram.bot")
 const { AiUnavailableError } = require("./utils/retry")
 
@@ -63,6 +64,7 @@ app.use("/api/v1/skills", skillRouter)
 app.use("/api/v1/interviews", practiceRouter)
 app.use("/api/v1/copilot", copilotRouter)
 app.use("/api/v1/portfolio", portfolioRouter)
+app.use("/api/v1/jobs", jobsRouter)
 
 if (telegramWebhookMiddleware) {
     app.post(webhookPath, telegramWebhookMiddleware)
