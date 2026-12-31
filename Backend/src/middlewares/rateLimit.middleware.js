@@ -14,15 +14,37 @@ const aiLimiter = rateLimit({
     handler: tooMany("You have reached the hourly limit for AI requests. Please try again later.")
 })
 
-// Slows down password guessing and sign-up spam.
-const authLimiter = rateLimit({
+const tooManyAttempts = tooMany("Too many attempts. Please wait a few minutes and try again.")
+
+// Behind the web app's proxy many people can share one IP address, so attempts
+// are counted per account as well as per address.
+const byAccount = (req) => {
+    if (req.user?.id) return byUserOrIp(req)
+    const account = String(req.body?.email ?? req.body?.userId ?? "").trim().toLowerCase().slice(0, 200)
+    return `${ipKeyGenerator(req.ip)}:${account}`
+}
+
+// Slows down password guessing.
+const accountLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: Number(process.env.AUTH_RATE_LIMIT) || 30,
-    keyGenerator: byUserOrIp,
+    keyGenerator: byAccount,
     standardHeaders: true,
     legacyHeaders: false,
-    handler: tooMany("Too many attempts. Please wait a few minutes and try again.")
+    handler: tooManyAttempts
 })
+
+// A higher ceiling for one address, against sign-up spam and trying many accounts.
+const addressLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: Number(process.env.AUTH_IP_RATE_LIMIT) || 300,
+    keyGenerator: byUserOrIp,
+    standardHeaders: false,
+    legacyHeaders: false,
+    handler: tooManyAttempts
+})
+
+const authLimiter = [ addressLimiter, accountLimiter ]
 
 const uploadLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
