@@ -46,4 +46,14 @@ const practiceLimiter = rateLimit({
     handler: tooMany("You have reached the hourly limit for practice. Please try again later.")
 })
 
-module.exports = { aiLimiter, authLimiter, uploadLimiter, practiceLimiter }
+const copilotLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: Number(process.env.COPILOT_RATE_LIMIT) || 30,
+    keyGenerator: byUserOrIp,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipFailedRequests: true,
+    handler: tooMany("You have reached the hourly limit for the Copilot. Please try again later.")
+})
+
+module.exports = { aiLimiter, authLimiter, uploadLimiter, practiceLimiter, copilotLimiter }

@@ -25,6 +25,11 @@ const userSchema = new mongoose.Schema({
         default: 0
     },
 
+    // What the user says they are aiming for; used by the Career Copilot.
+    careerGoal: {
+        type: String
+    },
+
     telegramId: {
         type: String,
         unique: true,

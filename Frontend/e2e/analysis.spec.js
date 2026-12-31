@@ -195,6 +195,12 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     const logout = await page.getByRole("button", { name: "Logout" }).boundingBox()
     expect(lastLink.x + lastLink.width).toBeLessThan(logout.x - 52)
 
+    // From 1280px the username shows as well.
+    await page.setViewportSize({ width: 1280, height: 740 })
+    const last = await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).boundingBox()
+    const name = await page.getByText("Practice User", { exact: true }).boundingBox()
+    expect(last.x + last.width).toBeLessThan(name.x - 52)
+
     await page.setViewportSize({ width: 360, height: 740 })
     // Fonts differ between machines, so the layout has to survive a much wider one.
     const overflow = async () => {
@@ -231,4 +237,49 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     await page.getByRole("button", { name: "Practise these questions" }).click()
     await expect(page.getByText("Technical question 1", { exact: true })).toBeVisible()
     await expect(page.getByText("Behavioral question 2", { exact: true })).toBeVisible()
+})
+
+test("the Copilot answers from the user's own records", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Copilot User")
+    await page.getByLabel(/email/i).fill(`copilot-${Date.now()}@example.com`)
+    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Applications" }).click()
+    await page.getByRole("button", { name: "Add application" }).click()
+    await page.getByLabel("Company").fill("Globex")
+    await page.getByLabel("Job title").fill("React Engineer")
+    await page.getByRole("button", { name: "Save application" }).click()
+    await expect(page.getByRole("heading", { name: "React Engineer" })).toBeVisible()
+
+    await page.setViewportSize({ width: 360, height: 740 })
+    const overflow = async () => {
+        await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
+        return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    }
+    await page.getByRole("button", { name: "Open menu" }).click()
+    await page.getByRole("link", { name: "Copilot" }).click()
+    await page.getByLabel("Your career goal").fill("Senior frontend developer")
+    await page.getByRole("button", { name: "Save goal" }).click()
+    await expect(page.getByText("Saved.")).toBeVisible()
+
+    await page.getByRole("button", { name: "Which applications need a follow-up?" }).click()
+    const chat = page.getByRole("region", { name: "Chat" })
+    await expect(chat.getByText("Follow up with Globex this week.")).toBeVisible()
+    await expect(chat.getByText("Write the follow-up email")).toBeVisible()
+    await expect(chat.getByRole("link", { name: "React Engineer at Globex" })).toHaveAttribute("href", "/applications")
+
+    await page.getByLabel("Your message").fill("Anything else?")
+    await page.getByRole("button", { name: "Send" }).click()
+    await expect(chat.getByText("Follow up with Globex this week.")).toHaveCount(2)
+
+    await page.reload()
+    await expect(chat.getByText("Anything else?")).toBeVisible()
+    expect(await overflow()).toBeLessThanOrEqual(0)
+
+    await page.getByRole("button", { name: "Delete" }).click()
+    await page.getByRole("button", { name: "Yes, delete" }).click()
+    await expect(page.getByText("None yet.")).toBeVisible()
 })
