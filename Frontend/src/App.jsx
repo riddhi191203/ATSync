@@ -2,6 +2,7 @@ import { RouterProvider } from "react-router"
 import { router } from "./app.routes.jsx"
 import { AuthProvider } from "./features/auth/auth.context.jsx"
 import { InterviewProvider } from "./features/interview/interview.context.jsx"
+import Toaster from "./ui/Toaster.jsx"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 
@@ -14,6 +15,7 @@ function App() {
     <AuthProvider>
       <InterviewProvider>
         <RouterProvider router={router} />
+        <Toaster />
         <Analytics beforeSend={hideResetToken} />
         <SpeedInsights beforeSend={hideResetToken} />
       </InterviewProvider>

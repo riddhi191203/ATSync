@@ -6,7 +6,8 @@
     <!-- The saved theme is applied before anything is drawn, so the page does not flash. -->
     <script>
       try {
-        if (localStorage.getItem("atsync_theme") === "dark") document.documentElement.dataset.theme = "dark"
+        const saved = localStorage.getItem("atsync_theme")
+        if (saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "dark"
       } catch {
         // Storage can be blocked; the light theme is then used.
       }
@@ -49,7 +50,7 @@
 
     <meta
       name="theme-color"
-      content="#f7f8fa"
+      content="#f8fafc"
     />
 
     <!-- Canonical -->

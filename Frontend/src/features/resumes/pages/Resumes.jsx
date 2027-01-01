@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
+import { Link } from "react-router"
+import Dialog from "../../../ui/Dialog"
+import { toast } from "../../../ui/toast"
 import { useSeo } from "../../../shared/seo/useSeo"
 import { Alert, ErrorState } from "../../../ui/Status"
 import EmptyState from "../../../ui/EmptyState"
@@ -6,7 +9,7 @@ import PageHeader from "../../../ui/PageHeader"
 import { PageSkeleton } from "../../../ui/Skeleton"
 import ConfirmButton from "../../../ui/ConfirmButton"
 import * as api from "../services/resumes.api"
-import { field, panel, primary, textButton, textLink } from "../../../ui/styles"
+import { control, field, panel, primary, textButton, textLink } from "../../../ui/styles"
 
 const message = (error) => error.response?.data?.message || "Something went wrong. Please try again."
 const day = (value) => new Date(value).toLocaleDateString()
@@ -41,18 +44,17 @@ const UploadForm = ({ onAdded }) => {
     }
 
     return (
-        <form onSubmit={submit} noValidate className={panel}>
-            <h2 className="text-lg font-semibold">Add a resume</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
-                <label className="text-sm text-fg-soft">
+        <form onSubmit={submit} noValidate>
+            <div className="mt-4 space-y-4">
+                <label className="block text-sm text-fg-soft">
                     Name
                     <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Frontend roles" className={`mt-1.5 ${field}`} />
                 </label>
-                <label className="text-sm text-fg-soft">
+                <label className="block text-sm text-fg-soft">
                     PDF file (up to 5 MB)
                     <input type="file" accept=".pdf,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} className={`mt-1.5 ${field}`} />
                 </label>
-                <button type="submit" disabled={busy} className={primary}>{busy ? "Saving..." : "Save resume"}</button>
+                <button type="submit" disabled={busy} className={`w-full ${primary}`}>{busy ? "Saving..." : "Save resume"}</button>
             </div>
             <p className="mt-3 text-xs text-muted">The text of the PDF is saved to your account. The file itself is not kept.</p>
             <Alert message={error} className="mt-4" />
@@ -98,7 +100,13 @@ const ResumeCard = ({ resume, onChanged }) => {
         <li className={panel}>
             {name === null ? (
                 <div className="flex items-start justify-between gap-4">
-                    <h2 className="min-w-0 break-words text-lg font-semibold">{resume.name}</h2>
+                    <div className="flex min-w-0 items-start gap-3">
+                        <span aria-hidden className="material-symbols-outlined rounded-lg bg-primary/10 p-2 text-link">description</span>
+                        <div className="min-w-0">
+                            <h2 className="break-words font-semibold">{resume.name}</h2>
+                            <p className="text-xs text-muted">Updated {day(resume.versions.at(-1).createdAt)}</p>
+                        </div>
+                    </div>
                     <button type="button" onClick={() => setName(resume.name)} className={textLink}>Rename</button>
                 </div>
             ) : (
@@ -125,6 +133,7 @@ const ResumeCard = ({ resume, onChanged }) => {
             </ol>
 
             <div className="mt-4 flex flex-wrap items-center gap-5">
+                <Link to="/analyze" state={{ resumeId: resume._id }} className={textLink}>Analyse<span className="sr-only"> {resume.name}</span></Link>
                 <label className={`focus-within:underline ${textLink}`}>
                     Upload new version
                     <input
@@ -157,6 +166,9 @@ const Resumes = () => {
 
     const [resumes, setResumes] = useState(null)
     const [error, setError] = useState("")
+    const [adding, setAdding] = useState(false)
+    const [query, setQuery] = useState("")
+    const [sort, setSort] = useState("newest")
 
     const load = useCallback(
         () => api.listResumes()
@@ -180,17 +192,36 @@ const Resumes = () => {
 
     return (
         <>
-            <PageHeader title="Resumes" description="Save a resume once, keep versions for different roles and pick one when you analyse a job." />
+            <PageHeader title="Resumes" description="Save a resume once, keep versions for different roles and pick one when you analyse a job.">
+                <button type="button" onClick={() => setAdding(true)} className={`shrink-0 ${primary}`}>Add resume</button>
+            </PageHeader>
 
-            <UploadForm onAdded={load} />
+            {adding && (
+                <Dialog title="Add a resume" onClose={() => setAdding(false)}>
+                    <UploadForm onAdded={async () => { setAdding(false); toast("Resume saved."); await load() }} />
+                </Dialog>
+            )}
+
+            {resumes.length > 1 && (
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <input type="search" aria-label="Search resumes" placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} className={`sm:max-w-sm ${field}`} />
+                    <select aria-label="Sort resumes" value={sort} onChange={(e) => setSort(e.target.value)} className={control}>
+                        <option value="newest">Recently updated</option>
+                        <option value="name">Name</option>
+                    </select>
+                </div>
+            )}
 
             <Alert message={error} className="mt-6" />
 
             {resumes.length === 0 ? (
-                <div className="mt-6"><EmptyState title="No saved resumes yet." text="Add a PDF above, then choose it when you analyse a job." /></div>
+                <div className="mt-6"><EmptyState title="No saved resumes yet." text="Use “Add resume”, then choose it when you analyse a job." /></div>
             ) : (
                 <ul className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-                    {resumes.map((resume) => <ResumeCard key={resume._id} resume={resume} onChanged={load} />)}
+                    {resumes
+                        .filter((resume) => resume.name.toLowerCase().includes(query.trim().toLowerCase()))
+                        .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : new Date(b.versions.at(-1).createdAt) - new Date(a.versions.at(-1).createdAt)))
+                        .map((resume) => <ResumeCard key={resume._id} resume={resume} onChanged={load} />)}
                 </ul>
             )}
         </>

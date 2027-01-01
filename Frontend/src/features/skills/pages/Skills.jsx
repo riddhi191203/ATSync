@@ -6,6 +6,7 @@ import { Alert, ErrorState } from "../../../ui/Status"
 import PageHeader from "../../../ui/PageHeader"
 import { PageSkeleton } from "../../../ui/Skeleton"
 import * as api from "../services/skills.api"
+import { toast } from "../../../ui/toast"
 import { control, panel, primary, textLink } from "../../../ui/styles"
 
 const LEVELS = [ [ "", "Level not set" ], [ "beginner", "Beginner" ], [ "intermediate", "Intermediate" ], [ "advanced", "Advanced" ] ]
@@ -21,6 +22,7 @@ const Skills = () => {
     const [data, setData] = useState(null)
     const [error, setError] = useState("")
     const [name, setName] = useState("")
+    const [query, setQuery] = useState("")
 
     const load = useCallback(
         () => api.listSkills()
@@ -51,7 +53,10 @@ const Skills = () => {
     const add = async (event) => {
         event.preventDefault()
         if (!name.trim()) return setError("Type a skill first.")
-        if (await run(() => api.addSkill({ name }))) setName("")
+        if (await run(() => api.addSkill({ name }))) {
+            toast("Skill added.")
+            setName("")
+        }
     }
 
     if (!data) {
@@ -61,6 +66,9 @@ const Skills = () => {
     }
 
     const { skills, suggestions, gaps } = data
+    const wanted = query.trim().toLowerCase()
+    const listed = skills.filter((skill) => !wanted || skill.name.toLowerCase().includes(wanted))
+    const most = Math.max(1, ...gaps.map((gap) => gap.reports))
 
     return (
         <>
@@ -77,13 +85,19 @@ const Skills = () => {
                         <button type="submit" className={primary}>Add</button>
                     </form>
 
+                    {skills.length > 5 && (
+                        <input type="search" aria-label="Search my skills" placeholder="Search my skills" value={query} onChange={(e) => setQuery(e.target.value)} className={`mt-3 w-full ${control}`} />
+                    )}
                     {skills.length === 0 && <p className="mt-4 text-sm text-muted">No skills listed yet.</p>}
+                    {skills.length > 0 && listed.length === 0 && <p className="mt-4 text-sm text-muted">None of your skills match that.</p>}
                     <ul className="mt-2 divide-y divide-line">
-                        {skills.map((skill) => (
+                        {listed.map((skill) => (
                             <li key={skill._id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                                 <div className="min-w-0">
                                     <p className="break-words font-medium">{skill.name}</p>
-                                    {skill.evidence && <p className="break-words text-xs text-muted">From your resume: “{skill.evidence}”</p>}
+                                    {skill.evidence
+                                        ? <p className="break-words text-xs text-muted">From your resume: “{skill.evidence}”</p>
+                                        : <p className="text-xs text-muted">Added by you</p>}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-4">
                                     <select aria-label={`Level for ${skill.name}`} value={skill.level} onChange={(e) => run(() => api.setLevel(skill._id, e.target.value))} className={control}>
@@ -104,6 +118,9 @@ const Skills = () => {
                             {gaps.map((gap) => (
                                 <li key={gap.key} className="py-3">
                                     <p className="break-words font-medium">{gap.name}</p>
+                                    <div aria-hidden className="my-1.5 h-1 rounded-full bg-subtle">
+                                        <div className="h-1 rounded-full bg-primary" style={{ width: `${(gap.reports / most) * 100}%` }} />
+                                    </div>
                                     <p className="text-xs text-muted">
                                         Missing in {gap.reports} {gap.reports === 1 ? "report" : "reports"}. Latest: <ReportLink item={gap} />
                                     </p>

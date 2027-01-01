@@ -1,6 +1,11 @@
 import { readFile } from "node:fs/promises"
 import { expect, test } from "@playwright/test"
 
+const setPassword = async (page, value) => {
+    await page.locator("#password").fill(value)
+    await page.locator("#confirm").fill(value)
+}
+
 test.beforeEach(async ({ context }) => {
     // Nothing outside this machine may be contacted, whatever the build points at.
     await context.route((url) => url.hostname !== "localhost", (route) => route.abort())
@@ -19,12 +24,11 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("E2E User")
     await page.getByLabel(/email/i).fill(email)
-    await page.locator("input[autocomplete='new-password']").fill(password)
+    await setPassword(page, password)
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
     await page.getByRole("button", { name: "Logout" }).click()
-    await page.getByRole("link", { name: "Sign in" }).click()
     await page.getByLabel("Email Address").fill(email)
     await page.locator("#password").fill(password)
     await page.getByRole("button", { name: "Sign In" }).click()
@@ -73,6 +77,7 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     // Save the resume once, then analyse with it without uploading again.
     const nav = page.getByRole("navigation", { name: "Main" })
     await nav.getByRole("link", { name: "Resumes" }).click()
+    await page.getByRole("button", { name: "Add resume" }).click()
     await page.getByLabel("Name").fill("Frontend roles")
     await page.getByLabel(/PDF file/).setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: resume })
     await page.getByRole("button", { name: "Save resume" }).click()
@@ -103,7 +108,7 @@ test("track a job from a report through its stages", async ({ page }) => {
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Tracker User")
     await page.getByLabel(/email/i).fill(`track-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
@@ -151,7 +156,7 @@ test("skills, plan progress and the dashboard come from the user's own reports",
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Skills User")
     await page.getByLabel(/email/i).fill(`skills-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByRole("region", { name: "Get started" })).toBeVisible()
 
@@ -196,7 +201,7 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Practice User")
     await page.getByLabel(/email/i).fill(`practice-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
@@ -212,17 +217,17 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     await page.getByLabel("Role").fill("React Developer")
     await page.getByRole("button", { name: "Start practice" }).click()
     await expect(page.getByText("How your answers are scored")).toBeVisible()
-    await expect(page.getByText("Practice question 5")).toBeVisible()
+    await expect(page.getByRole("button", { name: "Question 5" })).toBeVisible()
 
     await page.getByLabel("Your answer to question 1").fill("I virtualised a long list and cut the load time from six seconds to two.")
     await page.getByRole("button", { name: "Get feedback" }).first().click()
-    await expect(page.getByText("75%")).toBeVisible()
+    await expect(page.getByText("75%", { exact: true })).toBeVisible()
     await expect(page.getByText("You wrote: “cut the load time”")).toBeVisible()
     expect(await overflow()).toBeLessThanOrEqual(0)
 
     // Still there after a reload, and summed up in the history.
     await page.reload()
-    await expect(page.getByText("75%")).toBeVisible()
+    await expect(page.getByText("75%", { exact: true })).toBeVisible()
     await page.getByRole("link", { name: "All sessions" }).click()
     await expect(page.getByText("1 of 5 assessed · average 75%")).toBeVisible()
     expect(await overflow()).toBeLessThanOrEqual(0)
@@ -236,14 +241,16 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     await page.getByRole("button", { name: "Analyse resume" }).click()
     await page.getByRole("button", { name: "Practise these questions" }).click()
     await expect(page.getByText("Technical question 1", { exact: true })).toBeVisible()
-    await expect(page.getByText("Behavioral question 2", { exact: true })).toBeVisible()
+    const second = page.getByText("Behavioral question 2", { exact: true })
+    for (let step = 0; step < 20 && !(await second.isVisible()); step++) await page.getByRole("button", { name: "Next" }).click()
+    await expect(second).toBeVisible()
 })
 
 test("the Copilot answers from the user's own records", async ({ page }) => {
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Copilot User")
     await page.getByLabel(/email/i).fill(`copilot-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
@@ -288,7 +295,7 @@ test("show GitHub projects in a portfolio", async ({ page }) => {
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Portfolio User")
     await page.getByLabel(/email/i).fill(`portfolio-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
@@ -328,7 +335,7 @@ test("search remote jobs and save one to the tracker", async ({ page }) => {
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Jobs User")
     await page.getByLabel(/email/i).fill(`jobs-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
@@ -363,7 +370,7 @@ test("delete an account and everything in it", async ({ page }) => {
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Leaving User")
     await page.getByLabel(/email/i).fill(email)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
@@ -394,25 +401,26 @@ test("switch theme, keep it, and get a page for a wrong address", async ({ page 
     const html = page.locator("html")
     const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     await expect(html).not.toHaveAttribute("data-theme", "dark")
-    expect(await background()).toBe("rgb(247, 248, 250)")
+    expect(await background()).toBe("rgb(248, 250, 252)")
 
     await page.getByRole("button", { name: "Dark theme" }).click()
     await expect(html).toHaveAttribute("data-theme", "dark")
     await page.reload()
     await expect(html).toHaveAttribute("data-theme", "dark")
-    expect(await background()).toBe("rgb(11, 15, 25)")
+    expect(await background()).toBe("rgb(11, 17, 32)")
 
     await page.goto("/no-such-page")
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible()
     await page.getByRole("link", { name: "Go to the home page" }).click()
     await expect(page).toHaveURL(/localhost:4173\/$/)
+    await expect(page.getByRole("heading", { name: "Your next career move, powered by AI." })).toBeVisible()
 })
 
 test("a report on a phone shows one score and every tab", async ({ page }) => {
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Phone User")
     await page.getByLabel(/email/i).fill(`phone-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
     await page.getByRole("link", { name: "Analyse a resume" }).click()
@@ -441,7 +449,7 @@ test("the sidebar collapses, stays that way, and becomes a drawer on a phone", a
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Sidebar User")
     await page.getByLabel(/email/i).fill(`sidebar-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByText("Recent Reports")).toBeVisible()
 
@@ -497,7 +505,7 @@ test("the analysis page checks input, takes a dropped or keyboard-chosen file an
     await page.goto("/register")
     await page.getByLabel(/name/i).first().fill("Analyse User")
     await page.getByLabel(/email/i).fill(`analyse-${Date.now()}@example.com`)
-    await page.locator("input[autocomplete='new-password']").fill("Str0ng!pass")
+    await setPassword(page, "Str0ng!pass")
     await page.getByRole("button", { name: /create account/i }).click()
     await expect(page.getByRole("heading", { name: "Welcome back, Analyse User" })).toBeVisible()
 
@@ -541,4 +549,30 @@ test("the analysis page checks input, takes a dropped or keyboard-chosen file an
     await page.setViewportSize({ width: 360, height: 740 })
     await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+})
+
+test("public pages lead to sign-up, and a signed-in user is sent to the dashboard", async ({ page }) => {
+    await page.goto("/dashboard")
+    await expect(page).toHaveURL(/\/login$/)
+
+    await page.goto("/")
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.getByRole("button", { name: "Menu" }).click()
+    await page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: "Get started" }).click()
+    await expect(page).toHaveURL(/\/signup$/)
+
+    await page.getByLabel("Full name").fill("Route User")
+    await page.getByLabel("Email Address").fill(`route-${Date.now()}@example.com`)
+    await page.locator("#password").fill("Str0ng!pass")
+    await page.locator("#confirm").fill("Str0ng!pasz")
+    await page.getByRole("button", { name: "Create account" }).click()
+    await expect(page.getByText("Passwords do not match.")).toBeVisible()
+    await page.locator("#confirm").fill("Str0ng!pass")
+    await page.getByRole("button", { name: "Create account" }).click()
+    await expect(page).toHaveURL(/\/dashboard$/)
+
+    for (const path of ["/", "/login", "/signup"]) {
+        await page.goto(path)
+        await expect(page).toHaveURL(/\/dashboard$/)
+    }
 })

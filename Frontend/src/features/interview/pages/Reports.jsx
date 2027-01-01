@@ -5,7 +5,11 @@ import { useSeo } from "../../../shared/seo/useSeo"
 import PageHeader from "../../../ui/PageHeader"
 import Skeleton from "../../../ui/Skeleton"
 import { Alert } from "../../../ui/Status"
-import { field, panel, primary } from "../../../ui/styles"
+import { field, panel, primary, secondary } from "../../../ui/styles"
+import { bySeverity } from "../gaps"
+
+const PER_PAGE = 12
+const BANDS = { all: [ 0, 100 ], strong: [ 80, 100 ], fair: [ 60, 79 ], low: [ 0, 59 ] }
 
 const Reports = () => {
     useSeo({
@@ -19,9 +23,14 @@ const Reports = () => {
 
     const [searchQuery, setSearchQuery] = useState("")
     const [sortBy, setSortBy] = useState("newest") // newest, oldest, score-desc, score-asc
+    const [band, setBand] = useState("all")
+    const [page, setPage] = useState(1)
 
     const filteredReports = (reports || [])
         .filter((report) => {
+            const [low, high] = BANDS[band]
+            const score = report.matchScore || 0
+            if (score < low || score > high) return false
             const query = searchQuery.trim().toLowerCase()
             if (!query) return true
             return report?.title?.toLowerCase().includes(query)
@@ -41,6 +50,9 @@ const Reports = () => {
             }
             return 0
         })
+
+    const pages = Math.max(1, Math.ceil(filteredReports.length / PER_PAGE))
+    const shownPage = Math.min(page, pages)
 
     const getScoreColor = (score) => {
         if (score >= 80) return "text-success bg-success/10 border-success/20"
@@ -69,10 +81,16 @@ const Reports = () => {
                     aria-label="Search reports"
                     placeholder="Search by title"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => { setSearchQuery(e.target.value); setPage(1) }}
                     className={`sm:max-w-md ${field}`}
                 />
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+                    <select aria-label="Filter by score" value={band} onChange={(e) => { setBand(e.target.value); setPage(1) }} className={`cursor-pointer ${field}`}>
+                        <option value="all">All scores</option>
+                        <option value="strong">80% and over</option>
+                        <option value="fair">60% to 79%</option>
+                        <option value="low">Under 60%</option>
+                    </select>
                     <label htmlFor="sort" className="shrink-0 text-sm text-muted">Sort by</label>
                     <select id="sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={`cursor-pointer ${field}`}>
                         <option value="newest">Newest first</option>
@@ -87,7 +105,9 @@ const Reports = () => {
 
             {filteredReports.length > 0 ? (
                 <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {filteredReports.map((report) => (
+                    {filteredReports.slice((shownPage - 1) * PER_PAGE, shownPage * PER_PAGE).map((report) => {
+                        const gaps = bySeverity(report.skillGaps)
+                        return (
                         <li key={report._id}>
                             <Link to={`/interview/${report._id}`} className={`group flex h-full flex-col gap-4 transition hover:border-primary ${panel}`}>
                                 <span className="flex items-start justify-between gap-4">
@@ -100,12 +120,12 @@ const Reports = () => {
                                 </span>
 
                                 <span className="flex flex-wrap gap-2 text-xs text-muted">
-                                    {report.skillGaps?.length ? (
+                                    {gaps.length ? (
                                         <>
-                                            {report.skillGaps.slice(0, 3).map((gap) => (
+                                            {gaps.slice(0, 3).map((gap) => (
                                                 <span key={gap.skill} className="max-w-full break-words rounded-lg border border-line bg-page px-2.5 py-1">{gap.skill}</span>
                                             ))}
-                                            {report.skillGaps.length > 3 && <span className="py-1">+{report.skillGaps.length - 3} more</span>}
+                                            {gaps.length > 3 && <span className="py-1">+{gaps.length - 3} more</span>}
                                         </>
                                     ) : (
                                         <span className="py-1">No skill gaps found</span>
@@ -118,12 +138,21 @@ const Reports = () => {
                                 </span>
                             </Link>
                         </li>
-                    ))}
+                        )
+                    })}
                 </ul>
             ) : listError ? null : (
                 <p className={`text-center text-sm text-muted ${panel}`}>
-                    {searchQuery ? "No report has that in its title." : "No reports yet. Analyse a resume against a job to get your first one."}
+                    {searchQuery || band !== "all" ? (searchQuery ? "No report has that in its title." : "No report has a score in that range.") : "No reports yet. Analyse a resume against a job to get your first one."}
                 </p>
+            )}
+
+            {pages > 1 && (
+                <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-4 text-sm">
+                    <button type="button" disabled={shownPage === 1} onClick={() => setPage(shownPage - 1)} className={secondary}>Previous</button>
+                    <span>Page {shownPage} of {pages}</span>
+                    <button type="button" disabled={shownPage === pages} onClick={() => setPage(shownPage + 1)} className={secondary}>Next</button>
+                </nav>
             )}
         </>
     )

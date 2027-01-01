@@ -6,6 +6,7 @@ import EmptyState from "../../../ui/EmptyState"
 import PageHeader from "../../../ui/PageHeader"
 import { PageSkeleton } from "../../../ui/Skeleton"
 import { control, primary } from "../../../ui/styles"
+import { toast } from "../../../ui/toast"
 import ApplicationCard from "../components/ApplicationCard"
 import ApplicationForm from "../components/ApplicationForm"
 import * as api from "../services/applications.api"
@@ -22,6 +23,7 @@ const Applications = () => {
     const [error, setError] = useState("")
     const [view, setView] = useState("list")
     const [filter, setFilter] = useState("all")
+    const [query, setQuery] = useState("")
     // null: form closed. A report can open it already filled in.
     const [editing, setEditing] = useState(location.state?.prefill ?? null)
 
@@ -44,10 +46,11 @@ const Applications = () => {
         if (location.state?.prefill) navigate(location.pathname, { replace: true, state: null })
     }, [location, navigate])
 
-    const run = async (action) => {
+    const run = async (action, done) => {
         setError("")
         try {
             await action()
+            if (done) toast(done)
             await load()
         } catch (err) {
             setError(message(err))
@@ -55,7 +58,7 @@ const Applications = () => {
     }
 
     const move = (application, stage) => run(() => api.updateApplication(application._id, { stage }))
-    const remove = (application) => run(() => api.deleteApplication(application._id))
+    const remove = (application) => run(() => api.deleteApplication(application._id), "Application deleted.")
 
     const edit = async (application) => {
         setError("")
@@ -70,6 +73,7 @@ const Applications = () => {
     const save = async (fields) => {
         if (editing._id) await api.updateApplication(editing._id, fields)
         else await api.createApplication(fields)
+        toast("Application saved.")
         setEditing(null)
         await load()
     }
@@ -80,11 +84,13 @@ const Applications = () => {
             : <PageSkeleton label="Loading applications" />
     }
 
+    const wanted = query.trim().toLowerCase()
+    const found = applications.filter((a) => !wanted || `${a.jobTitle} ${a.company}`.toLowerCase().includes(wanted))
     const card = (application) => (
         <ApplicationCard key={application._id} application={application} onMove={move} onEdit={edit} onDelete={remove} />
     )
     const due = applications.filter(isDue).length
-    const shown = applications.filter((a) => filter === "all" || (filter === "due" ? isDue(a) : a.stage === filter))
+    const shown = found.filter((a) => filter === "all" || (filter === "due" ? isDue(a) : a.stage === filter))
     const toggle = (id, label) => (
         <button
             type="button"
@@ -116,6 +122,15 @@ const Applications = () => {
                 <EmptyState title="No applications yet." text="Add one here, or use “Track this job” on a report or a job listing." />
             ) : (
                 <>
+                    <ul aria-label="Applications by stage" className="mb-6 grid grid-cols-3 gap-2 md:grid-cols-6">
+                        {STAGES.map((stage) => (
+                            <li key={stage.id} className="rounded-lg border border-line bg-card px-3 py-2">
+                                <p className="text-lg font-semibold">{applications.filter((a) => a.stage === stage.id).length}</p>
+                                <p className="truncate text-xs text-muted">{stage.label}</p>
+                            </li>
+                        ))}
+                    </ul>
+                    <input type="search" aria-label="Search applications" placeholder="Search by job title or company" value={query} onChange={(e) => setQuery(e.target.value)} className={`mb-4 w-full sm:max-w-sm ${control}`} />
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div role="group" aria-label="View" className="flex rounded-xl border border-line bg-card p-1">
                             {toggle("list", "List")}
@@ -142,7 +157,7 @@ const Applications = () => {
                         // Columns sit side by side on wide screens and stack on a phone.
                         <div className="mt-6 flex flex-col gap-6 md:flex-row md:overflow-x-auto md:pb-4">
                             {STAGES.map((stage) => {
-                                const inStage = applications.filter((a) => a.stage === stage.id)
+                                const inStage = found.filter((a) => a.stage === stage.id)
                                 return (
                                     <section key={stage.id} aria-label={stage.label} className="md:w-64 md:shrink-0">
                                         <h2 className="mb-3 text-sm font-semibold text-fg-soft">{stage.label} <span className="text-muted">{inStage.length}</span></h2>

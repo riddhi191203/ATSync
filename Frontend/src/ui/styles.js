@@ -1,5 +1,5 @@
 // Shared class names, so every page's cards, inputs and buttons match.
-export const panel = "rounded-2xl border border-line bg-card p-6"
+export const panel = "rounded-xl border border-line bg-card p-5 sm:p-6"
 // `control` is a field that keeps its natural width; `field` fills its column.
 export const control = "rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-fg outline-none focus:border-primary"
 export const field = `w-full ${control}`

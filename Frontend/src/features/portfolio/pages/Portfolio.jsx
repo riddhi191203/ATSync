@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react"
 import { useSeo } from "../../../shared/seo/useSeo"
 import ConfirmButton from "../../../ui/ConfirmButton"
-import { Alert, ErrorState, Loading } from "../../../ui/Status"
+import { Alert, ErrorState } from "../../../ui/Status"
+import PageHeader from "../../../ui/PageHeader"
+import { PageSkeleton } from "../../../ui/Skeleton"
+import { toast } from "../../../ui/toast"
 import { missingFrom } from "../missing"
 import * as api from "../services/portfolio.api"
-import { field, panel, primary } from "../../../ui/styles"
+import { control, field, panel, primary, textButton, textLink as secondary } from "../../../ui/styles"
 
-const secondary = "cursor-pointer text-sm text-link hover:text-link disabled:opacity-60"
 const message = (error) => error.response?.data?.message || "Something went wrong. Please try again."
 
 const Project = ({ project, onSave }) => {
@@ -19,7 +21,7 @@ const Project = ({ project, onSave }) => {
     }
 
     return (
-        <li className={`${panel} flex flex-col gap-3`}>
+        <li className={`${panel} flex flex-col gap-3 ${project.featured ? "border-t-4 border-t-primary" : ""}`}>
             <div className="flex items-start justify-between gap-3">
                 <h3 className="min-w-0 break-words font-semibold">
                     <a href={project.url} target="_blank" rel="noopener noreferrer" className="hover:text-link">{project.name}</a>
@@ -53,7 +55,7 @@ const Project = ({ project, onSave }) => {
                     <textarea aria-label={`What you did on ${project.name}`} autoFocus rows={3} maxLength={500} value={summary} onChange={(e) => setSummary(e.target.value)} className={field} />
                     <div className="mt-2 flex items-center gap-4">
                         <button type="submit" className={primary}>Save</button>
-                        <button type="button" onClick={() => setSummary(null)} className="cursor-pointer text-sm text-muted">Cancel</button>
+                        <button type="button" onClick={() => setSummary(null)} className={textButton}>Cancel</button>
                     </div>
                 </form>
             )}
@@ -69,6 +71,8 @@ const Portfolio = () => {
     const [error, setError] = useState("")
     const [busy, setBusy] = useState(false)
     const [showForks, setShowForks] = useState(false)
+    const [query, setQuery] = useState("")
+    const [language, setLanguage] = useState("")
 
     const load = useCallback(
         () => api.getPortfolio()
@@ -84,12 +88,13 @@ const Portfolio = () => {
         load()
     }, [load])
 
-    const run = async (action) => {
+    const run = async (action, done) => {
         setError("")
         setBusy(true)
         try {
             const result = await action()
             setPortfolio(result.portfolio ?? null)
+            if (done) toast(done)
             return true
         } catch (err) {
             setError(message(err))
@@ -108,12 +113,16 @@ const Portfolio = () => {
     if (portfolio === undefined) {
         return error
             ? <ErrorState title="Could not load your portfolio" text={error} onRetry={load} />
-            : <Loading title="Loading your portfolio..." />
+            : <PageSkeleton label="Loading your portfolio" />
     }
 
     const projects = portfolio?.projects ?? []
     const featured = projects.filter((p) => p.featured)
-    const others = projects.filter((p) => !p.featured && (showForks || !p.isFork))
+    const languages = [ ...new Set(projects.map((p) => p.language).filter(Boolean)) ].sort()
+    const wanted = query.trim().toLowerCase()
+    const others = projects.filter((p) => !p.featured && (showForks || !p.isFork)
+        && (!language || p.language === language)
+        && (!wanted || `${p.name} ${p.description ?? ""}`.toLowerCase().includes(wanted)))
     const save = (repoId, fields) => run(() => api.updateProject(repoId, fields))
     const grid = (items) => (
         <ul className="mt-4 grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -123,13 +132,12 @@ const Portfolio = () => {
 
     return (
         <>
-            <h1 className="text-3xl font-black tracking-tight">Portfolio</h1>
-            <p className="mt-2 max-w-2xl text-muted">Pick the projects you want to show and say what you did on each.</p>
+            <PageHeader title="Portfolio" description="Pick the projects you want to show and say what you did on each." />
 
-            <Alert message={error} className="mt-6" />
+            <Alert message={error} className="mb-6" />
 
             {!portfolio ? (
-                <form onSubmit={connect} noValidate className={`mt-8 max-w-xl ${panel}`}>
+                <form onSubmit={connect} noValidate className={`max-w-xl ${panel}`}>
                     <label className="block text-sm text-fg-soft">
                         GitHub username
                         <input value={username} maxLength={39} onChange={(e) => setUsername(e.target.value)} className={`mt-1.5 ${field}`} />
@@ -139,10 +147,11 @@ const Portfolio = () => {
                 </form>
             ) : (
                 <>
-                    <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+                    <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 text-sm ${panel}`}>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-success"><span aria-hidden className="material-symbols-outlined">check_circle</span>Connected</span>
                         <span className="break-all text-fg-soft">github.com/{portfolio.githubUsername}</span>
                         <span className="text-muted">Synced {new Date(portfolio.syncedAt).toLocaleDateString()}</span>
-                        <button type="button" disabled={busy} onClick={() => run(api.syncPortfolio)} className={secondary}>{busy ? "Working..." : "Sync again"}</button>
+                        <button type="button" disabled={busy} onClick={() => run(api.syncPortfolio, "Repositories synced.")} className={secondary}>{busy ? "Working..." : "Sync again"}</button>
                         <ConfirmButton label="Disconnect" question="Remove these projects and your notes?" onConfirm={() => run(() => api.disconnect().then(() => ({})))} />
                     </div>
 
@@ -161,6 +170,18 @@ const Portfolio = () => {
                                 </label>
                             )}
                         </div>
+                        {projects.length > 0 && (
+                            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                                <input type="search" aria-label="Search repositories" placeholder="Search repositories" value={query} onChange={(e) => setQuery(e.target.value)} className={`sm:max-w-sm ${field}`} />
+                                {languages.length > 1 && (
+                                    <select aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)} className={control}>
+                                        <option value="">All languages</option>
+                                        {languages.map((name) => <option key={name}>{name}</option>)}
+                                    </select>
+                                )}
+                            </div>
+                        )}
+                        {projects.length > 0 && others.length === 0 && <p className="mt-3 text-sm text-muted">No other repository matches.</p>}
                         {projects.length === 0 ? <p className="mt-3 text-sm text-muted">This account has no public repositories.</p> : grid(others)}
                     </section>
                 </>

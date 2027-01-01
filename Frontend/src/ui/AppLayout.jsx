@@ -10,7 +10,7 @@ const under = (to) => (path) => path.startsWith(to)
 const GROUPS = [
     {
         label: "Overview",
-        items: [ { to: "/", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/" } ]
+        items: [ { to: "/dashboard", label: "Dashboard", icon: "dashboard", matches: (path) => path === "/dashboard" || path === "/" } ]
     },
     {
         label: "Career tools",
@@ -48,9 +48,9 @@ const startsCollapsed = () => {
     return saved ? saved === "collapsed" : window.innerWidth < 1280
 }
 
-const item = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition"
+const item = "flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition"
 const idle = "text-muted hover:bg-subtle hover:text-fg"
-const current = "bg-primary/10 font-semibold text-link"
+const current = "bg-primary/10 font-semibold text-link shadow-[inset_3px_0_0_var(--primary)]"
 
 // The fixed width keeps the layout steady if the icon font has not loaded.
 const Icon = ({ name }) => (
@@ -74,7 +74,7 @@ const Menu = ({ collapsed, pathname, user, onNavigate, onLogout }) => {
 
     return (
         <>
-            <nav aria-label="Main" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4">
+            <nav aria-label="Main" className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
                 {GROUPS.map((group) => (
                     <div key={group.label}>
                         <p className={collapsed ? "sr-only" : "px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted"}>{group.label}</p>
@@ -83,12 +83,23 @@ const Menu = ({ collapsed, pathname, user, onNavigate, onLogout }) => {
                 ))}
             </nav>
 
-            <div className="space-y-0.5 border-t border-line px-3 py-3">
-                {!collapsed && <p className="truncate px-3 pb-1 text-xs text-muted">{user?.username}</p>}
-                <ul>{link({ to: "/account", label: "Account", icon: "account_circle", matches: under("/account") })}</ul>
-                <button type="button" onClick={onLogout} title={collapsed ? "Logout" : undefined} className={`w-full cursor-pointer ${item} ${idle} hover:text-danger`}>
+            <div className={`flex items-center gap-1 border-t border-line p-3 ${collapsed ? "flex-col" : ""}`}>
+                <Link
+                    to="/account"
+                    onClick={onNavigate}
+                    aria-label="Account"
+                    title={user?.username ? `Account: ${user.username}` : "Account"}
+                    aria-current={pathname.startsWith("/account") ? "page" : undefined}
+                    className={`flex min-w-0 items-center gap-2 rounded-lg p-1.5 text-sm hover:bg-subtle ${collapsed ? "" : "flex-1"}`}
+                >
+                    <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold uppercase text-white">
+                        {user?.username?.[0] ?? "?"}
+                    </span>
+                    {!collapsed && <span className="min-w-0 truncate font-medium">{user?.username}</span>}
+                </Link>
+                <ThemeToggle className="h-9 w-9 rounded-lg hover:bg-subtle" />
+                <button type="button" onClick={onLogout} aria-label="Logout" title="Logout" className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-danger">
                     <Icon name="logout" />
-                    <span className={words}>Logout</span>
                 </button>
             </div>
         </>
@@ -149,9 +160,6 @@ const AppLayout = ({ children }) => {
                     </button>
                 </div>
                 <Menu collapsed={collapsed} {...menu} />
-                <div className={`flex border-t border-line p-3 ${collapsed ? "justify-center" : ""}`}>
-                    <ThemeToggle />
-                </div>
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
@@ -167,7 +175,7 @@ const AppLayout = ({ children }) => {
                     </div>
                 </header>
 
-                <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+                <main id="content" key={pathname.split("/")[1]} className="page-enter mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
                     {children ?? <Outlet />}
                 </main>
 

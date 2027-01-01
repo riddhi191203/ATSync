@@ -6,6 +6,9 @@ const { LEVELS, skillKey } = userSkillModel
 const MAX_SKILLS = 200
 const MAX_LISTED = 15
 
+// Some reports written by an earlier version stored a field name or severity as a skill.
+const NOT_A_SKILL = new Set([ "low", "medium", "high", "skill", "severity" ])
+
 const notFound = (res) => res.status(404).json({ message: "Skill not found." })
 
 const reportsOf = (user) => interviewReportModel.find({ user }).sort({ createdAt: -1 }).select("title requirements skillGaps")
@@ -28,7 +31,7 @@ const fromReports = (reports, skills) => {
 
         for (const { name, met, evidence, importance } of asked) {
             const key = skillKey(name ?? "")
-            if (!key || have.has(key) || counted.has(key)) continue
+            if (!key || NOT_A_SKILL.has(key) || have.has(key) || counted.has(key)) continue
             counted.add(key)
             const from = { reportId: report._id, reportTitle: report.title }
 

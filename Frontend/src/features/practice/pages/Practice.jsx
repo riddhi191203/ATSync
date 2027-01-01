@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useSeo } from "../../../shared/seo/useSeo"
 import ConfirmButton from "../../../ui/ConfirmButton"
-import { Alert, ErrorState, Loading } from "../../../ui/Status"
+import { Alert, ErrorState } from "../../../ui/Status"
+import PageHeader from "../../../ui/PageHeader"
+import { PageSkeleton } from "../../../ui/Skeleton"
+import { toast } from "../../../ui/toast"
 import * as api from "../services/practice.api"
-import { field, panel, primary } from "../../../ui/styles"
+import { field, panel, primary, textLink } from "../../../ui/styles"
 import { message } from "../ui"
 
 const Practice = () => {
@@ -51,6 +54,7 @@ const Practice = () => {
     const remove = async (id) => {
         try {
             await api.deleteSession(id)
+            toast("Session deleted.")
             await load()
         } catch (err) {
             setError(message(err))
@@ -60,19 +64,16 @@ const Practice = () => {
     if (!sessions) {
         return error
             ? <ErrorState title="Could not load your practice sessions" text={error} onRetry={load} />
-            : <Loading title="Loading practice..." />
+            : <PageSkeleton label="Loading practice" />
     }
 
     return (
         <>
-            <h1 className="text-3xl font-black tracking-tight">Interview practice</h1>
-            <p className="mt-2 max-w-xl text-muted">
-                Type your answers and get feedback against a scoring guide you can see. To practise the questions from a report, open it and choose “Practise these questions”.
-            </p>
+            <PageHeader title="Interview practice" description="Type your answers and get feedback against a scoring guide you can see. To practise the questions from a report, open it and choose “Practise these questions”." />
 
-            <Alert message={error} className="mt-6" />
+            <Alert message={error} className="mb-6" />
 
-            <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
                 <form onSubmit={start} noValidate aria-label="New practice session" className={panel}>
                     <h2 className="text-lg font-semibold">Practise for a role</h2>
                     <div className="mt-4 space-y-4 text-sm text-fg-soft">
@@ -80,9 +81,9 @@ const Practice = () => {
                         <label className="block">
                             Questions
                             <select value={form.type} onChange={set("type")} className={`mt-1.5 ${field}`}>
-                                <option value="mixed">Technical and behavioral</option>
+                                <option value="mixed">Technical and behavioural</option>
                                 <option value="technical">Technical only</option>
-                                <option value="behavioral">Behavioral only</option>
+                                <option value="behavioral">Behavioural only</option>
                             </select>
                         </label>
                         <label className="block">Job description (optional)<textarea rows={4} value={form.jobDescription} maxLength={10000} onChange={set("jobDescription")} className={`mt-1.5 ${field}`} /></label>
@@ -93,7 +94,7 @@ const Practice = () => {
 
                 <section aria-label="Past sessions" className={panel}>
                     <h2 className="text-lg font-semibold">Past sessions</h2>
-                    {sessions.length === 0 && <p className="mt-3 text-sm text-muted">No practice sessions yet.</p>}
+                    {sessions.length === 0 && <p className="mt-3 text-sm text-muted">No practice sessions yet. Start one to see it here.</p>}
                     <ul className="mt-2 divide-y divide-line">
                         {sessions.map((session) => (
                             <li key={session._id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -103,7 +104,13 @@ const Practice = () => {
                                         {new Date(session.createdAt).toLocaleDateString()} · {session.answered} of {session.total} assessed
                                         {session.averageScore !== null && ` · average ${session.averageScore}%`}
                                     </p>
+                                    <div aria-hidden className="mt-1.5 h-1.5 w-40 max-w-full rounded-full bg-subtle">
+                                        <div className="h-1.5 rounded-full bg-primary" style={{ width: `${session.total ? (session.answered / session.total) * 100 : 0}%` }} />
+                                    </div>
                                 </div>
+                                <Link to={`/practice/${session._id}`} aria-label={`${session.answered < session.total ? "Resume" : "Review"} ${session.role}`} className={textLink}>
+                                    {session.answered < session.total ? "Resume" : "Review"}
+                                </Link>
                                 <ConfirmButton label="Delete" question="Delete this session?" onConfirm={() => remove(session._id)} />
                             </li>
                         ))}

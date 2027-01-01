@@ -8,6 +8,7 @@ import Skeleton from "../../../ui/Skeleton"
 import { createApplication, listApplications } from "../../applications/services/applications.api"
 import { salaryOf, toApplication } from "../listing"
 import { searchJobs } from "../services/jobs.api"
+import { toast } from "../../../ui/toast"
 import { field, panel, primary, secondary, textLink } from "../../../ui/styles"
 
 const COUNTRIES = [
@@ -22,9 +23,12 @@ const Job = ({ job, saved, saving, onSave }) => {
 
     return (
         <li className={`${panel} flex min-w-0 flex-col gap-3`}>
-            <div>
-                <h2 className="break-words font-semibold">{job.title}</h2>
-                <p className="break-words text-sm text-fg-soft">{job.company}</p>
+            <div className="flex items-start gap-3">
+                <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-semibold uppercase text-link">{job.company?.[0] || "?"}</span>
+                <div className="min-w-0">
+                    <h2 className="break-words font-semibold">{job.title}</h2>
+                    <p className="break-words text-sm text-fg-soft">{job.company}</p>
+                </div>
             </div>
             <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                 <span className="break-words">{places || "Anywhere"}</span>
@@ -100,6 +104,7 @@ const Jobs = () => {
         try {
             await createApplication(toApplication(job))
             setSavedUrls((urls) => new Set(urls).add(job.url))
+            toast("Saved to your tracker.")
         } catch (err) {
             setError(message(err))
         } finally {
@@ -134,6 +139,7 @@ const Jobs = () => {
                     Include worldwide jobs
                 </label>
                 <button type="submit" disabled={busy} className={primary}>Search</button>
+                <button type="button" disabled={busy} onClick={() => { const blank = { q: "", country: "IN", worldwide: false }; setForm(blank); load(blank) }} className={secondary}>Reset</button>
             </form>
 
             <Alert message={error} className="mt-6" />

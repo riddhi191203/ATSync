@@ -57,7 +57,7 @@ describe("skills", () => {
     })
 
     it("still reads gaps from a report made before requirements were stored", async () => {
-        await report(alice, [], { skillGaps: [ { skill: "GraphQL", severity: "high" } ] })
+        await report(alice, [], { skillGaps: [ { skill: "GraphQL", severity: "high" }, { skill: "high", severity: "medium" } ] })
         expect((await as(alice).get(URL)).body.gaps.map((g) => g.name)).toEqual([ "GraphQL" ])
     })
 

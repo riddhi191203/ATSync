@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0");
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", sans-serif;
-  --font-display: "Manrope", sans-serif;
+  --font-display: "Inter", sans-serif;
 }
 
 /* The colours, by what they are for. Components use these names, never raw colours. */
@@ -28,41 +28,41 @@
 
 :root {
   color-scheme: light;
-  --page: #f7f8fa;
+  --page: #f8fafc;
   --card: #ffffff;
-  --subtle: #eef0f4;
-  --fg: #1c2230;
-  --fg-soft: #384155;
-  --muted: #555e70;
-  --line: #e3e6ec;
-  --line-strong: #c6ccd8;
-  --primary: #3949ab;
-  --primary-hover: #2f3d91;
-  --link: #3949ab;
-  --success: #1b6b44;
-  --warning: #7d5200;
-  --danger: #ad2f35;
-  --danger-solid: #b3363b;
+  --subtle: #eef2f7;
+  --fg: #0f172a;
+  --fg-soft: #334155;
+  --muted: #55637a;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --link: #4338ca;
+  --success: #046c4e;
+  --warning: #8a4b08;
+  --danger: #b42318;
+  --danger-solid: #b91c1c;
 }
 
 /* Also used on a single element to keep it dark, whatever the page theme. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0f19;
-  --card: #121826;
-  --subtle: #1b2333;
-  --fg: #f1f3f8;
-  --fg-soft: #c9ced9;
-  --muted: #9aa3b5;
-  --line: #232b3b;
-  --line-strong: #374258;
-  --primary: #4a59ba;
-  --primary-hover: #5968c9;
-  --link: #a3aef7;
-  --success: #5fd39a;
-  --warning: #e7b45a;
-  --danger: #f58f94;
-  --danger-solid: #b3363b;
+  --page: #0b1120;
+  --card: #111827;
+  --subtle: #1e293b;
+  --fg: #f8fafc;
+  --fg-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #293548;
+  --line-strong: #3b4a63;
+  --primary: #4f46e5;
+  --primary-hover: #6366f1;
+  --link: #a5b4fc;
+  --success: #6ee7b7;
+  --warning: #fbbf24;
+  --danger: #fca5a5;
+  --danger-solid: #b91c1c;
 }
 
 @layer base {
@@ -146,5 +146,75 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@layer base {
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  dialog[open] {
+    animation: pop-in 0.18s ease-out;
+  }
+}
+
+@layer utilities {
+  .page-enter {
+    animation: fade-in 0.2s ease-out;
+  }
+
+  /* Sections of the landing page settle into place as they are scrolled to. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Movement only: content must never depend on scrolling to be visible. */
+@keyframes rise {
+  from {
+    transform: translateY(18px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-timeline: auto !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

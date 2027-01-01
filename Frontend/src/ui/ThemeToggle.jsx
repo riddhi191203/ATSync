@@ -1,28 +1,17 @@
-import { useState } from "react"
+import { useSyncExternalStore } from "react"
+import { isDark, setTheme, watchTheme } from "./theme"
 
-// index.html applies the saved choice before the app loads.
-const ThemeToggle = () => {
-    const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark")
-
-    const toggle = () => {
-        const theme = dark ? "light" : "dark"
-        document.documentElement.dataset.theme = theme
-        try {
-            localStorage.setItem("atsync_theme", theme)
-        } catch {
-            // The choice then lasts until the page is reloaded.
-        }
-        setDark(!dark)
-    }
+const ThemeToggle = ({ className = "h-10 w-10 rounded-lg border border-line-strong bg-card" }) => {
+    const dark = useSyncExternalStore(watchTheme, isDark)
 
     return (
         <button
             type="button"
-            onClick={toggle}
+            onClick={() => setTheme(dark ? "light" : "dark")}
             aria-label="Dark theme"
             aria-pressed={dark}
             title={dark ? "Switch to light theme" : "Switch to dark theme"}
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line-strong bg-card text-fg-soft hover:text-fg"
+            className={`flex shrink-0 cursor-pointer items-center justify-center text-fg-soft hover:text-fg ${className}`}
         >
             <span aria-hidden className="material-symbols-outlined">{dark ? "light_mode" : "dark_mode"}</span>
         </button>

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
 import { useSeo } from "../../../shared/seo/useSeo"
-import { Alert, ErrorState, Loading } from "../../../ui/Status"
+import { Alert, ErrorState } from "../../../ui/Status"
+import { PageSkeleton } from "../../../ui/Skeleton"
 import * as api from "../services/practice.api"
-import { field, panel, primary } from "../../../ui/styles"
+import { field, panel, primary, secondary } from "../../../ui/styles"
 import { message } from "../ui"
 
 const MIN_ANSWER = 20
@@ -38,7 +39,33 @@ const Feedback = ({ feedback, rubric, sampleAnswer }) => (
     </div>
 )
 
-const Question = ({ item, number, rubric, sessionId, onAssessed }) => {
+const kindName = (kind) => (kind === "behavioral" ? "Behavioural" : kind === "technical" ? "Technical" : kind)
+
+/** What the assessed answers add up to. */
+const Summary = ({ questions, rubric }) => {
+    const assessed = questions.filter((q) => q.feedback)
+    const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length
+    if (!assessed.length) return null
+
+    return (
+        <section aria-label="Session summary" className={`mt-6 ${panel}`}>
+            <h2 className="font-semibold">So far: {Math.round(mean(assessed.map((q) => q.feedback.score)))}% average over {assessed.length} assessed</h2>
+            <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                {rubric.criteria.map((criterion) => {
+                    const points = assessed.flatMap((q) => q.feedback.criteria.filter((c) => c.id === criterion.id).map((c) => c.points))
+                    return points.length > 0 && (
+                        <li key={criterion.id} className="flex justify-between gap-3">
+                            <span className="text-muted">{criterion.label}</span>
+                            <span>{mean(points).toFixed(1)} of {rubric.maxPoints}</span>
+                        </li>
+                    )
+                })}
+            </ul>
+        </section>
+    )
+}
+
+const Question = ({ item, number, rubric, sessionId, onAssessed, hidden }) => {
     const [answer, setAnswer] = useState(item.answer ?? "")
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState("")
@@ -61,8 +88,8 @@ const Question = ({ item, number, rubric, sessionId, onAssessed }) => {
     }
 
     return (
-        <li className={panel}>
-            <p className="text-xs font-semibold uppercase tracking-widest text-link">Question {number} · {item.kind}</p>
+        <li hidden={hidden} className={panel}>
+            <p className="text-xs font-semibold uppercase tracking-widest text-link">Question {number} · {kindName(item.kind)}</p>
             <h2 className="mt-2 font-semibold">{item.question}</h2>
             {item.intention && <p className="mt-1 text-sm text-muted">What it tests: {item.intention}</p>}
 
@@ -87,6 +114,7 @@ const Session = () => {
     const { sessionId } = useParams()
     const [data, setData] = useState(null)
     const [error, setError] = useState("")
+    const [index, setIndex] = useState(0)
 
     useSeo({ title: "Practice session", description: "Practise interview answers.", canonicalPath: `/practice/${sessionId}`, robots: "noindex,nofollow" })
 
@@ -108,17 +136,20 @@ const Session = () => {
     if (data?.session._id !== sessionId) {
         return error
             ? <ErrorState title="Could not load this session" text={error} onRetry={load}><Link to="/practice" className="rounded-xl border border-line-strong px-5 py-2.5 text-sm text-fg-soft">All sessions</Link></ErrorState>
-            : <Loading title="Loading session..." />
+            : <PageSkeleton label="Loading session" />
     }
 
     const { session, rubric } = data
+    const count = session.questions.length
+    const at = Math.min(index, count - 1)
+    const assessed = session.questions.filter((q) => q.feedback).length
 
     return (
         <>
             <Link to="/practice" className="text-sm text-muted hover:text-link">← All sessions</Link>
-            <h1 className="mt-3 break-words text-3xl font-black tracking-tight">{session.role}</h1>
+            <h1 className="mt-3 break-words text-2xl font-semibold tracking-tight">{session.role}</h1>
 
-            <details open className={`mt-6 ${panel}`}>
+            <details open={assessed === 0} className={`mt-6 ${panel}`}>
                 <summary className="cursor-pointer text-lg font-semibold">How your answers are scored</summary>
                 <ul className="mt-4 grid gap-3 text-sm md:grid-cols-2">
                     {rubric.criteria.map((c) => (
@@ -134,11 +165,35 @@ const Session = () => {
                 </p>
             </details>
 
-            <ol className="mt-6 space-y-6">
-                {session.questions.map((item, index) => (
-                    <Question key={item._id} item={item} number={index + 1} rubric={rubric} sessionId={session._id} onAssessed={(updated) => setData({ session: updated, rubric })} />
+            <Summary questions={session.questions} rubric={rubric} />
+
+            <nav aria-label="Questions" className="mt-6 flex flex-wrap gap-2">
+                {session.questions.map((item, n) => (
+                    <button
+                        key={item._id}
+                        type="button"
+                        onClick={() => setIndex(n)}
+                        aria-current={n === at ? "step" : undefined}
+                        aria-label={`Question ${n + 1}${item.feedback ? ", assessed" : ""}`}
+                        className={`flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-lg border px-2 text-sm font-semibold ${n === at ? "border-primary bg-primary text-white" : "border-line-strong text-fg-soft hover:border-primary"}`}
+                    >
+                        {n + 1}{item.feedback && <span aria-hidden>✓</span>}
+                    </button>
+                ))}
+            </nav>
+            <p className="mt-3 text-sm text-muted">Question {at + 1} of {count} · {assessed} assessed</p>
+
+            {/* All stay mounted, so a half-written answer survives moving between them. */}
+            <ol className="mt-3">
+                {session.questions.map((item, n) => (
+                    <Question key={item._id} hidden={n !== at} item={item} number={n + 1} rubric={rubric} sessionId={session._id} onAssessed={(updated) => setData({ session: updated, rubric })} />
                 ))}
             </ol>
+
+            <div className="mt-4 flex justify-between gap-3">
+                <button type="button" disabled={at === 0} onClick={() => setIndex(at - 1)} className={secondary}>Previous</button>
+                <button type="button" disabled={at >= count - 1} onClick={() => setIndex(at + 1)} className={secondary}>Next</button>
+            </div>
         </>
     )
 }

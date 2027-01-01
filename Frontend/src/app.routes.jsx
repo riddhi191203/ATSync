@@ -19,16 +19,22 @@ import Jobs from "./features/jobs/pages/Jobs";
 import Account from "./features/auth/pages/Account";
 import Analyze from "./features/interview/pages/Analyze";
 import NotFound from "./ui/NotFound";
+import Dashboard from "./features/dashboard/Dashboard";
+import GuestOnly from "./features/auth/components/GuestOnly";
 
 
 export const router = createBrowserRouter([
     {
         path: "/login",
-        element: <Login />
+        element: <GuestOnly><Login /></GuestOnly>
     },
     {
         path: "/register",
-        element: <Register />
+        element: <GuestOnly><Register /></GuestOnly>
+    },
+    {
+        path: "/signup",
+        element: <GuestOnly><Register /></GuestOnly>
     },
     {
         path: "/forgot-password",
@@ -45,6 +51,7 @@ export const router = createBrowserRouter([
     {
         element: <Protected><AppLayout /></Protected>,
         children: [
+            { path: "/dashboard", element: <Dashboard /> },
             { path: "/reports", element: <Reports /> },
             { path: "/resumes", element: <Resumes /> },
             { path: "/jobs", element: <Jobs /> },

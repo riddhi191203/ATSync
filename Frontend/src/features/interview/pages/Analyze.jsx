@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { useNavigate } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { listResumes } from "../../resumes/services/resumes.api"
 import { useSeo } from "../../../shared/seo/useSeo"
@@ -66,7 +66,8 @@ const Analyze = () => {
     const [jobDescription, setJobDescription] = useState("")
     const [selfDescription, setSelfDescription] = useState("")
     const [resumeFile, setResumeFile] = useState(null)
-    const [resumeId, setResumeId] = useState("")
+    // My resumes can send one here, ready to use.
+    const [resumeId, setResumeId] = useState(useLocation().state?.resumeId ?? "")
     const [savedResumes, setSavedResumes] = useState([])
     const [libraryError, setLibraryError] = useState("")
     const [error, setError] = useState("")
@@ -188,6 +189,9 @@ const Analyze = () => {
                                 className={`mt-1.5 ${field}`}
                             />
                         </label>
+                        <p className={`mt-2 text-right text-xs ${selfDescription.length > MAX_SUMMARY_CHARS ? "font-semibold text-danger" : "text-muted"}`}>
+                            {selfDescription.length} / {MAX_SUMMARY_CHARS} characters
+                        </p>
                     </section>
                 </fieldset>
 
