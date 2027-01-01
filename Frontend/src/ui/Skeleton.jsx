@@ -4,3 +4,12 @@ const Skeleton = ({ className = "h-24" }) => (
 )
 
 export default Skeleton
+
+// The shape of a page while its data loads.
+export const PageSkeleton = ({ label }) => (
+    <div role="status" aria-label={label} className="space-y-4">
+        <Skeleton className="h-16" />
+        <Skeleton />
+        <Skeleton className="h-64" />
+    </div>
+)
