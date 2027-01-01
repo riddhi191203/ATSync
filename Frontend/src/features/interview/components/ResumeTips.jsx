@@ -2,6 +2,28 @@ import { useState } from "react"
 import { Alert } from "../../../ui/Status"
 import { suggestImprovements } from "../services/interview.api"
 
+const CopyButton = ({ text }) => {
+    const [result, setResult] = useState("")
+
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(text)
+            setResult("Copied")
+        } catch {
+            setResult("Could not copy. Select the text instead.")
+        }
+    }
+
+    return (
+        <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={copy} className="cursor-pointer rounded-lg border border-line-strong px-3 py-1.5 text-xs font-semibold text-fg-soft hover:border-primary hover:text-fg">
+                Copy suggestion
+            </button>
+            <span role="status" className="text-xs text-muted">{result}</span>
+        </div>
+    )
+}
+
 const Line = ({ label, text, className }) => (
     <div>
         <p className="text-xs font-semibold uppercase tracking-widest text-muted">{label}</p>
@@ -30,7 +52,7 @@ const ResumeTips = ({ report }) => {
 
     return (
         <>
-            <h2 className="text-xl font-semibold text-fg">Resume tips</h2>
+            <h2 className="text-lg font-semibold">Resume tips</h2>
 
             {report.resume ? (
                 <>
@@ -56,9 +78,10 @@ const ResumeTips = ({ report }) => {
                 {suggestions?.items.map((item) => (
                     <li key={item.current} className="space-y-3 rounded-xl border border-line-strong bg-page p-4 text-sm">
                         {item.section && <p className="font-semibold text-link">{item.section}</p>}
-                        <Line label="Now" text={item.current} className="text-muted" />
+                        <Line label="Current" text={item.current} className="text-muted" />
                         <Line label="Suggested" text={item.suggested} className="text-fg" />
-                        <p className="text-muted">{item.reason}</p>
+                        <Line label="Why" text={item.reason} className="text-muted" />
+                        <CopyButton text={item.suggested} />
                     </li>
                 ))}
             </ul>
