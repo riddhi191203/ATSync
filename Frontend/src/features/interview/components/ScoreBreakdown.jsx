@@ -14,11 +14,12 @@ const Requirement = ({ item }) => (
     </li>
 )
 
+/** How the score was worked out, then every requirement behind it. */
 const ScoreBreakdown = ({ report }) => {
     if (!report.scoreMethod) {
         return (
-            <section className="rounded-2xl border border-line bg-card p-6">
-                <h3 className="text-lg font-bold text-fg">About this score</h3>
+            <section>
+                <h2 className="text-lg font-semibold">About this score</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                     This is an earlier AI estimate with no published method. Analyse the job again to get a score you can check.
                 </p>
@@ -27,8 +28,8 @@ const ScoreBreakdown = ({ report }) => {
     }
 
     return (
-        <section className="rounded-2xl border border-line bg-card p-6">
-            <h3 className="text-lg font-bold text-fg">How this score is calculated</h3>
+        <section>
+            <h2 className="text-lg font-semibold">How this score is calculated</h2>
 
             <ul className="mt-4 space-y-3">
                 {report.scoreBreakdown.map((part) => (
@@ -45,19 +46,15 @@ const ScoreBreakdown = ({ report }) => {
                 ))}
             </ul>
 
-            <details className="mt-5">
-                <summary className="cursor-pointer text-sm font-semibold text-link">
-                    Check all {report.requirements.length} requirements
-                </summary>
-                <ul className="mt-4 space-y-3">
-                    {report.requirements.map((item) => <Requirement key={item.name} item={item} />)}
-                </ul>
-            </details>
-
-            <p className="mt-5 text-xs leading-relaxed text-muted">
+            <p className="mt-4 text-xs leading-relaxed text-muted">
                 A requirement counts only when the quoted words are in your resume or summary. The AI picks the
                 requirements and quotes, so it can miss some. This is not any employer&apos;s ATS score.
             </p>
+
+            <h2 className="mt-8 text-lg font-semibold">Requirements ({report.requirements.length})</h2>
+            <ul className="mt-4 space-y-3">
+                {report.requirements.map((item) => <Requirement key={item.name} item={item} />)}
+            </ul>
         </section>
     )
 }

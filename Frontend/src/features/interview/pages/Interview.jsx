@@ -1,168 +1,115 @@
-import React, { useState } from "react"
+import { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useSeo } from "../../../shared/seo/useSeo"
 import ConfirmButton from "../../../ui/ConfirmButton"
+import PageHeader from "../../../ui/PageHeader"
 import { createSession } from "../../practice/services/practice.api"
 import { deleteInterviewReport } from "../services/interview.api"
 import ResumeTips from "../components/ResumeTips"
-import NextStepsCard from "../components/NextStepsCard"
 import ScoreBreakdown from "../components/ScoreBreakdown"
+import ScoreSummary, { GapList } from "../components/ScoreSummary"
+import { bySeverity } from "../gaps"
 import { Alert, ErrorState, Loading } from "../../../ui/Status"
+import { panel, primary } from "../../../ui/styles"
 
-const NAV_ITEMS = [
-  {
-    id: "technical",
-    label: "Technical",
-    icon: "code",
-  },
-  {
-    id: "behavioral",
-    label: "Behavioral",
-    icon: "forum",
-  },
-  {
-    id: "roadmap",
-    label: "Roadmap",
-    icon: "route",
-  },
-  {
-    id: "tips",
-    label: "Resume tips",
-    icon: "edit_note",
-  },
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "questions", label: "Questions" },
+  { id: "roadmap", label: "Roadmap" },
+  { id: "tips", label: "Resume tips" },
 ]
 
-const scoreTheme = (score) => {
-  if (score >= 80)
-    return {
-      ring: "var(--success)",
-      badge:
-        "bg-success/10 text-success border border-success/20",
-      text: "Strong Role Compatibility",
-    }
+const secondary =
+  "cursor-pointer rounded-xl border border-line-strong px-5 py-2.5 text-center text-sm font-semibold text-fg-soft hover:border-primary hover:text-fg disabled:cursor-wait disabled:opacity-60"
 
-  if (score >= 60)
-    return {
-      ring: "var(--warning)",
-      badge:
-        "bg-warning/10 text-warning border border-warning/20",
-      text: "Good Potential With Improvements",
-    }
+const toggle = (active) =>
+  `cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition ${
+    active ? "bg-primary text-white" : "text-muted hover:bg-subtle hover:text-fg"
+  }`
 
-  return {
-    ring: "var(--danger)",
-    badge:
-      "bg-danger/10 text-danger border border-danger/20",
-      text: "More Preparation Required",
-    }
-}
-
-const QuestionCard = ({
-  item,
-  index,
-}) => {
-  const [open, setOpen] =
-    useState(false)
+const QuestionCard = ({ item, index }) => {
+  const [open, setOpen] = useState(false)
 
   return (
-    <div className="border-b border-line last:border-none">
+    <li className="border-b border-line last:border-none">
       <button
-        onClick={() =>
-          setOpen(!open)
-        }
-        className="group flex w-full items-start gap-4 py-5 text-left transition"
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="group flex w-full cursor-pointer items-start gap-4 py-4 text-left"
       >
-        <span className="rounded-lg border border-primary/20 bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-link">
-          Q{index + 1}
-        </span>
-
-        <p className="flex-1 text-[15px] leading-relaxed text-fg transition group-hover:text-fg">
-          {item.question}
-        </p>
-
-        <span
-          className={`material-symbols-outlined text-muted transition ${
-            open
-              ? "rotate-180 text-link"
-              : ""
-          }`}
-        >
+        <span className="rounded-lg bg-subtle px-2 py-1 text-xs font-semibold text-muted">Q{index + 1}</span>
+        <span className="min-w-0 flex-1 break-words text-sm leading-relaxed group-hover:text-link">{item.question}</span>
+        <span aria-hidden className={`material-symbols-outlined text-muted transition ${open ? "rotate-180" : ""}`}>
           expand_more
         </span>
       </button>
 
       {open && (
-        <div className="space-y-5 pb-6 pl-4 sm:pl-14">
+        <div className="space-y-4 pb-5 sm:pl-14">
           <div className="border-l-2 border-primary pl-4">
-            <span className="mb-1 block text-[10px] uppercase tracking-widest text-link">
-              Intention
-            </span>
-
-            <p className="text-sm leading-relaxed text-muted">
-              {item.intention}
-            </p>
+            <p className="text-xs font-semibold text-link">Why it is asked</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted">{item.intention}</p>
           </div>
-
           <div className="border-l-2 border-success pl-4">
-            <span className="mb-1 block text-[10px] uppercase tracking-widest text-success">
-              Model Answer
-            </span>
-
-            <p className="text-sm leading-relaxed text-muted">
-              {item.answer}
-            </p>
+            <p className="text-xs font-semibold text-success">Model answer</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted">{item.answer}</p>
           </div>
         </div>
       )}
-    </div>
+    </li>
   )
 }
 
-const RoadmapDay = ({
-  day,
-  done,
-  onToggle,
-}) => (
-  <div className="relative pl-8">
-    <div className="absolute left-0 top-2 h-3.5 w-3.5 rounded-full border-2 border-primary bg-page" />
+const Questions = ({ report }) => {
+  const [kind, setKind] = useState("technical")
+  const kinds = [
+    { id: "technical", label: "Technical", items: report.technicalQuestions ?? [] },
+    { id: "behavioral", label: "Behavioural", items: report.behavioralQuestions ?? [] },
+  ]
+  const shown = kinds.find((k) => k.id === kind)
 
-    <div className="absolute left-[7px] top-5 bottom-0 w-px bg-gradient-to-b from-primary to-transparent" />
-
-    <div className="pb-10">
-      <div className="mb-4 flex items-center gap-3">
-        <span className="rounded-lg border border-primary/20 bg-primary/10 px-2 py-1 text-[10px] uppercase tracking-widest text-link">
-          Day {day.day}
-        </span>
-
-        <h3 className="text-xl font-bold text-fg">
-          {day.focus}
-        </h3>
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">{shown.label} questions</h2>
+        <div className="flex gap-1">
+          {kinds.map((k) => (
+            <button key={k.id} type="button" onClick={() => setKind(k.id)} aria-pressed={kind === k.id} className={toggle(kind === k.id)}>
+              {k.label}
+            </button>
+          ))}
+        </div>
       </div>
-
-      <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-sm text-fg-soft">
-        <input type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} className="h-4 w-4 accent-primary" />
-        Day {day.day} done
-      </label>
-
-      <ul className="space-y-3">
-        {day.tasks.map(
-          (task, i) => (
-            <li
-              key={i}
-              className="flex items-start gap-3"
-            >
-              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-primary"></span>
-
-              <span className="text-sm leading-relaxed text-muted">
-                {task}
-              </span>
-            </li>
-          )
-        )}
+      <p className="mt-2 text-sm text-muted">{shown.items.length} questions</p>
+      <ul className="mt-2">
+        {shown.items.map((item, index) => (
+          <QuestionCard key={`${kind}-${index}`} item={item} index={index} />
+        ))}
       </ul>
-    </div>
-  </div>
+    </>
+  )
+}
+
+const RoadmapDay = ({ day, done, onToggle }) => (
+  <li className="border-b border-line py-5 last:border-none">
+    <h3 className="break-words font-semibold">
+      <span className="mr-2 text-muted">Day {day.day}</span>
+      {day.focus}
+    </h3>
+
+    <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 py-1 text-sm text-fg-soft">
+      <input type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} className="h-4 w-4 accent-primary" />
+      Day {day.day} done
+    </label>
+
+    <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted">
+      {day.tasks.map((task, i) => (
+        <li key={i}>{task}</li>
+      ))}
+    </ul>
+  </li>
 )
 
 const Interview = () => {
@@ -182,9 +129,9 @@ const Interview = () => {
   } = useInterview()
 
   useSeo({
-    title: "Interview Dashboard",
+    title: "Analysis result",
     description:
-      "ATSync interview preparation dashboard with AI-generated interview questions and roadmap.",
+      "Your match score, interview questions and preparation plan.",
     canonicalPath: `/interview/${interviewId}`,
     robots:
       "noindex,nofollow",
@@ -219,7 +166,7 @@ const Interview = () => {
   }
 
   const [activeTab, setActiveTab] =
-    useState("technical")
+    useState("overview")
 
   if (loadError && !loading) {
     return (
@@ -233,367 +180,87 @@ const Interview = () => {
 
   // Never show a previously opened report under this address.
   if (loading || report?._id !== interviewId) {
-    return <Loading title="ATSync AI is preparing your interview dashboard..." text="Generating questions, skill gaps and roadmap." />
+    return <Loading title="Loading your report..." />
   }
 
-  const score =
-    scoreTheme(
-      report.matchScore
-    )
-
-  const sections = {
-    technical:
-      report.technicalQuestions,
-    behavioral:
-      report.behavioralQuestions,
-  }
+  const gaps = bySeverity(report.skillGaps)
 
   return (
     <>
-        {/* HEADER */}
-        <section className="mb-12">
-          <div className="mb-5 flex items-center gap-3">
-            <Link
-              to="/reports"
-              className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted transition hover:text-link"
-            >
-              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-              All reports
-            </Link>
+      <Link to="/reports" className="mb-3 inline-flex min-h-6 items-center gap-1 text-sm text-muted hover:text-link">
+        <span aria-hidden className="material-symbols-outlined text-[16px]">arrow_back</span>
+        All reports
+      </Link>
 
-            <span className="text-xs uppercase tracking-[0.2em] text-link">
-              / Interview Dashboard
-            </span>
+      <PageHeader title={report.title} />
 
-            <div className="h-px flex-1 bg-subtle"></div>
-          </div>
+      <div className="-mt-4 mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <button type="button" onClick={() => getResumePdf(interviewId)} disabled={downloading} className={primary}>
+          {downloading ? "Preparing PDF..." : "Download Resume PDF"}
+        </button>
+        <button type="button" onClick={practise} disabled={starting} className={secondary}>
+          Practise these questions
+        </button>
+        <Link
+          to="/applications"
+          state={{ prefill: { jobTitle: report.title, jobDescription: report.jobDescription, reportId: report._id, resumeId: report.resumeId } }}
+          className={secondary}
+        >
+          Track this job
+        </Link>
+        <ConfirmButton label="Delete report" question="Delete this report?" onConfirm={deleteReport} className="min-h-6 justify-center sm:ml-auto" />
+      </div>
+      <Alert message={downloadError || practiceError || deleteError} className="mb-6" />
 
-          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <div>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold leading-tight tracking-tight">
-                {
-                  report.title
-                }
-              </h1>
+      <ScoreSummary report={report} onShowGaps={() => setActiveTab("overview")} onShowRoadmap={() => setActiveTab("roadmap")} />
 
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-                AI-generated interview questions, preparation roadmap,
-                and ATS insights for your target role.
-              </p>
-            </div>
+      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-line bg-card p-1 sm:grid-cols-4 lg:max-w-xl">
+        {TABS.map((tab) => (
+          <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id} className={toggle(activeTab === tab.id)}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:max-w-xs">
-              <button
-                onClick={() => getResumePdf(interviewId)}
-                disabled={downloading}
-                className="w-full rounded-2xl bg-primary px-6 py-4 font-semibold text-white shadow-lg shadow-primary/20 transition hover:bg-primary-hover cursor-pointer disabled:cursor-wait disabled:opacity-70"
-              >
-                {downloading ? "Preparing PDF..." : "Download Resume PDF"}
-              </button>
-              <Alert message={downloadError} />
-              <button
-                type="button"
-                onClick={practise}
-                disabled={starting}
-                className="w-full cursor-pointer rounded-2xl border border-line-strong px-6 py-3 text-sm font-semibold text-fg-soft hover:border-primary hover:text-fg disabled:cursor-wait disabled:opacity-60"
-              >
-                Practise these questions
-              </button>
-              <Alert message={practiceError} />
-              <Link
-                to="/applications"
-                state={{ prefill: { jobTitle: report.title, jobDescription: report.jobDescription, reportId: report._id, resumeId: report.resumeId } }}
-                className="w-full rounded-2xl border border-line-strong px-6 py-3 text-center text-sm font-semibold text-fg-soft hover:border-primary hover:text-fg"
-              >
-                Track this job
-              </Link>
-              <ConfirmButton label="Delete report" question="Delete this report?" onConfirm={deleteReport} className="justify-center" />
-              <Alert message={deleteError} />
-            </div>
-          </div>
-        </section>
-
-        {/* Mobile Match Score */}
-        <div className="mb-8 xl:hidden">
-          <section className="overflow-hidden rounded-[32px] border border-line bg-card p-6 sm:p-8 shadow-sm">
-            <div className="mb-6 flex items-center justify-between">
-              <h3 className="text-2xl font-black tracking-tight text-fg">
-                Match Score
-              </h3>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
-              <div className="relative flex h-[140px] w-[140px] shrink-0 items-center justify-center">
-                <svg viewBox="0 0 100 100" className="-rotate-90">
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" strokeWidth="7" />
-                  <circle cx="50" cy="50" r="42" fill="none" stroke={score.ring} strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(report.matchScore / 100) * 264} 264`} />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex items-start">
-                    <span className="text-[36px] font-black leading-none tracking-tight text-fg">{report.matchScore}</span>
-                    <span className="mt-0.5 text-[20px] font-bold text-fg">%</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className={`w-full rounded-[24px] border px-5 py-4 ${score.badge}`}>
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-black/10">
-                    <span className="material-symbols-outlined text-[24px]">trending_up</span>
-                  </div>
-                  <div className="min-w-0 flex-1 overflow-hidden">
-                    <p className="mb-1 text-[9px] uppercase tracking-[0.3em]">Verdict</p>
-                    <h4 className="text-[16px] sm:text-[18px] font-semibold leading-snug break-words">{score.text}</h4>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        {/* Section tabs */}
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-card p-1.5 sm:grid-cols-4 lg:max-w-xl">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              aria-pressed={activeTab === item.id}
-              className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition cursor-pointer ${
-                activeTab === item.id
-                  ? "bg-primary text-white shadow-lg shadow-primary/20"
-                  : "text-muted hover:text-fg"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">{item.icon}</span>
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        {/* LAYOUT */}
-        <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_420px]">
-          {/* MAIN */}
-          <div className="rounded-2xl border border-line bg-card p-6 shadow-sm">
-            {activeTab === "tips" ? (
-              <ResumeTips key={report._id} report={report} />
-            ) : activeTab !==
-            "roadmap" ? (
-              <>
-                <div className="mb-8 flex items-center justify-between">
-                  <h2 className="text-xl font-semibold text-fg">
-                    {activeTab.charAt(
-                      0
-                    ).toUpperCase() +
-                      activeTab.slice(
-                        1
-                      )}{" "}
-                    Questions
-                  </h2>
-
-                  <span className="text-sm text-muted">
-                    {
-                      sections[
-                        activeTab
-                      ]
-                        ?.length
-                    }{" "}
-                    Questions
-                  </span>
-                </div>
-
-                <div>
-                  {sections[
-                    activeTab
-                  ]?.map(
-                    (
-                      item,
-                      index
-                    ) => (
-                      <QuestionCard
-                        key={
-                          index
-                        }
-                        item={
-                          item
-                        }
-                        index={
-                          index
-                        }
-                      />
-                    )
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="mb-8 flex items-center justify-between">
-                  <h2 className="text-xl font-semibold text-fg">
-                    Preparation Roadmap
-                  </h2>
-
-                  <span className="text-sm text-muted">
-                    {report.completedDays?.length ?? 0} of {report.preparationPlan?.length ?? 0} days done
-                  </span>
-                </div>
-
-                <Alert message={progressError} className="mb-6" />
-
-                <div>
-                  {report.preparationPlan?.map(
-                    (
-                      day
-                    ) => (
-                      <RoadmapDay
-                        key={day.day}
-                        day={day}
-                        done={report.completedDays?.includes(day.day) ?? false}
-                        onToggle={(done) => tickDay(report._id, day.day, done)}
-                      />
-                    )
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-
-          {/* SIDEBAR */}
-          <aside className="space-y-8">
-            {/* MATCH SCORE */}
-            <section className="hidden xl:block overflow-hidden rounded-[32px] border border-line bg-card p-6 shadow-sm">
-              {/* HEADER */}
-              <div className="mb-8 flex items-center justify-between">
-                <h3 className="text-3xl font-black tracking-tight text-fg">
-                  Match Score
-                </h3>
-
-              </div>
-
-              {/* BODY */}
-              <div className="flex flex-col items-center gap-8">
-                {/* SCORE CIRCLE */}
-                <div className="relative flex h-[190px] w-[190px] items-center justify-center">
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="-rotate-90"
-                  >
-                    {/* BG */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="42"
-                      fill="none"
-                      stroke="var(--line)"
-                      strokeWidth="7"
-                    />
-
-                    {/* PROGRESS */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="42"
-                      fill="none"
-                      stroke={
-                        score.ring
-                      }
-                      strokeWidth="7"
-                      strokeLinecap="round"
-                      strokeDasharray={`${
-                        (report.matchScore /
-                          100) *
-                        264
-                      } 264`}
-                    />
-                  </svg>
-
-                  {/* TEXT */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex items-start">
-                      <span className="text-[50px] font-black leading-none tracking-tight text-fg">
-                        {
-                          report.matchScore
-                        }
-                      </span>
-
-                      <span className="mt-1 text-[28px] font-bold text-fg">
-                        %
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* AI CARD */}
-                <div
-                  className={`w-full rounded-[30px] border px-6 py-6 ${score.badge}`}
-                >
-                  <div className="flex items-center gap-5">
-                    {/* ICON */}
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-black/10">
-                      <span className="material-symbols-outlined text-[32px]">
-                        trending_up
-                      </span>
-                    </div>
-
-                    {/* CONTENT */}
-                    <div className="min-w-0 flex-1 overflow-hidden">
-                      <p className="mb-2 text-[11px] uppercase tracking-[0.3em]">
-                        Verdict
-                      </p>
-
-                      <h4 className="break-words text-[20px] font-semibold leading-snug lg:text-[22px]">
-                        {score.text}
-                      </h4>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
+      <div className={panel}>
+        {activeTab === "overview" && (
+          <>
             <ScoreBreakdown report={report} />
+            {gaps.length > 0 && (
+              <section aria-labelledby="gaps-heading" className="mt-8">
+                <h2 id="gaps-heading" className="mb-3 text-lg font-semibold">All skill gaps ({gaps.length})</h2>
+                <GapList gaps={gaps} />
+              </section>
+            )}
+          </>
+        )}
 
-            {/* SKILL GAPS */}
-            <section className="rounded-2xl border border-line bg-card p-6 shadow-sm">
-              <div className="mb-5 flex items-center justify-between">
-                <h3 className="text-lg font-bold text-fg">
-                  Skill Gaps
-                </h3>
+        {activeTab === "questions" && <Questions key={report._id} report={report} />}
 
-                <span className="text-sm text-muted">
-                  {
-                    report
-                      .skillGaps
-                      ?.length
-                  }{" "}
-                  Gaps
-                </span>
-              </div>
+        {activeTab === "roadmap" && (
+          <>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg font-semibold">Preparation roadmap</h2>
+              <span className="text-sm text-muted">
+                {report.completedDays?.length ?? 0} of {report.preparationPlan?.length ?? 0} days done
+              </span>
+            </div>
+            <Alert message={progressError} className="mt-4" />
+            <ul>
+              {report.preparationPlan?.map((day) => (
+                <RoadmapDay
+                  key={day.day}
+                  day={day}
+                  done={report.completedDays?.includes(day.day) ?? false}
+                  onToggle={(done) => tickDay(report._id, day.day, done)}
+                />
+              ))}
+            </ul>
+          </>
+        )}
 
-              <div className="flex flex-wrap gap-2">
-                {report.skillGaps?.map(
-                  (
-                    gap,
-                    i
-                  ) => (
-                    <span
-                      key={
-                        i
-                      }
-                      className="rounded-lg border border-line-strong bg-subtle px-3 py-2 text-xs font-medium text-fg-soft"
-                    >
-                      {
-                        gap.skill
-                      }
-                    </span>
-                  )
-                )}
-              </div>
-            </section>
-
-            <NextStepsCard
-              report={report}
-              onOpenRoadmap={() => setActiveTab("roadmap")}
-            />
-          </aside>
-        </div>
+        {activeTab === "tips" && <ResumeTips key={report._id} report={report} />}
+      </div>
     </>
   )
 }

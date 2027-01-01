@@ -36,11 +36,14 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await page.getByRole("button", { name: "Analyse resume" }).click()
 
     await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
-    await expect(page.getByText("15 Questions")).toBeVisible()
     await expect(page.getByText("How this score is calculated")).toBeVisible()
     // One of two required items is quoted from the PDF; the invented AWS quote counts for nothing.
     await expect(page.getByText("1 of 2 shown")).toBeVisible()
     await expect(page.getByText("0 of 1 shown")).toBeVisible()
+    await page.getByRole("button", { name: "Questions", exact: true }).click()
+    await expect(page.getByText("15 questions")).toBeVisible()
+    await page.getByRole("button", { name: "Behavioural" }).click()
+    await expect(page.getByRole("heading", { name: "Behavioural questions" })).toBeVisible()
 
     // Rewrites of the resume's own lines; the one that claims Docker is not shown.
     await page.getByRole("button", { name: /Resume tips/ }).click()
@@ -48,6 +51,10 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await expect(page.getByText("Developer building React and Node.js applications for [which users].")).toBeVisible()
     await expect(page.getByText("Developer skilled in React and Docker.")).toHaveCount(0)
     await expect(page.getByRole("region", { name: "Not shown in your resume" })).toContainText("Docker")
+    await context.grantPermissions([ "clipboard-read", "clipboard-write" ])
+    await page.getByRole("button", { name: "Copy suggestion" }).first().click()
+    await expect(page.getByText("Copied", { exact: true })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[which users]")
     await page.setViewportSize({ width: 360, height: 740 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
     await page.setViewportSize({ width: 1280, height: 720 })
@@ -154,13 +161,13 @@ test("skills, plan progress and the dashboard come from the user's own reports",
     await page.getByRole("button", { name: "Analyse resume" }).click()
     await expect(page.getByRole("heading", { name: "React Developer" })).toBeVisible()
 
-    await page.getByRole("button", { name: "route Roadmap" }).click()
+    await page.getByRole("button", { name: "Roadmap", exact: true }).click()
     const saved = page.waitForResponse((response) => response.url().endsWith("/progress") && response.ok())
     await page.getByLabel("Day 1 done").check()
     await saved
     await expect(page.getByText("1 of 25 days done")).toBeVisible()
     await page.reload()
-    await page.getByRole("button", { name: "route Roadmap" }).click()
+    await page.getByRole("button", { name: "Roadmap", exact: true }).click()
     await expect(page.getByLabel("Day 1 done")).toBeChecked()
 
     await page.setViewportSize({ width: 360, height: 740 })
@@ -414,12 +421,20 @@ test("a report on a phone shows one score and every tab", async ({ page }) => {
     await page.getByRole("button", { name: "Analyse resume" }).click()
 
     await page.setViewportSize({ width: 360, height: 740 })
-    await expect(page.getByRole("heading", { name: "Match Score" }).filter({ visible: true })).toHaveCount(1)
-    for (const tab of ["Technical", "Behavioral", "Roadmap", "Resume tips"]) {
-        const box = await page.getByRole("button", { name: new RegExp(tab) }).first().boundingBox()
+    await expect(page.getByRole("heading", { name: "Match score" })).toHaveCount(1)
+    for (const tab of ["Overview", "Questions", "Roadmap", "Resume tips"]) {
+        const box = await page.getByRole("button", { name: tab, exact: true }).boundingBox()
         expect(box.x).toBeGreaterThanOrEqual(0)
         expect(box.x + box.width).toBeLessThanOrEqual(360)
     }
+
+    // A report can be opened from the list with the keyboard alone.
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).click()
+    const card = page.getByRole("link", { name: /Review details/ })
+    await card.focus()
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL(/\/interview\//)
 })
 
 test("the sidebar collapses, stays that way, and becomes a drawer on a phone", async ({ page }) => {
