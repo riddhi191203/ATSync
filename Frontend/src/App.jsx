@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion"
 import { RouterProvider } from "react-router"
 import { router } from "./app.routes.jsx"
 import { AuthProvider } from "./features/auth/auth.context.jsx"
@@ -10,17 +11,18 @@ import { SpeedInsights } from "@vercel/speed-insights/react"
 const hideResetToken = (event) => ({ ...event, url: event.url.replace(/\/reset-password\/.*/, "/reset-password") })
 
 function App() {
-
-  return (
-    <AuthProvider>
-      <InterviewProvider>
-        <RouterProvider router={router} />
-        <Toaster />
-        <Analytics beforeSend={hideResetToken} />
-        <SpeedInsights beforeSend={hideResetToken} />
-      </InterviewProvider>
-    </AuthProvider>
-  )
+    return (
+        <MotionConfig reducedMotion="user">
+            <AuthProvider>
+                <InterviewProvider>
+                    <RouterProvider router={router} />
+                    <Toaster />
+                    <Analytics beforeSend={hideResetToken} />
+                    <SpeedInsights beforeSend={hideResetToken} />
+                </InterviewProvider>
+            </AuthProvider>
+        </MotionConfig>
+    )
 }
 
 export default App

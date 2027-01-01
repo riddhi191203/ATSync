@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
+import { X } from "lucide-react"
 
-// A modal dialog pinned to the right edge: details without leaving the list.
+// Slide-over dossier drawer pinned to the right edge.
 const Drawer = ({ title, onClose, children }) => {
     const ref = useRef(null)
 
@@ -16,15 +17,25 @@ const Drawer = ({ title, onClose, children }) => {
             aria-label={title}
             onCancel={(event) => { event.preventDefault(); onClose() }}
             onClick={(event) => event.target === event.currentTarget && onClose()}
-            className="drawer m-0 ml-auto h-full max-h-full w-full max-w-md border-l border-line bg-card p-0 text-fg shadow-xl backdrop:bg-black/50"
+            className="drawer m-0 ml-auto h-full max-h-full w-full max-w-lg border-l border-line-strong bg-elevated p-0 text-fg float-shadow backdrop:bg-[#0e0e0c]/55 backdrop:backdrop-blur-[2px]"
         >
-            <div className="h-full overflow-y-auto p-5 sm:p-6">
-                <div className="flex justify-end">
-                    <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-subtle hover:text-fg">
-                        <span aria-hidden className="material-symbols-outlined">close</span>
+            <div className="flex h-full flex-col">
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3.5 sm:px-6">
+                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+                        {title}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-fg"
+                    >
+                        <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                 </div>
-                {children}
+                <div className="studio-scroll min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+                    {children}
+                </div>
             </div>
         </dialog>
     )

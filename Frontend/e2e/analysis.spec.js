@@ -403,13 +403,13 @@ test("switch theme, keep it, and get a page for a wrong address", async ({ page 
     const html = page.locator("html")
     const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     await expect(html).not.toHaveAttribute("data-theme", "dark")
-    expect(await background()).toBe("rgb(248, 250, 252)")
+    expect(await background()).toBe("rgb(244, 241, 234)")
 
     await page.getByRole("button", { name: "Dark theme" }).click()
     await expect(html).toHaveAttribute("data-theme", "dark")
     await page.reload()
     await expect(html).toHaveAttribute("data-theme", "dark")
-    expect(await background()).toBe("rgb(11, 17, 32)")
+    expect(await background()).toBe("rgb(14, 14, 12)")
 
     await page.goto("/no-such-page")
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible()
@@ -462,7 +462,7 @@ test("the sidebar collapses, stays that way, and becomes a drawer on a phone", a
 
     await nav.getByRole("link", { name: "Skills" }).click()
     await expect(nav.getByRole("link", { name: "Skills" })).toHaveAttribute("aria-current", "page")
-    expect(await width()).toBe(240)
+    await expect.poll(width).toBe(240)
     await toggle.click()
     await expect(toggle).toHaveAttribute("aria-expanded", "false")
     await page.reload()
@@ -471,7 +471,7 @@ test("the sidebar collapses, stays that way, and becomes a drawer on a phone", a
     await nav.getByRole("link", { name: "Portfolio" }).click()
     await expect(page.getByRole("heading", { name: "Portfolio" })).toBeVisible()
     await toggle.click()
-    expect(await width()).toBe(240)
+    await expect.poll(width).toBe(240)
 
     for (const size of [1280, 1024]) {
         await page.setViewportSize({ width: size, height: 740 })

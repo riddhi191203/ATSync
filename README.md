@@ -1,4 +1,6 @@
-# ATSync AI 🚀
+<img src="Frontend/public/favicon.svg" alt="ATSync logo" width="72" />
+
+# ATSync AI
 
 > AI-Powered Resume Analysis, ATS Optimization & Interview Preparation Platform
 
@@ -47,6 +49,15 @@ The platform combines resume analysis, ATS scoring, interview preparation, and p
 - Automatic text extraction
 - Resume parsing with AI
 
+## 🗂️ Career Workspace
+- Save resumes, keep versions and compare them line by line
+- Track applications as a list, table or board, with follow-up dates
+- Search remote jobs listed by Himalayas and save them to the tracker
+- List your skills and see which ones job descriptions ask for
+- Practise interview answers and get rubric-based feedback
+- Ask the Career Copilot about your own records
+- Show public GitHub repositories as a portfolio
+
 ## 🔐 Authentication System
 - Secure JWT authentication
 - Login & Register functionality
@@ -61,11 +72,11 @@ The platform combines resume analysis, ATS scoring, interview preparation, and p
 - One command starts MongoDB, the API and the web app
 - GitHub Actions runs tests, lint, build and a Docker build
 
-## 🎨 Modern SaaS UI
-- Fully responsive design
-- Premium dark theme
-- Smooth UI interactions
-- Modern dashboard experience
+## 🎨 Interface
+- Works from phone to desktop
+- Light, dark and system themes
+- Search or jump to any page with Ctrl K / Cmd K
+- Respects the reduced motion setting
 
 ---
 
@@ -77,6 +88,10 @@ The platform combines resume analysis, ATS scoring, interview preparation, and p
 - React Router
 - Tailwind CSS
 - Axios
+- Framer Motion
+- Recharts
+- Lucide icons
+- Vitest and Playwright
 - Vercel Analytics
 
 ## Backend
@@ -142,8 +157,8 @@ Open **http://localhost:8080**. This starts MongoDB, the API (port 5000) and the
 
 Make sure you have installed:
 
-- Node.js 18+
-- npm 9+
+- Node.js 22 (the version CI uses)
+- npm 10+
 - MongoDB Atlas or Local MongoDB
 
 ---

@@ -1,22 +1,26 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0");
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Instrument Sans", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
-  /* Controls are tight, panels a little softer. */
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Tight architectural radii — crisp, studio-grade, zero marshmallow bubbles. */
+  --radius-sm: 3px;
   --radius-md: 5px;
-  --radius-lg: 7px;
-  --radius-xl: 10px;
-  --radius-2xl: 12px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
 }
 
-/* The colours, by what they are for. Components use these names, never raw colours. */
+/* Semantic color tokens bound to CSS custom properties for seamless light & dark themes. */
 @theme inline {
   --color-page: var(--page);
   --color-card: var(--card);
+  --color-elevated: var(--elevated);
   --color-subtle: var(--subtle);
+  --color-rail: var(--rail);
   --color-fg: var(--fg);
   --color-fg-soft: var(--fg-soft);
   --color-muted: var(--muted);
@@ -24,62 +28,96 @@
   --color-line-strong: var(--line-strong);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-accent-soft: var(--accent-soft);
   --color-link: var(--link);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-danger-solid: var(--danger-solid);
   --color-on-primary: var(--on-primary);
+  --color-ink-band: var(--ink-band);
+  --color-paper-sheet: var(--paper-sheet);
 }
 
+/* LIGHT — Warm Archival Stock & Carbon Ink */
 :root {
   color-scheme: light;
-  --page: #f8fafc;
-  --card: #ffffff;
-  --subtle: #eef2f7;
-  --fg: #0f172a;
-  --fg-soft: #334155;
-  --muted: #55637a;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --on-primary: #ffffff;
-  --link: #4338ca;
-  --success: #046c4e;
-  --warning: #8a4b08;
-  --danger: #b42318;
-  --danger-solid: #b91c1c;
+  --page: #f4f1ea;
+  --card: #fffdf8;
+  --elevated: #ffffff;
+  --subtle: #eae4d8;
+  --rail: #ece7dc;
+  --paper-sheet: #ffffff;
+  --ink-band: #141413;
+  --fg: #141413;
+  --fg-soft: #3a3631;
+  --muted: #5e5950;
+  --line: #dad3c5;
+  --line-strong: #c0b6a5;
+  --primary: #125b3a;
+  --primary-hover: #0d472d;
+  --accent-soft: #e0ece5;
+  --on-primary: #fdfcf9;
+  --link: #0f5132;
+  --success: #125b3a;
+  --warning: #8f5206;
+  --warning-soft: #f5ebd8;
+  --danger: #b4341d;
+  --danger-soft: #f8e5e0;
+  --danger-solid: #b4341d;
+  --highlight-bg: rgba(18, 91, 58, 0.14);
+  --highlight-border: rgba(18, 91, 58, 0.34);
+  --sheet-shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 12px 32px -12px rgba(20, 20, 19, 0.12);
+  --float-shadow: 0 4px 12px rgba(20, 20, 19, 0.06), 0 24px 48px -16px rgba(20, 20, 19, 0.18);
+  --grid-ink: rgba(20, 20, 19, 0.045);
 }
 
-/* Also used on a single element to keep it dark, whatever the page theme. */
+/* DARK — Obsidian Reading Room */
 [data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b1120;
-  --card: #111827;
-  --subtle: #1e293b;
-  --fg: #f8fafc;
-  --fg-soft: #cbd5e1;
-  --muted: #94a3b8;
-  --line: #293548;
-  --line-strong: #3b4a63;
-  --primary: #4f46e5;
-  --primary-hover: #6366f1;
-  --on-primary: #ffffff;
-  --link: #a5b4fc;
-  --success: #6ee7b7;
-  --warning: #fbbf24;
-  --danger: #fca5a5;
-  --danger-solid: #b91c1c;
+  --page: #0e0e0c;
+  --card: #151512;
+  --elevated: #1c1b18;
+  --subtle: #201f1b;
+  --rail: #121210;
+  --paper-sheet: #191815;
+  --ink-band: #0a0a09;
+  --fg: #f3efe6;
+  --fg-soft: #cbc4b6;
+  --muted: #989184;
+  --line: #2c2a24;
+  --line-strong: #433f37;
+  --primary: #1d734b;
+  --primary-hover: #248a5b;
+  --accent-soft: rgba(86, 201, 147, 0.13);
+  --on-primary: #fdfcf9;
+  --link: #5ecc96;
+  --success: #5ecc96;
+  --warning: #e5ab52;
+  --warning-soft: rgba(229, 171, 82, 0.14);
+  --danger: #f07d68;
+  --danger-soft: rgba(240, 125, 104, 0.14);
+  --danger-solid: #b83822;
+  --highlight-bg: rgba(94, 204, 150, 0.18);
+  --highlight-border: rgba(94, 204, 150, 0.42);
+  --sheet-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 42px -18px rgba(0, 0, 0, 0.72);
+  --float-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05) inset, 0 28px 64px -18px rgba(0, 0, 0, 0.85);
+  --grid-ink: rgba(243, 239, 230, 0.035);
 }
 
 @layer base {
   * {
     box-sizing: border-box;
+    border-color: var(--line);
   }
 
   html {
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -88,84 +126,25 @@
     background: var(--page);
     color: var(--fg);
     font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    overflow-x: clip;
   }
 
   button,
   input,
+  select,
   textarea {
     font: inherit;
   }
 
-  h1,
-  h2 {
-    font-family: var(--font-display);
-    letter-spacing: -0.015em;
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--fg);
   }
 
   a {
     color: inherit;
     text-decoration: none;
-  }
-}
-
-@layer utilities {
-  .font-display {
-    font-family: var(--font-display);
-  }
-
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .material-symbols-outlined {
-    font-family: "Material Symbols Outlined";
-    font-weight: normal;
-    font-style: normal;
-    font-size: 1.25rem;
-    line-height: 1;
-    display: inline-block;
-    text-transform: none;
-    letter-spacing: normal;
-    white-space: nowrap;
-    word-wrap: normal;
-    direction: ltr;
-    -webkit-font-smoothing: antialiased;
-    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
-  }
-
-  .animate-fade-up {
-    animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .animate-fade-up-delay {
-    animation: fade-up 0.65s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .scrollbar-none {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@layer base {
-  body {
-    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
@@ -174,50 +153,162 @@
   }
 
   dialog[open] {
-    animation: pop-in 0.18s ease-out;
+    animation: pop-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
 @layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
+  .font-serif-display {
+    font-family: var(--font-serif);
+  }
+
+  .font-mono-meta {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Subtle editorial drafting grid background for studio surfaces */
+  .editorial-grid {
+    background-image:
+      linear-gradient(to right, var(--grid-ink) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-ink) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Crisp dotted paper background for document studio canvas */
+  .paper-dots {
+    background-image: radial-gradient(var(--line-strong) 0.75px, transparent 0.75px);
+    background-size: 20px 20px;
+  }
+
+  .sheet-shadow {
+    box-shadow: var(--sheet-shadow);
+  }
+
+  .float-shadow {
+    box-shadow: var(--float-shadow);
+  }
+
   .page-enter {
-    animation: fade-in 0.2s ease-out;
+    animation: fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Sections of the landing page settle into place as they are scrolled to. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-
+  .scrollbar-none,
   .no-scrollbar {
+    -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
+  .scrollbar-none::-webkit-scrollbar,
   .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .drawer[open] {
+    animation: slide-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Landing screenshots: one for each theme. */
+  [data-theme="dark"] .only-light,
+  :root:not([data-theme="dark"]) .only-dark {
     display: none;
   }
 }
 
-/* Movement only: content must never depend on scrolling to be visible. */
-@keyframes rise {
+@layer components {
+  /* Editorial proof highlighter stroke across words proven by the resume. */
+  .marked {
+    background: linear-gradient(var(--highlight-bg), var(--highlight-bg)) no-repeat left center / 100% 100%;
+    box-shadow: inset 0 -1.5px 0 var(--highlight-border);
+    padding: 0.06em 0.2em;
+    margin: 0 -0.08em;
+    border-radius: 2px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .marked-active {
+    background: color-mix(in srgb, var(--link) 24%, transparent);
+    box-shadow: inset 0 -2px 0 var(--link);
+  }
+
+  /* Vermilion editorial red-pen hatch: asked for and absent. Readable without color alone. */
+  .hatched {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--danger) 0 1.5px,
+      transparent 1.5px 5px
+    );
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 70%, transparent);
+  }
+
+  .mark-draw {
+    animation: mark-draw 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Custom refined scrollbar inside workspace panels */
+  .studio-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .studio-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .studio-scroll::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 99px;
+  }
+}
+
+@keyframes mark-draw {
   from {
-    transform: translateY(18px);
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
   }
 }
 
 @keyframes fade-in {
   from {
     opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.98) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(2.5rem);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
   }
 }
 
@@ -231,54 +322,5 @@
     animation-timeline: auto !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-@layer components {
-  /* A highlighter stroke across words the resume proves. */
-  .marked {
-    --tint: color-mix(in srgb, var(--primary) 24%, transparent);
-    background: linear-gradient(var(--tint), var(--tint)) no-repeat left center / 100% 100%;
-    padding: 0.05em 0.1em;
-    margin: 0 -0.1em;
-    border-radius: 2px;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  /* Red pen: asked for and not shown. The stripes tell it apart without colour. */
-  .hatched {
-    background: repeating-linear-gradient(135deg, var(--danger) 0 2px, transparent 2px 5px);
-    box-shadow: inset 0 0 0 1px var(--danger);
-  }
-
-  /* The one animation on the landing page: the strokes are drawn in turn. */
-  .mark-draw {
-    animation: mark-draw 0.6s ease-out both;
-  }
-}
-
-@keyframes mark-draw {
-  from {
-    background-size: 0% 100%;
-  }
-}
-
-@layer utilities {
-  .drawer[open] {
-    animation: slide-in 0.22s ease-out;
-  }
-
-  /* Landing screenshots: one for each theme. */
-  [data-theme="dark"] .only-light,
-  :root:not([data-theme="dark"]) .only-dark {
-    display: none;
-  }
-}
-
-@keyframes slide-in {
-  from {
-    transform: translateX(2rem);
-    opacity: 0;
   }
 }

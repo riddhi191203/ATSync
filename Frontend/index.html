@@ -7,109 +7,69 @@
     <script>
       try {
         const saved = localStorage.getItem("atsync_theme")
-        if (saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "dark"
+        if (saved === "dark" || (!saved && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark"
+        }
       } catch {
         // Storage can be blocked; the light theme is then used.
       }
     </script>
+
+    <!-- Fonts: Editorial Serif + Studio UI Sans + Tabular Data Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
     <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.png" />
 
     <!-- Responsive -->
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO -->
-    <title>
-      ATSync AI | AI Resume Analysis & Interview Preparation
-    </title>
-
+    <title>ATSync AI | AI Resume Analysis &amp; Interview Preparation</title>
     <meta
       name="description"
       content="ATSync AI helps you optimize resumes, improve ATS scores, identify skill gaps, and prepare for interviews with AI-powered career insights."
     />
-
     <meta
       name="keywords"
       content="ATSync AI, AI resume analyser, ATS checker, resume optimization, interview preparation AI, skill gap analysis, ATS resume score"
     />
-
     <meta
       name="robots"
       content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
     />
-
-    <meta
-      name="author"
-      content="ATSync AI"
-    />
-
-    <meta
-      name="theme-color"
-      content="#f8fafc"
-    />
+    <meta name="author" content="ATSync AI" />
+    <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0E0C" media="(prefers-color-scheme: dark)" />
 
     <!-- Canonical -->
-    <link
-      rel="canonical"
-      href="https://at-sync.vercel.app/"
-    />
+    <link rel="canonical" href="https://at-sync.vercel.app/" />
 
     <!-- Open Graph -->
-    <meta
-      property="og:type"
-      content="website"
-    />
-
-    <meta
-      property="og:site_name"
-      content="ATSync AI"
-    />
-
-    <meta
-      property="og:title"
-      content="ATSync AI | AI Resume Analysis & Interview Preparation"
-    />
-
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ATSync AI" />
+    <meta property="og:title" content="ATSync AI | AI Resume Analysis &amp; Interview Preparation" />
     <meta
       property="og:description"
       content="Analyze resumes with AI, improve ATS compatibility, detect skill gaps, and generate personalized interview preparation roadmaps."
     />
-
-    <meta
-      property="og:url"
-      content="https://at-sync.vercel.app/"
-    />
-
-    <meta
-      property="og:image"
-      content="https://at-sync.vercel.app/favicon.png"
-    />
+    <meta property="og:url" content="https://at-sync.vercel.app/" />
+    <meta property="og:image" content="https://at-sync.vercel.app/favicon.png" />
 
     <!-- Twitter -->
-    <meta
-      name="twitter:card"
-      content="summary_large_image"
-    />
-
-    <meta
-      name="twitter:title"
-      content="ATSync AI | AI Resume Analysis & Interview Preparation"
-    />
-
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ATSync AI | AI Resume Analysis &amp; Interview Preparation" />
     <meta
       name="twitter:description"
       content="AI-powered resume analysis, ATS optimization, interview preparation, and smart career insights."
     />
-
-    <meta
-      name="twitter:image"
-      content="https://at-sync.vercel.app/favicon.png"
-    />
+    <meta name="twitter:image" content="https://at-sync.vercel.app/favicon.png" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -127,10 +87,6 @@
 
   <body>
     <div id="root"></div>
-
-    <script
-      type="module"
-      src="/src/main.jsx"
-    ></script>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

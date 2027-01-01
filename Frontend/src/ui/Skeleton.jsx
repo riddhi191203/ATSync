@@ -1,15 +1,17 @@
-// A grey block the size of what is coming, so the page does not jump when it arrives.
+// Subtle warm-paper shimmer blocks sized to prevent layout shift.
 const Skeleton = ({ className = "h-24" }) => (
-    <div aria-hidden className={`animate-pulse rounded-xl bg-subtle motion-reduce:animate-none ${className}`} />
+    <div aria-hidden="true" className={`animate-pulse rounded-lg border border-line/60 bg-subtle/80 motion-reduce:animate-none ${className}`} />
 )
 
 export default Skeleton
 
-// The shape of a page while its data loads.
 export const PageSkeleton = ({ label }) => (
-    <div role="status" aria-label={label} className="space-y-4">
-        <Skeleton className="h-16" />
-        <Skeleton />
+    <div role="status" aria-label={label} className="space-y-5">
+        <Skeleton className="h-20" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Skeleton className="h-48" />
+            <Skeleton className="h-48" />
+        </div>
         <Skeleton className="h-64" />
     </div>
 )

@@ -1,14 +1,17 @@
-// The swatch matches the coverage strip above: filled if shown, red stripes if not.
+import { eyebrow } from "../../../ui/styles"
+
 const Requirement = ({ item }) => (
-    <li className="flex gap-3 py-3">
-        <span aria-hidden className={`mt-1 h-3 w-3 shrink-0 rounded-[2px] ${item.met ? "bg-primary" : "hatched"}`} />
+    <li className="grid gap-3 py-4 sm:grid-cols-[1rem_minmax(0,1fr)_auto] sm:items-start">
+        <span
+            aria-hidden="true"
+            className={`mt-1.5 h-3 w-3 shrink-0 rounded-[2px] ${item.met ? "bg-primary" : "hatched"}`}
+        />
         <div className="min-w-0">
-            <p className="text-sm font-medium">
+            <p className="text-sm font-semibold text-fg">
                 {item.name}
-                <span className="ml-2 text-xs font-normal text-muted">{item.importance}</span>
             </p>
             {item.met ? (
-                <p className="mt-1 break-words text-sm leading-relaxed">
+                <p className="mt-1.5 break-words text-sm leading-relaxed text-fg-soft">
                     <span className="sr-only">Shown in your resume: </span>
                     <span className="marked">&ldquo;{item.evidence}&rdquo;</span>
                 </p>
@@ -16,17 +19,21 @@ const Requirement = ({ item }) => (
                 <p className="mt-1 text-sm text-danger">Not found in your resume</p>
             )}
         </div>
+        <span className="w-fit shrink-0 rounded-[3px] border border-line bg-subtle/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+            {item.importance}
+        </span>
     </li>
 )
 
-/** How the score was worked out, then every requirement behind it. */
+/** How the score was worked out then every verified requirement. */
 const ScoreBreakdown = ({ report }) => {
     if (!report.scoreMethod) {
         return (
             <section>
-                <h2 className="text-lg font-semibold">About this score</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                    This is an earlier AI estimate with no published method. Analyse the job again to get a score you can check.
+                <p className={eyebrow}>Method</p>
+                <h2 className="mt-1 font-display text-2xl text-fg">About this score</h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+                    This is an earlier AI estimate with no published method. Analyse the job again to get a checkable proof score.
                 </p>
             </section>
         )
@@ -34,32 +41,50 @@ const ScoreBreakdown = ({ report }) => {
 
     return (
         <section>
-            <h2 className="text-lg font-semibold">How this score is calculated</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                    <p className={eyebrow}>Methodology</p>
+                    <h2 className="mt-0.5 font-display text-2xl text-fg">How this score is calculated</h2>
+                </div>
+                <span className="font-mono text-[11px] text-muted">Deterministic rubric</span>
+            </div>
 
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-5 divide-y divide-line border-y border-line">
                 {report.scoreBreakdown.map((part) => (
-                    <li key={part.id}>
-                        <div className="flex justify-between gap-3 text-sm text-fg-soft">
-                            <span>{part.label}</span>
-                            <span className="whitespace-nowrap">{part.earned} of {part.max}</span>
+                    <li key={part.id} className="py-3.5">
+                        <div className="flex items-baseline justify-between gap-3 text-sm">
+                            <span className="font-medium text-fg">{part.label}</span>
+                            <span className="whitespace-nowrap font-mono text-xs text-fg-soft">
+                                {part.earned} of {part.max}
+                            </span>
                         </div>
-                        <div className="mt-1 h-1.5 rounded-full bg-subtle">
-                            <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(part.earned / part.max) * 100}%` }} />
+                        <div className="mt-2 h-1.5 rounded-[2px] bg-subtle">
+                            <div
+                                className="h-1.5 rounded-[2px] bg-primary transition-all duration-300"
+                                style={{ width: `${(part.earned / part.max) * 100}%` }}
+                            />
                         </div>
-                        <p className="mt-1 text-xs text-muted">{part.detail}</p>
+                        <p className="mt-1.5 text-xs text-muted">{part.detail}</p>
                     </li>
                 ))}
             </ul>
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
-                A requirement counts only when the quoted words are in your resume or summary. The AI picks the
+                A requirement counts only when the quoted words appear in your resume or summary. The AI picks the
                 requirements and quotes, so it can miss some. This is not any employer&apos;s ATS score.
             </p>
 
-            <h2 className="mt-8 text-lg font-semibold">Requirements ({report.requirements.length})</h2>
-            <ul className="mt-2 divide-y divide-line">
-                {report.requirements.map((item) => <Requirement key={item.name} item={item} />)}
-            </ul>
+            <div className="mt-9">
+                <p className={eyebrow}>Evidence ledger</p>
+                <h2 className="mt-0.5 font-display text-2xl text-fg">
+                    Requirements ({report.requirements.length})
+                </h2>
+                <ul className="mt-3 divide-y divide-line border-y border-line">
+                    {report.requirements.map((item) => (
+                        <Requirement key={item.name} item={item} />
+                    ))}
+                </ul>
+            </div>
         </section>
     )
 }

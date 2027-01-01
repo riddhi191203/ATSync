@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router"
+import { motion as Motion } from "framer-motion"
+import { Briefcase, CalendarClock, Columns3, LayoutGrid, Plus, Search, Table2 } from "lucide-react"
 import { useSeo } from "../../../shared/seo/useSeo"
 import { Alert, ErrorState } from "../../../ui/Status"
 import EmptyState from "../../../ui/EmptyState"
+import { EASE_ARCHITECT } from "../../../ui/motion"
 import PageHeader from "../../../ui/PageHeader"
 import { PageSkeleton } from "../../../ui/Skeleton"
 import { control, primary } from "../../../ui/styles"
@@ -17,8 +20,22 @@ import { isDue, STAGES } from "../stages"
 
 const message = (error) => error.response?.data?.message || "Something went wrong. Please try again."
 
+const STAGE_DOT = {
+    saved: "bg-line-strong",
+    applied: "bg-fg-soft/70",
+    interview: "bg-warning",
+    offer: "bg-primary",
+    rejected: "bg-danger/75",
+    withdrawn: "bg-muted/50",
+}
+
 const Applications = () => {
-    useSeo({ title: "Applications", description: "Track your job applications.", canonicalPath: "/applications", robots: "noindex,nofollow" })
+    useSeo({
+        title: "Applications",
+        description: "Track your job applications.",
+        canonicalPath: "/applications",
+        robots: "noindex,nofollow",
+    })
 
     const location = useLocation()
     const navigate = useNavigate()
@@ -28,16 +45,16 @@ const Applications = () => {
     const [filter, setFilter] = useState("all")
     const [query, setQuery] = useState("")
     const [opened, setOpened] = useState(null)
-    // null: form closed. A report can open it already filled in.
     const [editing, setEditing] = useState(location.state?.prefill ?? null)
 
     const load = useCallback(
-        () => api.listApplications()
-            .then((result) => {
-                setApplications(result.applications)
-                setError("")
-            })
-            .catch((err) => setError(message(err))),
+        () =>
+            api.listApplications()
+                .then((result) => {
+                    setApplications(result.applications)
+                    setError("")
+                })
+                .catch((err) => setError(message(err))),
         []
     )
 
@@ -45,7 +62,6 @@ const Applications = () => {
         load()
     }, [load])
 
-    // Forget the prefill, so a reload does not open the form again.
     useEffect(() => {
         if (location.state?.prefill) navigate(location.pathname, { replace: true, state: null })
     }, [location, navigate])
@@ -90,14 +106,23 @@ const Applications = () => {
     }
 
     const wanted = query.trim().toLowerCase()
-    const found = applications.filter((a) => !wanted || `${a.jobTitle} ${a.company}`.toLowerCase().includes(wanted))
-    const card = (application, drag) => (
-        <ApplicationCard key={application._id} application={application} onMove={move} onEdit={edit} onDelete={remove} onOpen={setOpened} drag={drag} />
+    const found = applications.filter(
+        (a) => !wanted || `${a.jobTitle} ${a.company}`.toLowerCase().includes(wanted)
     )
-    // Dropping a card on a column moves it there.
+    const card = (application, drag) => (
+        <ApplicationCard
+            key={application._id}
+            application={application}
+            onMove={move}
+            onEdit={edit}
+            onDelete={remove}
+            onOpen={setOpened}
+            drag={drag}
+        />
+    )
     const dragged = (application) => ({
         draggable: true,
-        onDragStart: (event) => event.dataTransfer.setData("text/plain", application._id)
+        onDragStart: (event) => event.dataTransfer.setData("text/plain", application._id),
     })
     const drop = (stage) => (event) => {
         event.preventDefault()
@@ -106,77 +131,188 @@ const Applications = () => {
     }
     const due = applications.filter(isDue).length
     const shown = found.filter((a) => filter === "all" || (filter === "due" ? isDue(a) : a.stage === filter))
-    const toggle = (id, label) => (
-        <button
-            type="button"
-            onClick={() => setView(id)}
-            aria-pressed={view === id}
-            className={`cursor-pointer rounded-lg px-4 py-2 text-sm ${view === id ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}
-        >
-            {label}
-        </button>
-    )
+
+    const VIEWS = [
+        { id: "list", label: "List", Icon: LayoutGrid },
+        { id: "table", label: "Table", Icon: Table2 },
+        { id: "board", label: "Board", Icon: Columns3 },
+    ]
 
     return (
         <>
-            <PageHeader title="Applications" description="Keep track of where you have applied and when to follow up.">
-                {!editing && (
-                    <button type="button" onClick={() => setEditing({})} className={`shrink-0 ${primary}`}>Add application</button>
+            <PageHeader
+                eyebrow="Career Pipeline"
+                title="Applications"
+                description="Manage every role from saved draft to offer, track follow-ups and move items across stages."
+            >
+                {!editing && applications.length > 0 && (
+                    <button type="button" onClick={() => setEditing({})} className={primary}>
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        Add application
+                    </button>
                 )}
             </PageHeader>
 
             {editing && (
                 <div className="mb-6">
-                    <ApplicationForm key={editing._id ?? "new"} initial={editing} onSave={save} onCancel={() => setEditing(null)} />
+                    <ApplicationForm
+                        key={editing._id ?? "new"}
+                        initial={editing}
+                        onSave={save}
+                        onCancel={() => setEditing(null)}
+                    />
                 </div>
             )}
 
             <Alert message={error} className="mb-6" />
 
-            {opened && <ApplicationDetails application={opened} onClose={() => setOpened(null)} onEdit={edit} />}
+            {opened && (
+                <ApplicationDetails application={opened} onClose={() => setOpened(null)} onEdit={edit} />
+            )}
 
             {applications.length === 0 ? (
-                <EmptyState title="No applications yet." text="Add one here, or use “Track this job” on a report or a job listing." />
+                <EmptyState
+                    icon={Briefcase}
+                    title="No applications yet."
+                    text="Add one here, or click “Track this job” on any analysis report or remote job listing."
+                >
+                    <button type="button" onClick={() => setEditing({})} className={primary}>
+                        Add application
+                    </button>
+                </EmptyState>
             ) : (
                 <>
-                    <div className="mb-6">
-                        <Pipeline applications={applications} selected={filter} onSelect={(stage) => { setFilter(stage); if (view === "board") setView("list") }} />
-                    </div>
-                    <input type="search" aria-label="Search applications" placeholder="Search by job title or company" value={query} onChange={(e) => setQuery(e.target.value)} className={`mb-4 w-full sm:max-w-sm ${control}`} />
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div role="group" aria-label="View" className="flex rounded-xl border border-line bg-card p-1">
-                            {toggle("list", "List")}
-                            {toggle("table", "Table")}
-                            {toggle("board", "Board")}
-                        </div>
-                        {view !== "board" && (
-                            <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value)} className={control}>
-                                <option value="all">All ({applications.length})</option>
-                                <option value="due">Follow-up due ({due})</option>
-                                {STAGES.map((stage) => (
-                                    <option key={stage.id} value={stage.id}>{stage.label} ({applications.filter((a) => a.stage === stage.id).length})</option>
-                                ))}
-                            </select>
-                        )}
+                    <div className="mb-6 rounded-lg border border-line bg-card p-4 sm:p-5">
+                        <Pipeline
+                            applications={applications}
+                            selected={filter}
+                            onSelect={(stage) => {
+                                setFilter(stage)
+                                if (view === "board") setView("list")
+                            }}
+                        />
                     </div>
 
-                    {due > 0 && <p className="mt-4 text-sm text-warning">{due === 1 ? "1 follow-up is due." : `${due} follow-ups are due.`}</p>}
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="relative w-full sm:max-w-xs">
+                            <Search
+                                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                                aria-hidden="true"
+                            />
+                            <input
+                                type="search"
+                                aria-label="Search applications"
+                                placeholder="Search title or company…"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                className={`w-full pl-9 ${control}`}
+                            />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                            <div
+                                role="group"
+                                aria-label="View"
+                                className="relative inline-flex rounded-md border border-line bg-subtle/60 p-0.5"
+                            >
+                                {VIEWS.map((viewItem) => {
+                                    const active = view === viewItem.id
+                                    const ViewIcon = viewItem.Icon
+                                    return (
+                                        <button
+                                            key={viewItem.id}
+                                            type="button"
+                                            onClick={() => setView(viewItem.id)}
+                                            aria-pressed={active}
+                                            className={`relative z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors ${
+                                                active ? "text-on-primary" : "text-muted hover:text-fg"
+                                            }`}
+                                        >
+                                            {active && (
+                                                <Motion.span
+                                                    layoutId="app-view-pill"
+                                                    transition={{ duration: 0.2, ease: EASE_ARCHITECT }}
+                                                    className="absolute inset-0 -z-10 rounded-[4px] bg-primary"
+                                                />
+                                            )}
+                                            <ViewIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                                            {viewItem.label}
+                                        </button>
+                                    )
+                                })}
+                            </div>
+
+                            {view !== "board" && (
+                                <select
+                                    aria-label="Show"
+                                    value={filter}
+                                    onChange={(e) => setFilter(e.target.value)}
+                                    className={`${control} !py-1.5 text-xs`}
+                                >
+                                    <option value="all">All ({applications.length})</option>
+                                    <option value="due">Follow-up due ({due})</option>
+                                    {STAGES.map((stage) => (
+                                        <option key={stage.id} value={stage.id}>
+                                            {stage.label} ({applications.filter((a) => a.stage === stage.id).length})
+                                        </option>
+                                    ))}
+                                </select>
+                            )}
+                        </div>
+                    </div>
+
+                    {due > 0 && (
+                        <p className="mt-4 inline-flex items-center gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-1.5 text-xs font-medium text-warning">
+                            <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                            {due === 1 ? "1 follow-up is due." : `${due} follow-ups are due.`}
+                        </p>
+                    )}
 
                     {view !== "board" ? (
-                        shown.length === 0
-                            ? <p className="mt-6 text-sm text-muted">Nothing to show here.</p>
-                            : view === "table"
-                                ? <ApplicationTable applications={shown} onMove={move} onEdit={edit} onOpen={setOpened} />
-                                : <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{shown.map((a) => card(a))}</ul>
+                        shown.length === 0 ? (
+                            <p className="mt-6 text-sm text-muted">Nothing to show here.</p>
+                        ) : view === "table" ? (
+                            <ApplicationTable
+                                applications={shown}
+                                onMove={move}
+                                onEdit={edit}
+                                onOpen={setOpened}
+                            />
+                        ) : (
+                            <ul className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                                {shown.map((a) => card(a))}
+                            </ul>
+                        )
                     ) : (
-                        // Columns sit side by side on wide screens and stack on a phone.
-                        <div className="mt-6 flex flex-col gap-4 md:flex-row md:overflow-x-auto md:pb-4">
+                        <div className="studio-scroll mt-5 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:flex 2xl:overflow-x-auto 2xl:pb-4">
                             {STAGES.map((stage) => {
                                 const inStage = found.filter((a) => a.stage === stage.id)
                                 return (
-                                    <section key={stage.id} aria-label={stage.label} onDragOver={(e) => e.preventDefault()} onDrop={drop(stage.id)} className="rounded-xl bg-subtle p-3 md:w-64 md:shrink-0">
-                                        <h2 className="mb-3 text-sm font-semibold text-fg-soft">{stage.label} <span className="text-muted">{inStage.length}</span></h2>
-                                        <ul className="min-h-8 space-y-3">{inStage.map((a) => card(a, dragged(a)))}</ul>
+                                    <section
+                                        key={stage.id}
+                                        aria-label={stage.label}
+                                        onDragOver={(e) => e.preventDefault()}
+                                        onDrop={drop(stage.id)}
+                                        className="flex flex-col rounded-lg border border-line bg-subtle/45 p-3 2xl:w-[16rem] 2xl:shrink-0"
+                                    >
+                                        <h2 className="mb-3 flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-soft">
+                                            <span className="flex items-center gap-2">
+                                                <span className={`h-2 w-2 rounded-[1px] ${STAGE_DOT[stage.id]}`} />
+                                                {stage.label}
+                                            </span>
+                                            <span className="font-mono text-[11px] font-medium text-muted">
+                                                {inStage.length}
+                                            </span>
+                                        </h2>
+                                        <ul className="min-h-16 flex-1 space-y-3">
+                                            {inStage.length === 0 ? (
+                                                <li className="flex h-16 items-center justify-center rounded-md border border-dashed border-line text-[11px] text-muted">
+                                                    Drop here
+                                                </li>
+                                            ) : (
+                                                inStage.map((a) => card(a, dragged(a)))
+                                            )}
+                                        </ul>
                                     </section>
                                 )
                             })}
