@@ -43,7 +43,7 @@ const Project = ({ project, onSave }) => {
                 {project.archived && <span>Archived</span>}
                 {project.homepage && <a href={project.homepage} target="_blank" rel="noopener noreferrer" className="text-link">Live link</a>}
             </p>
-            {project.topics.length > 0 && <p className="break-words text-xs text-muted">{project.topics.join(" · ")}</p>}
+            {project.topics.length > 0 && <p className="break-words text-xs text-muted">{project.topics.join(", ")}</p>}
             {project.featured && missing.length > 0 && <p className="text-xs text-warning">To complete it, add {missing.join(", ")}.</p>}
 
             {summary === null ? (

@@ -7,7 +7,10 @@ import PageHeader from "../../../ui/PageHeader"
 import { PageSkeleton } from "../../../ui/Skeleton"
 import { control, primary } from "../../../ui/styles"
 import { toast } from "../../../ui/toast"
+import Pipeline from "../../../ui/Pipeline"
 import ApplicationCard from "../components/ApplicationCard"
+import ApplicationDetails from "../components/ApplicationDetails"
+import ApplicationTable from "../components/ApplicationTable"
 import ApplicationForm from "../components/ApplicationForm"
 import * as api from "../services/applications.api"
 import { isDue, STAGES } from "../stages"
@@ -24,6 +27,7 @@ const Applications = () => {
     const [view, setView] = useState("list")
     const [filter, setFilter] = useState("all")
     const [query, setQuery] = useState("")
+    const [opened, setOpened] = useState(null)
     // null: form closed. A report can open it already filled in.
     const [editing, setEditing] = useState(location.state?.prefill ?? null)
 
@@ -62,6 +66,7 @@ const Applications = () => {
 
     const edit = async (application) => {
         setError("")
+        setOpened(null)
         try {
             setEditing((await api.getApplication(application._id)).application)
             window.scrollTo({ top: 0 })
@@ -86,9 +91,19 @@ const Applications = () => {
 
     const wanted = query.trim().toLowerCase()
     const found = applications.filter((a) => !wanted || `${a.jobTitle} ${a.company}`.toLowerCase().includes(wanted))
-    const card = (application) => (
-        <ApplicationCard key={application._id} application={application} onMove={move} onEdit={edit} onDelete={remove} />
+    const card = (application, drag) => (
+        <ApplicationCard key={application._id} application={application} onMove={move} onEdit={edit} onDelete={remove} onOpen={setOpened} drag={drag} />
     )
+    // Dropping a card on a column moves it there.
+    const dragged = (application) => ({
+        draggable: true,
+        onDragStart: (event) => event.dataTransfer.setData("text/plain", application._id)
+    })
+    const drop = (stage) => (event) => {
+        event.preventDefault()
+        const application = applications.find((a) => a._id === event.dataTransfer.getData("text/plain"))
+        if (application && application.stage !== stage) move(application, stage)
+    }
     const due = applications.filter(isDue).length
     const shown = found.filter((a) => filter === "all" || (filter === "due" ? isDue(a) : a.stage === filter))
     const toggle = (id, label) => (
@@ -96,7 +111,7 @@ const Applications = () => {
             type="button"
             onClick={() => setView(id)}
             aria-pressed={view === id}
-            className={`cursor-pointer rounded-lg px-4 py-2 text-sm ${view === id ? "bg-primary font-semibold text-white" : "text-muted hover:text-fg"}`}
+            className={`cursor-pointer rounded-lg px-4 py-2 text-sm ${view === id ? "bg-primary font-semibold text-on-primary" : "text-muted hover:text-fg"}`}
         >
             {label}
         </button>
@@ -118,25 +133,23 @@ const Applications = () => {
 
             <Alert message={error} className="mb-6" />
 
+            {opened && <ApplicationDetails application={opened} onClose={() => setOpened(null)} onEdit={edit} />}
+
             {applications.length === 0 ? (
                 <EmptyState title="No applications yet." text="Add one here, or use “Track this job” on a report or a job listing." />
             ) : (
                 <>
-                    <ul aria-label="Applications by stage" className="mb-6 grid grid-cols-3 gap-2 md:grid-cols-6">
-                        {STAGES.map((stage) => (
-                            <li key={stage.id} className="rounded-lg border border-line bg-card px-3 py-2">
-                                <p className="text-lg font-semibold">{applications.filter((a) => a.stage === stage.id).length}</p>
-                                <p className="truncate text-xs text-muted">{stage.label}</p>
-                            </li>
-                        ))}
-                    </ul>
+                    <div className="mb-6">
+                        <Pipeline applications={applications} selected={filter} onSelect={(stage) => { setFilter(stage); if (view === "board") setView("list") }} />
+                    </div>
                     <input type="search" aria-label="Search applications" placeholder="Search by job title or company" value={query} onChange={(e) => setQuery(e.target.value)} className={`mb-4 w-full sm:max-w-sm ${control}`} />
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div role="group" aria-label="View" className="flex rounded-xl border border-line bg-card p-1">
                             {toggle("list", "List")}
+                            {toggle("table", "Table")}
                             {toggle("board", "Board")}
                         </div>
-                        {view === "list" && (
+                        {view !== "board" && (
                             <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value)} className={control}>
                                 <option value="all">All ({applications.length})</option>
                                 <option value="due">Follow-up due ({due})</option>
@@ -149,19 +162,21 @@ const Applications = () => {
 
                     {due > 0 && <p className="mt-4 text-sm text-warning">{due === 1 ? "1 follow-up is due." : `${due} follow-ups are due.`}</p>}
 
-                    {view === "list" ? (
+                    {view !== "board" ? (
                         shown.length === 0
                             ? <p className="mt-6 text-sm text-muted">Nothing to show here.</p>
-                            : <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{shown.map(card)}</ul>
+                            : view === "table"
+                                ? <ApplicationTable applications={shown} onMove={move} onEdit={edit} onOpen={setOpened} />
+                                : <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{shown.map((a) => card(a))}</ul>
                     ) : (
                         // Columns sit side by side on wide screens and stack on a phone.
-                        <div className="mt-6 flex flex-col gap-6 md:flex-row md:overflow-x-auto md:pb-4">
+                        <div className="mt-6 flex flex-col gap-4 md:flex-row md:overflow-x-auto md:pb-4">
                             {STAGES.map((stage) => {
                                 const inStage = found.filter((a) => a.stage === stage.id)
                                 return (
-                                    <section key={stage.id} aria-label={stage.label} className="md:w-64 md:shrink-0">
+                                    <section key={stage.id} aria-label={stage.label} onDragOver={(e) => e.preventDefault()} onDrop={drop(stage.id)} className="rounded-xl bg-subtle p-3 md:w-64 md:shrink-0">
                                         <h2 className="mb-3 text-sm font-semibold text-fg-soft">{stage.label} <span className="text-muted">{inStage.length}</span></h2>
-                                        <ul className="space-y-3">{inStage.map(card)}</ul>
+                                        <ul className="min-h-8 space-y-3">{inStage.map((a) => card(a, dragged(a)))}</ul>
                                     </section>
                                 )
                             })}

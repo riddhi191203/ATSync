@@ -25,7 +25,7 @@ const PasswordChecklist = ({ value }) => {
                     const met = rule.test(value)
                     return (
                         <li key={rule.id} className={`flex items-center gap-2 text-xs ${met ? "text-success" : "text-muted"}`}>
-                            <span className="material-symbols-outlined text-[16px]">{met ? "check_circle" : "radio_button_unchecked"}</span>
+                            <span className="material-symbols-outlined !text-[16px]">{met ? "check_circle" : "radio_button_unchecked"}</span>
                             {rule.label}
                         </li>
                     )

@@ -46,7 +46,7 @@ const ProgressCard = ({ reports: all = [] }) => {
                     {history.length > 1 && (
                         <ol aria-label="Recent scores, oldest first" className="mt-5 flex h-20 items-end gap-1.5">
                             {history.map((report) => (
-                                <li key={report._id} title={`${report.title}: ${report.matchScore}%`} className="flex h-full flex-1 items-end rounded bg-subtle">
+                                <li key={report._id} title={`${report.title}: ${report.matchScore}%`} className="flex h-full max-w-8 flex-1 items-end rounded bg-subtle">
                                     <span className="w-full rounded bg-primary" style={{ height: `${Math.max(Number(report.matchScore) || 0, 2)}%` }} />
                                     <span className="sr-only">{report.title}: {report.matchScore}%</span>
                                 </li>

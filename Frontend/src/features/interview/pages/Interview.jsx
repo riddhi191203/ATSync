@@ -22,7 +22,12 @@ const TABS = [
 
 const toggle = (active) =>
   `cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition ${
-    active ? "bg-primary text-white" : "text-muted hover:bg-subtle hover:text-fg"
+    active ? "bg-primary text-on-primary" : "text-muted hover:bg-subtle hover:text-fg"
+  }`
+
+const tabStyle = (active) =>
+  `-mb-px cursor-pointer whitespace-nowrap border-b-[3px] px-1 py-2.5 text-sm font-semibold sm:px-4 ${
+    active ? "border-primary text-fg" : "border-transparent text-muted hover:text-fg"
   }`
 
 const QuestionCard = ({ item, index }) => {
@@ -36,7 +41,7 @@ const QuestionCard = ({ item, index }) => {
         aria-expanded={open}
         className="group flex w-full cursor-pointer items-start gap-4 py-4 text-left"
       >
-        <span className="rounded-lg bg-subtle px-2 py-1 text-xs font-semibold text-muted">Q{index + 1}</span>
+        <span className="w-6 shrink-0 font-display text-lg font-semibold leading-6 text-muted">{index + 1}</span>
         <span className="min-w-0 flex-1 break-words text-sm leading-relaxed group-hover:text-link">{item.question}</span>
         <span aria-hidden className={`material-symbols-outlined text-muted transition ${open ? "rotate-180" : ""}`}>
           expand_more
@@ -44,7 +49,7 @@ const QuestionCard = ({ item, index }) => {
       </button>
 
       {open && (
-        <div className="space-y-4 pb-5 sm:pl-14">
+        <div className="space-y-4 pb-5 sm:pl-10">
           <div className="border-l-2 border-primary pl-4">
             <p className="text-xs font-semibold text-link">Why it is asked</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">{item.intention}</p>
@@ -185,7 +190,7 @@ const Interview = () => {
   return (
     <>
       <Link to="/reports" className="mb-3 inline-flex min-h-6 items-center gap-1 text-sm text-muted hover:text-link">
-        <span aria-hidden className="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span aria-hidden className="material-symbols-outlined !text-[16px]">arrow_back</span>
         All reports
       </Link>
 
@@ -211,9 +216,9 @@ const Interview = () => {
 
       <ScoreSummary report={report} onShowGaps={() => setActiveTab("overview")} onShowRoadmap={() => setActiveTab("roadmap")} />
 
-      <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-line bg-card p-1 sm:grid-cols-4 lg:max-w-xl">
+      <div className="mb-4 grid grid-cols-4 border-b border-line sm:flex">
         {TABS.map((tab) => (
-          <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id} className={toggle(activeTab === tab.id)}>
+          <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id} className={tabStyle(activeTab === tab.id)}>
             {tab.label}
           </button>
         ))}

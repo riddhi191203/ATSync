@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link } from "react-router"
 import { useInterview } from "../hooks/useInterview"
 import { useSeo } from "../../../shared/seo/useSeo"
+import Coverage from "../../../ui/Coverage"
 import PageHeader from "../../../ui/PageHeader"
 import Skeleton from "../../../ui/Skeleton"
 import { Alert } from "../../../ui/Status"
@@ -55,9 +56,9 @@ const Reports = () => {
     const shownPage = Math.min(page, pages)
 
     const getScoreColor = (score) => {
-        if (score >= 80) return "text-success bg-success/10 border-success/20"
-        if (score >= 60) return "text-warning bg-warning/10 border-warning/20"
-        return "text-danger bg-danger/10 border-danger/20"
+        if (score >= 80) return "text-success"
+        if (score >= 60) return "text-warning"
+        return "text-danger"
     }
 
     if (loading) {
@@ -104,40 +105,30 @@ const Reports = () => {
             <Alert message={listError} className="mb-6" />
 
             {filteredReports.length > 0 ? (
-                <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
                     {filteredReports.slice((shownPage - 1) * PER_PAGE, shownPage * PER_PAGE).map((report) => {
                         const gaps = bySeverity(report.skillGaps)
                         return (
-                        <li key={report._id}>
-                            <Link to={`/interview/${report._id}`} className={`group flex h-full flex-col gap-4 transition hover:border-primary ${panel}`}>
-                                <span className="flex items-start justify-between gap-4">
-                                    <span className="line-clamp-2 min-w-0 break-words font-semibold group-hover:text-link">
-                                        {report.title || "Untitled"}
+                            <li key={report._id}>
+                                <Link to={`/interview/${report._id}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 px-5 py-4 hover:bg-subtle focus-visible:-outline-offset-2 md:grid-cols-[minmax(0,1fr)_12rem_5rem]">
+                                    <span className="min-w-0">
+                                        <span className="block break-words font-semibold group-hover:underline">{report.title || "Untitled"}</span>
+                                        <span className="mt-0.5 block break-words text-xs text-muted">
+                                            {gaps.length ? `Missing: ${gaps.slice(0, 3).map((gap) => gap.skill).join(", ")}${gaps.length > 3 ? ` and ${gaps.length - 3} more` : ""}` : "No skill gaps found"}
+                                        </span>
+                                        <span className="mt-1.5 flex gap-4 text-xs text-muted">
+                                            <span>{new Date(report.createdAt).toLocaleDateString()}</span>
+                                            <span className="font-semibold text-link">Review details</span>
+                                        </span>
                                     </span>
-                                    <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${getScoreColor(report.matchScore)}`}>
+                                    <span className="order-last col-span-2 md:order-none md:col-span-1">
+                                        <Coverage requirements={report.requirements} />
+                                    </span>
+                                    <span className={`text-right font-display text-2xl font-semibold ${getScoreColor(report.matchScore)}`}>
                                         {report.matchScore || 0}%<span className="sr-only"> match</span>
                                     </span>
-                                </span>
-
-                                <span className="flex flex-wrap gap-2 text-xs text-muted">
-                                    {gaps.length ? (
-                                        <>
-                                            {gaps.slice(0, 3).map((gap) => (
-                                                <span key={gap.skill} className="max-w-full break-words rounded-lg border border-line bg-page px-2.5 py-1">{gap.skill}</span>
-                                            ))}
-                                            {gaps.length > 3 && <span className="py-1">+{gaps.length - 3} more</span>}
-                                        </>
-                                    ) : (
-                                        <span className="py-1">No skill gaps found</span>
-                                    )}
-                                </span>
-
-                                <span className="mt-auto flex items-center justify-between border-t border-line pt-4 text-xs text-muted">
-                                    <span>{new Date(report.createdAt).toLocaleDateString()}</span>
-                                    <span className="font-semibold text-link">Review details</span>
-                                </span>
-                            </Link>
-                        </li>
+                                </Link>
+                            </li>
                         )
                     })}
                 </ul>

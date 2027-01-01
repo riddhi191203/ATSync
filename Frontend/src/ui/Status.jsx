@@ -28,7 +28,7 @@ export const ErrorState = ({ title, text, onRetry, children, fullScreen }) => (
             <button
                 type="button"
                 onClick={onRetry}
-                className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
+                className="cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover"
             >
                 Try again
             </button>

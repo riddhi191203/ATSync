@@ -4,12 +4,13 @@ import { useSeo } from "../../shared/seo/useSeo"
 import Logo from "../../shared/Logo"
 import ThemeToggle from "../../ui/ThemeToggle"
 import { primary, secondary } from "../../ui/styles"
-import { features, faqs, privacy, steps, uses } from "./content"
+import { faqs, more, privacy, steps, uses } from "./content"
 import ReportPreview from "./ReportPreview"
+import Showcase from "./Showcase"
 
 const NAV = [ [ "#features", "Features" ], [ "#how", "How it works" ], [ "#faq", "FAQ" ] ]
 const wrap = "mx-auto w-full max-w-6xl px-4 sm:px-6"
-const heading = "text-2xl font-semibold tracking-tight text-balance sm:text-3xl"
+const heading = "text-3xl font-semibold text-balance sm:text-4xl"
 
 const Header = () => {
     const [open, setOpen] = useState(false)
@@ -18,14 +19,14 @@ const Header = () => {
     ))
 
     return (
-        <header className="sticky top-0 z-40 border-b border-line bg-page/90 backdrop-blur-xl" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+        <header className="sticky top-0 z-40 border-b border-line bg-page" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
             <div className={`flex h-16 items-center justify-between gap-2 ${wrap}`}>
                 <Link to="/" className="whitespace-nowrap text-lg font-bold tracking-tight sm:text-xl"><Logo /></Link>
                 <nav aria-label="Sections" className="hidden gap-7 md:flex">{links}</nav>
                 <div className="flex items-center gap-2 whitespace-nowrap sm:gap-3">
                     <ThemeToggle />
                     <Link to="/login" className="hidden py-2 text-sm font-semibold text-fg-soft hover:text-fg sm:block">Login</Link>
-                    <Link to="/signup" className="hidden rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover min-[420px]:block">Get started</Link>
+                    <Link to="/signup" className="hidden rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover min-[420px]:block">Get started</Link>
                     <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu" className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-line-strong md:hidden">
                         <span aria-hidden className="material-symbols-outlined">{open ? "close" : "menu"}</span>
                     </button>
@@ -51,57 +52,55 @@ const Landing = () => {
 
     return (
         <div className="min-h-screen overflow-x-clip bg-page text-fg">
-            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
+            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">Skip to content</a>
             <Header />
 
             <main id="main">
-                <section className={`relative grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24 ${wrap}`}>
-                    <div aria-hidden className="pointer-events-none absolute left-1/4 top-0 h-80 w-80 rounded-full bg-primary/15 blur-[110px]" />
-                    <div className="relative animate-fade-up">
-                        <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight text-balance sm:text-5xl">Your next career move, powered by AI.</h1>
-                        <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
-                            Analyse your resume, uncover skill gaps, discover opportunities and prepare for interviews, all in one career workspace.
+                <section className={`grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-24 ${wrap}`}>
+                    <div>
+                        <h1 className="text-4xl font-bold leading-[1.05] text-balance sm:text-5xl xl:text-6xl">See what the job asks for, and what your resume proves.</h1>
+                        <p className="mt-6 max-w-md text-lg leading-relaxed text-fg-soft">
+                            Check your resume against a job description, close the gaps, practise the interview and keep track of every application.
                         </p>
                         <div className="mt-8 flex flex-wrap gap-3">
                             <Link to="/signup" className={primary}>Get started</Link>
                             <a href="#features" className={secondary}>Explore features</a>
                         </div>
                     </div>
-                    <div className="relative animate-fade-up-delay"><ReportPreview /></div>
+                    <ReportPreview />
                 </section>
 
                 <section id="features" className={`scroll-mt-20 py-16 ${wrap}`}>
                     <h2 className={heading}>One workspace from first draft to offer</h2>
-                    <p className="mt-2 text-sm text-muted">The examples in these cards are made up.</p>
-                    <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {features.map((item) => (
-                            <li key={item.title} className={`reveal flex flex-col rounded-xl border border-line bg-card p-5 transition-colors hover:border-primary ${item.wide ? "lg:col-span-2" : ""}`}>
-                                <h3 className="font-semibold">{item.title}</h3>
-                                <p className="mt-1 text-sm text-muted">{item.text}</p>
-                                <div aria-hidden className="mt-auto pt-4">{item.demo}</div>
-                            </li>
+                    <Showcase />
+                    <dl className="mt-16 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+                        {more.map((item) => (
+                            <div key={item.title}>
+                                <dt className="font-semibold">{item.title}</dt>
+                                <dd className="mt-1 text-sm text-muted">{item.text}</dd>
+                            </div>
                         ))}
-                    </ul>
+                    </dl>
                 </section>
 
                 <section id="how" className={`scroll-mt-20 py-16 ${wrap}`}>
                     <h2 className={heading}>How it works</h2>
-                    <ol className="mt-8 grid gap-4 md:grid-cols-3">
+                    <ol className="mt-10 grid gap-8 md:grid-cols-3">
                         {steps.map((step, index) => (
-                            <li key={step.title} className="reveal border-t-2 border-primary pt-4">
-                                <p className="text-sm font-semibold text-link">Step {index + 1}</p>
-                                <h3 className="mt-1 font-semibold">{step.title}</h3>
+                            <li key={step.title}>
+                                <span className="marked font-display text-2xl font-bold">{index + 1}</span>
+                                <h3 className="mt-4 font-semibold">{step.title}</h3>
                                 <p className="mt-1 text-sm text-muted">{step.text}</p>
                             </li>
                         ))}
                     </ol>
                 </section>
 
-                <section aria-labelledby="uses-heading" className={`py-16 ${wrap}`}>
+                <section aria-labelledby="uses-heading" className={`grid gap-8 py-16 lg:grid-cols-[1fr_2fr] ${wrap}`}>
                     <h2 id="uses-heading" className={heading}>Useful when you are</h2>
-                    <ul className="mt-8 grid gap-4 md:grid-cols-3">
+                    <ul className="divide-y divide-line border-y border-line">
                         {uses.map((use) => (
-                            <li key={use.title} className="reveal rounded-xl border border-line p-5">
+                            <li key={use.title} className="py-5">
                                 <h3 className="font-semibold">{use.title}</h3>
                                 <p className="mt-1 text-sm text-muted">{use.text}</p>
                             </li>
@@ -109,14 +108,14 @@ const Landing = () => {
                     </ul>
                 </section>
 
-                <section aria-labelledby="privacy-heading" className={`py-16 ${wrap}`}>
-                    <div className="rounded-xl border border-line bg-card p-6 sm:p-8">
+                <section aria-labelledby="privacy-heading" className="border-y border-line bg-card py-16">
+                    <div className={wrap}>
                         <h2 id="privacy-heading" className={heading}>What happens to your data</h2>
-                        <ul className="mt-6 grid gap-5 sm:grid-cols-2">
+                        <ul className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2">
                             {privacy.map((item) => (
-                                <li key={item.title}>
-                                    <h3 className="text-sm font-semibold">{item.title}</h3>
-                                    <p className="mt-1 text-sm text-muted">{item.text}</p>
+                                <li key={item.title} className="border-t border-line-strong pt-4">
+                                    <h3 className="font-semibold">{item.title}</h3>
+                                    <p className="mt-1 text-sm text-fg-soft">{item.text}</p>
                                 </li>
                             ))}
                         </ul>
@@ -139,10 +138,12 @@ const Landing = () => {
                 </section>
 
                 <section className={`py-16 ${wrap}`}>
-                    <div className="rounded-xl border border-primary/30 bg-primary/10 px-6 py-12 text-center">
-                        <h2 className={heading}>Start with your next application</h2>
-                        <p className="mx-auto mt-2 max-w-md text-sm text-fg-soft">Create an account, add your resume and paste the job you want.</p>
-                        <Link to="/signup" className={`mt-6 inline-block ${primary}`}>Get started</Link>
+                    <div className="flex flex-col gap-6 border-t border-line pt-12 md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <h2 className={heading}>Start with your next application</h2>
+                            <p className="mt-2 text-fg-soft">Create an account, add your resume and paste the job you want.</p>
+                        </div>
+                        <Link to="/signup" className={`shrink-0 self-start ${primary}`}>Get started</Link>
                     </div>
                 </section>
             </main>

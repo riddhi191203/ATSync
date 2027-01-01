@@ -1,34 +1,37 @@
-const parts = [
-    { label: "Required by the job", earned: 49, max: 65 },
-    { label: "Preferred by the job", earned: 10, max: 20 },
-    { label: "Resume basics", earned: 15, max: 15 },
-]
-const gaps = [ [ "Docker", "high" ], [ "CI/CD", "medium" ] ]
+import Coverage from "../../ui/Coverage"
 
-/** A demonstration of the report page, with invented figures. */
-const ReportPreview = () => (
-    <figure aria-label="Sample report with made-up figures" className="rounded-xl border border-line bg-card p-5 text-left text-fg shadow-xl">
-        <div className="flex items-baseline justify-between gap-3">
-            <p className="font-semibold">Full Stack Developer</p>
-            <p className="text-xs text-muted">Sample report</p>
+// Invented, to show how a job description is checked against a resume.
+const requirements = [ { met: true }, { met: true }, { met: false } ]
+const sheet = "rounded-xl border border-line bg-card p-5 text-sm leading-7"
+const Mark = ({ delay, children }) => <span className="marked mark-draw" style={{ animationDelay: delay }}>{children}</span>
+
+/** A job post beside a resume, with what matches highlighted. */
+const ReportPreview = ({ stacked = false }) => (
+    <figure aria-label="Sample comparison with made-up text" className="text-left text-fg">
+        <div className={`grid items-start gap-3 ${stacked ? "" : "sm:grid-cols-2"}`}>
+            <div className={sheet}>
+                <p className="font-semibold">The job asks for</p>
+                <ul className="mt-2 space-y-1">
+                    <li><Mark delay="0.3s">React</Mark> interfaces</li>
+                    <li><Mark delay="0.9s">REST APIs</Mark> in Node.js</li>
+                    <li><span className="underline decoration-danger decoration-wavy decoration-2 underline-offset-4">Docker</span> <span className="text-danger">(missing)</span></li>
+                </ul>
+            </div>
+            <div className={`${sheet} ${stacked ? "" : "sm:mt-8"}`}>
+                <p className="font-semibold">Your resume says</p>
+                <p className="mt-2 text-fg-soft">
+                    Built the booking app <Mark delay="0.6s">in React</Mark> for a local studio.
+                    Wrote <Mark delay="1.2s">the REST API in Node.js</Mark> behind it.
+                </p>
+            </div>
         </div>
-        <p className="mt-4 text-4xl font-semibold tracking-tight">74%</p>
-        <p className="text-sm font-semibold text-warning">Good potential, with gaps to close</p>
-        <ul className="mt-4 space-y-3">
-            {parts.map((part) => (
-                <li key={part.label}>
-                    <p className="flex justify-between gap-3 text-xs text-fg-soft"><span>{part.label}</span><span>{part.earned} of {part.max}</span></p>
-                    <div aria-hidden className="mt-1 h-1.5 rounded-full bg-subtle">
-                        <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(part.earned / part.max) * 100}%` }} />
-                    </div>
-                </li>
-            ))}
-        </ul>
-        <ul className="mt-4 flex flex-wrap gap-2 text-xs">
-            {gaps.map(([ name, severity ]) => (
-                <li key={name} className="rounded-lg border border-line-strong bg-page px-2.5 py-1">{name} <span className="text-muted">· {severity}</span></li>
-            ))}
-        </ul>
+        <figcaption className="mt-4">
+            <span className="mb-2 flex items-baseline justify-between gap-3 text-sm">
+                <span className="font-semibold">2 of 3 requirements shown</span>
+                <span className="text-xs text-muted">Made-up example</span>
+            </span>
+            <Coverage requirements={requirements} className="h-4" />
+        </figcaption>
     </figure>
 )
 

@@ -101,8 +101,8 @@ const Practice = () => {
                                 <div className="min-w-0">
                                     <Link to={`/practice/${session._id}`} className="break-words font-medium text-link hover:text-link">{session.role}</Link>
                                     <p className="text-xs text-muted">
-                                        {new Date(session.createdAt).toLocaleDateString()} · {session.answered} of {session.total} assessed
-                                        {session.averageScore !== null && ` · average ${session.averageScore}%`}
+                                        {new Date(session.createdAt).toLocaleDateString()}: {session.answered} of {session.total} assessed
+                                        {session.averageScore !== null && `, average ${session.averageScore}%`}
                                     </p>
                                     <div aria-hidden className="mt-1.5 h-1.5 w-40 max-w-full rounded-full bg-subtle">
                                         <div className="h-1.5 rounded-full bg-primary" style={{ width: `${session.total ? (session.answered / session.total) * 100 : 0}%` }} />

@@ -1,10 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0");
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", sans-serif;
-  --font-display: "Inter", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  /* Controls are tight, panels a little softer. */
+  --radius-md: 5px;
+  --radius-lg: 7px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
 }
 
 /* The colours, by what they are for. Components use these names, never raw colours. */
@@ -24,6 +29,7 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-danger-solid: var(--danger-solid);
+  --color-on-primary: var(--on-primary);
 }
 
 :root {
@@ -38,6 +44,7 @@
   --line-strong: #cbd5e1;
   --primary: #4f46e5;
   --primary-hover: #4338ca;
+  --on-primary: #ffffff;
   --link: #4338ca;
   --success: #046c4e;
   --warning: #8a4b08;
@@ -58,6 +65,7 @@
   --line-strong: #3b4a63;
   --primary: #4f46e5;
   --primary-hover: #6366f1;
+  --on-primary: #ffffff;
   --link: #a5b4fc;
   --success: #6ee7b7;
   --warning: #fbbf24;
@@ -86,6 +94,12 @@
   input,
   textarea {
     font: inherit;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   a {
@@ -211,10 +225,60 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-timeline: auto !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  /* A highlighter stroke across words the resume proves. */
+  .marked {
+    --tint: color-mix(in srgb, var(--primary) 24%, transparent);
+    background: linear-gradient(var(--tint), var(--tint)) no-repeat left center / 100% 100%;
+    padding: 0.05em 0.1em;
+    margin: 0 -0.1em;
+    border-radius: 2px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Red pen: asked for and not shown. The stripes tell it apart without colour. */
+  .hatched {
+    background: repeating-linear-gradient(135deg, var(--danger) 0 2px, transparent 2px 5px);
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+
+  /* The one animation on the landing page: the strokes are drawn in turn. */
+  .mark-draw {
+    animation: mark-draw 0.6s ease-out both;
+  }
+}
+
+@keyframes mark-draw {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@layer utilities {
+  .drawer[open] {
+    animation: slide-in 0.22s ease-out;
+  }
+
+  /* Landing screenshots: one for each theme. */
+  [data-theme="dark"] .only-light,
+  :root:not([data-theme="dark"]) .only-dark {
+    display: none;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
   }
 }

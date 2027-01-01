@@ -26,7 +26,7 @@ const CopyButton = ({ text }) => {
 
 const Line = ({ label, text, className }) => (
     <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted">{label}</p>
+        <p className="text-xs font-semibold text-muted">{label}</p>
         <p className={`mt-1 break-words ${className}`}>{text}</p>
     </div>
 )
@@ -60,7 +60,7 @@ const ResumeTips = ({ report }) => {
                         Clearer versions of lines already in your resume. Check that each one is still true before you use it, and fill in anything in [brackets].
                         Your resume is sent to Google’s Gemini to write them.
                     </p>
-                    <button type="button" onClick={generate} disabled={busy} className="mt-4 cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60">
+                    <button type="button" onClick={generate} disabled={busy} className="mt-4 cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60">
                         {busy ? "Writing suggestions..." : suggestions ? "Suggest again" : "Get suggestions"}
                     </button>
                 </>

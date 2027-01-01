@@ -133,16 +133,16 @@ const Analyze = () => {
     const uploading = uploaded !== null && uploaded < 100
 
     return (
-        <div className="mx-auto max-w-3xl">
+        <div>
             <PageHeader title="Resume analysis" description="Compare your resume with one job: a match score you can check, skill gaps, interview questions and a preparation plan." />
 
             <form onSubmit={submit} noValidate>
-                <fieldset disabled={busy} className="min-w-0 space-y-6 disabled:opacity-60">
+                <fieldset disabled={busy} className="grid min-w-0 items-start gap-6 disabled:opacity-60 lg:grid-cols-2">
                     <section className={panel}>
                         <label className="block font-semibold">
                             Job description
                             <textarea
-                                rows={8}
+                                rows={18}
                                 value={jobDescription}
                                 onChange={(e) => setJobDescription(e.target.value)}
                                 placeholder="Paste job description here..."

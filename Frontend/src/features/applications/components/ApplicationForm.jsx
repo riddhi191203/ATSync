@@ -90,7 +90,7 @@ const ApplicationForm = ({ initial, onSave, onCancel }) => {
 
             {initial.stageHistory?.length > 0 && (
                 <p className="mt-4 text-xs text-muted">
-                    History: {initial.stageHistory.map((entry) => `${stageLabel(entry.stage)} ${formatDay(entry.at)}`).join(" → ")}
+                    History: {initial.stageHistory.map((entry) => `${stageLabel(entry.stage)} ${formatDay(entry.at)}`).join(", then ")}
                 </p>
             )}
 

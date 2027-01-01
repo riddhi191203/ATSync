@@ -5,6 +5,7 @@ import { useInterview } from "../interview/hooks/useInterview"
 import ProgressCard from "../interview/components/ProgressCard"
 import { listResumes } from "../resumes/services/resumes.api"
 import { useSeo } from "../../shared/seo/useSeo"
+import Coverage from "../../ui/Coverage"
 import PageHeader from "../../ui/PageHeader"
 import Skeleton from "../../ui/Skeleton"
 import { Alert } from "../../ui/Status"
@@ -21,7 +22,7 @@ const RecentReports = ({ reports, listError }) => {
     return (
         <section aria-labelledby="recent-heading" className={panel}>
             <div className="flex items-baseline justify-between gap-3">
-                <h2 id="recent-heading" className="font-semibold">Recent reports</h2>
+                <h2 id="recent-heading" className="text-lg font-semibold">Recent reports</h2>
                 {reports.length > 0 && <Link to="/reports" className="text-sm text-link hover:underline">View all {reports.length}</Link>}
             </div>
 
@@ -40,8 +41,9 @@ const RecentReports = ({ reports, listError }) => {
                                     <span className="min-w-0">
                                         <span className="block break-words text-sm font-medium">{report.title || "Untitled"}</span>
                                         <span className="text-xs text-muted">{new Date(report.createdAt).toLocaleDateString()}</span>
+                                        <span className="mt-1.5 block max-w-56"><Coverage requirements={report.requirements} className="h-1.5" /></span>
                                     </span>
-                                    <span className="shrink-0 text-sm font-semibold">{report.matchScore || 0}%<span className="sr-only"> match</span></span>
+                                    <span className="shrink-0 font-display text-xl font-semibold">{report.matchScore || 0}%<span className="sr-only"> match</span></span>
                                 </Link>
                             </li>
                         ))}

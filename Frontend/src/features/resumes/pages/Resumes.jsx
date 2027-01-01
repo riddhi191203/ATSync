@@ -9,10 +9,12 @@ import PageHeader from "../../../ui/PageHeader"
 import { PageSkeleton } from "../../../ui/Skeleton"
 import ConfirmButton from "../../../ui/ConfirmButton"
 import * as api from "../services/resumes.api"
-import { control, field, panel, primary, textButton, textLink } from "../../../ui/styles"
+import { diffLines } from "../diff"
+import { control, field, primary, secondary, textButton } from "../../../ui/styles"
 
 const message = (error) => error.response?.data?.message || "Something went wrong. Please try again."
 const day = (value) => new Date(value).toLocaleDateString()
+const updated = (resume) => resume.versions.at(-1).createdAt
 
 const UploadForm = ({ onAdded }) => {
     const [name, setName] = useState("")
@@ -62,27 +64,41 @@ const UploadForm = ({ onAdded }) => {
     )
 }
 
-const ResumeCard = ({ resume, onChanged }) => {
+// The text as a sheet of paper. With an earlier version, the changes are marked on it.
+const Sheet = ({ text, earlier }) => (
+    <pre className="mx-auto min-h-[28rem] w-full max-w-[48rem] whitespace-pre-wrap break-words rounded-md border border-line bg-card px-6 py-8 font-sans text-sm leading-7 sm:px-12 sm:py-12">
+        {earlier === null ? text : diffLines(earlier, text).map((line, index) => (
+            <span
+                key={index}
+                className={`block min-h-7 ${line.type === "added" ? "bg-success/15" : line.type === "removed" ? "bg-danger/10 text-muted line-through" : ""}`}
+            >
+                {line.type !== "same" && <span className="sr-only">{line.type === "added" ? "Added: " : "Removed: "}</span>}
+                {line.text}
+            </span>
+        ))}
+    </pre>
+)
+
+/** One resume: its actions, its versions and the saved text. */
+const Document = ({ resume, onChanged }) => {
     const [name, setName] = useState(null) // null: not renaming
-    const [text, setText] = useState(null) // null: preview closed
+    const [versions, setVersions] = useState(null) // with their text
+    const [chosen, setChosen] = useState("") // "": the latest
+    const [compare, setCompare] = useState(false)
     const [error, setError] = useState("")
+
+    const latest = resume.versions.at(-1)._id
+    useEffect(() => {
+        api.getResume(resume._id)
+            .then(({ resume: full }) => setVersions(full.versions))
+            .catch((err) => setError(message(err)))
+    }, [resume._id, latest, resume.versions.length])
 
     const run = async (action) => {
         setError("")
         try {
             await action()
             await onChanged()
-        } catch (err) {
-            setError(message(err))
-        }
-    }
-
-    const toggleText = async () => {
-        if (text !== null) return setText(null)
-        setError("")
-        try {
-            const { resume: full } = await api.getResume(resume._id)
-            setText(full.versions.at(-1).text)
         } catch (err) {
             setError(message(err))
         }
@@ -96,68 +112,76 @@ const ResumeCard = ({ resume, onChanged }) => {
         })
     }
 
+    const found = versions?.findIndex((v) => v._id === chosen) ?? -1
+    const index = found >= 0 ? found : (versions?.length ?? 0) - 1
+    const version = versions?.[index]
+
     return (
-        <li className={panel}>
-            {name === null ? (
-                <div className="flex items-start justify-between gap-4">
-                    <div className="flex min-w-0 items-start gap-3">
-                        <span aria-hidden className="material-symbols-outlined rounded-lg bg-primary/10 p-2 text-link">description</span>
-                        <div className="min-w-0">
-                            <h2 className="break-words font-semibold">{resume.name}</h2>
-                            <p className="text-xs text-muted">Updated {day(resume.versions.at(-1).createdAt)}</p>
+        <section aria-label="Resume" className="min-w-0 overflow-hidden rounded-xl border border-line bg-card">
+            <div className="border-b border-line p-4 sm:px-5">
+                {name === null ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="min-w-0 break-words font-display text-lg font-semibold">{resume.name}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Link to="/analyze" state={{ resumeId: resume._id }} className={primary}>Analyse<span className="sr-only"> {resume.name}</span></Link>
+                            <label className={`focus-within:outline-2 focus-within:outline-link ${secondary}`}>
+                                Upload new version
+                                <input
+                                    type="file"
+                                    accept=".pdf,application/pdf"
+                                    className="sr-only"
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0]
+                                        e.target.value = ""
+                                        if (file) {
+                                            setChosen("")
+                                            run(() => api.addVersion(resume._id, file))
+                                        }
+                                    }}
+                                />
+                            </label>
                         </div>
                     </div>
-                    <button type="button" onClick={() => setName(resume.name)} className={textLink}>Rename</button>
+                ) : (
+                    <form onSubmit={rename} className="flex flex-wrap items-center gap-3">
+                        <input aria-label="New name" autoFocus value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className={`min-w-0 flex-1 ${control}`} />
+                        <button type="submit" className={primary}>Save</button>
+                        <button type="button" onClick={() => setName(null)} className={textButton}>Cancel</button>
+                    </form>
+                )}
+
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    {versions && (
+                        <select aria-label="Version" value={version?._id ?? ""} onChange={(e) => setChosen(e.target.value)} className={`max-w-full ${control} !py-1.5`}>
+                            {versions.map((v, i) => (
+                                <option key={v._id} value={v._id}>Version {i + 1}{i === versions.length - 1 ? " (latest)" : ""}, {day(v.createdAt)}</option>
+                            ))}
+                        </select>
+                    )}
+                    {index > 0 && (
+                        <label className="flex min-h-6 items-center gap-2 text-fg-soft">
+                            <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} className="h-4 w-4 accent-primary" />
+                            Show changes since version {index}
+                        </label>
+                    )}
+                    <button type="button" onClick={() => setName(resume.name)} className={textButton}>Rename</button>
+                    {resume.versions.length > 1 && version && (
+                        <ConfirmButton label="Delete version" question={`Delete version ${index + 1}?`} onConfirm={() => { setChosen(""); return run(() => api.deleteVersion(resume._id, version._id)) }} />
+                    )}
+                    <ConfirmButton label="Delete resume" question={`Delete "${resume.name}"?`} onConfirm={() => run(() => api.deleteResume(resume._id))} />
                 </div>
-            ) : (
-                <form onSubmit={rename} className="flex flex-wrap items-center gap-3">
-                    <input aria-label="New name" autoFocus value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className={`${field} flex-1`} />
-                    <button type="submit" className={primary}>Save</button>
-                    <button type="button" onClick={() => setName(null)} className={textButton}>Cancel</button>
-                </form>
-            )}
-
-            <ol className="mt-4 divide-y divide-line text-sm">
-                {resume.versions.map((version, index) => (
-                    <li key={version._id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                        <span className="min-w-0 break-all text-fg-soft">
-                            Version {index + 1}
-                            {index === resume.versions.length - 1 && <span className="ml-2 text-xs text-link">latest</span>}
-                            <span className="ml-2 text-xs text-muted">{version.fileName} · {day(version.createdAt)}</span>
-                        </span>
-                        {resume.versions.length > 1 && (
-                            <ConfirmButton label="Delete version" question={`Delete version ${index + 1}?`} onConfirm={() => run(() => api.deleteVersion(resume._id, version._id))} />
-                        )}
-                    </li>
-                ))}
-            </ol>
-
-            <div className="mt-4 flex flex-wrap items-center gap-5">
-                <Link to="/analyze" state={{ resumeId: resume._id }} className={textLink}>Analyse<span className="sr-only"> {resume.name}</span></Link>
-                <label className={`focus-within:underline ${textLink}`}>
-                    Upload new version
-                    <input
-                        type="file"
-                        accept=".pdf,application/pdf"
-                        className="sr-only"
-                        onChange={(e) => {
-                            const file = e.target.files?.[0]
-                            e.target.value = ""
-                            if (file) run(() => api.addVersion(resume._id, file))
-                        }}
-                    />
-                </label>
-                <button type="button" onClick={toggleText} aria-expanded={text !== null} className={textButton}>
-                    {text === null ? "View saved text" : "Hide text"}
-                </button>
-                <ConfirmButton label="Delete resume" question={`Delete "${resume.name}"?`} onConfirm={() => run(() => api.deleteResume(resume._id))} />
+                <Alert message={error} className="mt-3" />
             </div>
 
-            {text !== null && (
-                <pre className="mt-4 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-page p-4 text-xs text-muted">{text}</pre>
-            )}
-            <Alert message={error} className="mt-4" />
-        </li>
+            <div className="bg-subtle p-3 sm:p-6">
+                {version ? (
+                    <>
+                        <p className="mx-auto mb-2 max-w-[48rem] break-all text-xs text-muted">Text read from {version.fileName}</p>
+                        <Sheet text={version.text} earlier={compare && index > 0 ? versions[index - 1].text : null} />
+                    </>
+                ) : !error && <p role="status" className="py-12 text-center text-sm text-muted">Opening...</p>}
+            </div>
+        </section>
     )
 }
 
@@ -169,6 +193,7 @@ const Resumes = () => {
     const [adding, setAdding] = useState(false)
     const [query, setQuery] = useState("")
     const [sort, setSort] = useState("newest")
+    const [selected, setSelected] = useState("")
 
     const load = useCallback(
         () => api.listResumes()
@@ -190,6 +215,11 @@ const Resumes = () => {
             : <PageSkeleton label="Loading resumes" />
     }
 
+    const listed = resumes
+        .filter((resume) => resume.name.toLowerCase().includes(query.trim().toLowerCase()))
+        .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : new Date(updated(b)) - new Date(updated(a))))
+    const open = listed.find((resume) => resume._id === selected) ?? listed[0]
+
     return (
         <>
             <PageHeader title="Resumes" description="Save a resume once, keep versions for different roles and pick one when you analyse a job.">
@@ -202,27 +232,43 @@ const Resumes = () => {
                 </Dialog>
             )}
 
-            {resumes.length > 1 && (
-                <div className="flex flex-col gap-3 sm:flex-row">
-                    <input type="search" aria-label="Search resumes" placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} className={`sm:max-w-sm ${field}`} />
-                    <select aria-label="Sort resumes" value={sort} onChange={(e) => setSort(e.target.value)} className={control}>
-                        <option value="newest">Recently updated</option>
-                        <option value="name">Name</option>
-                    </select>
-                </div>
-            )}
-
-            <Alert message={error} className="mt-6" />
+            <Alert message={error} className="mb-6" />
 
             {resumes.length === 0 ? (
-                <div className="mt-6"><EmptyState title="No saved resumes yet." text="Use “Add resume”, then choose it when you analyse a job." /></div>
+                <EmptyState title="No saved resumes yet." text="Use “Add resume”, then choose it when you analyse a job." />
             ) : (
-                <ul className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-                    {resumes
-                        .filter((resume) => resume.name.toLowerCase().includes(query.trim().toLowerCase()))
-                        .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : new Date(b.versions.at(-1).createdAt) - new Date(a.versions.at(-1).createdAt)))
-                        .map((resume) => <ResumeCard key={resume._id} resume={resume} onChanged={load} />)}
-                </ul>
+                <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+                    <div className="min-w-0">
+                        {resumes.length > 1 && (
+                            <div className="mb-3 space-y-2">
+                                <input type="search" aria-label="Search resumes" placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} className={field} />
+                                <select aria-label="Sort resumes" value={sort} onChange={(e) => setSort(e.target.value)} className={field}>
+                                    <option value="newest">Recently updated</option>
+                                    <option value="name">Name</option>
+                                </select>
+                            </div>
+                        )}
+                        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
+                            {listed.map((resume) => (
+                                <li key={resume._id}>
+                                    <h2 className="font-sans text-sm tracking-normal">
+                                        <button
+                                            type="button"
+                                            aria-pressed={resume === open}
+                                            onClick={() => setSelected(resume._id)}
+                                            className={`block w-full cursor-pointer break-words px-4 py-3 text-left font-semibold focus-visible:-outline-offset-2 ${resume === open ? "bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]" : "hover:bg-subtle"}`}
+                                        >
+                                            {resume.name}
+                                        </button>
+                                    </h2>
+                                    <p className="sr-only">Updated {day(updated(resume))}</p>
+                                </li>
+                            ))}
+                        </ul>
+                        {listed.length === 0 && <p className="mt-3 text-sm text-muted">No resume has that name.</p>}
+                    </div>
+                    {open && <Document key={open._id} resume={open} onChanged={load} />}
+                </div>
             )}
         </>
     )

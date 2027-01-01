@@ -1,3 +1,4 @@
+import Coverage from "../../../ui/Coverage"
 import { panel } from "../../../ui/styles"
 import { bySeverity } from "../gaps"
 
@@ -37,11 +38,15 @@ const ScoreSummary = ({ report, onShowGaps, onShowRoadmap }) => {
         <section aria-labelledby="score-heading" className={`mb-6 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${panel}`}>
             <div>
                 <h2 id="score-heading" className="text-sm font-semibold text-muted">Match score</h2>
-                <p className="mt-1 text-4xl font-semibold tracking-tight">{score}%</p>
-                <div aria-hidden className="mt-2 h-2 rounded-full bg-subtle">
-                    <div className={`h-2 rounded-full ${bar}`} style={{ width: `${Math.min(score, 100)}%` }} />
-                </div>
-                <p className={`mt-2 text-sm font-semibold ${color}`}>{text}</p>
+                <p className="mt-1 font-display text-6xl font-semibold tracking-tight">{score}%</p>
+                <p className={`mt-1 text-sm font-semibold ${color}`}>{text}</p>
+                {report.requirements?.length ? (
+                    <Coverage requirements={report.requirements} className="mt-4 h-4" />
+                ) : (
+                    <div aria-hidden className="mt-3 h-2 rounded-full bg-subtle">
+                        <div className={`h-2 rounded-full ${bar}`} style={{ width: `${Math.min(score, 100)}%` }} />
+                    </div>
+                )}
                 {!report.scoreMethod && <p className="mt-1 text-xs text-muted">An earlier estimate with no published method.</p>}
             </div>
 

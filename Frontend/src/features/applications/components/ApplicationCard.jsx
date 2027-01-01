@@ -3,8 +3,9 @@ import ConfirmButton from "../../../ui/ConfirmButton"
 import { field, textButton, textLink } from "../../../ui/styles"
 import { formatDay, isDue, STAGES } from "../stages"
 
-const ApplicationCard = ({ application, onMove, onEdit, onDelete }) => (
-    <li className="rounded-2xl border border-line bg-card p-4">
+// `drag` makes the card movable between board columns; the stage list does the same from the keyboard.
+const ApplicationCard = ({ application, onMove, onEdit, onDelete, onOpen, drag }) => (
+    <li {...drag} className={`rounded-xl border border-line bg-card p-4 ${drag ? "cursor-grab" : ""}`}>
         <h3 className="break-words font-semibold">{application.jobTitle}</h3>
         <p className="break-words text-sm text-muted">{application.company}</p>
 
@@ -26,6 +27,7 @@ const ApplicationCard = ({ application, onMove, onEdit, onDelete }) => (
         </select>
 
         <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+            <button type="button" onClick={() => onOpen(application)} className={textLink}>Details</button>
             <button type="button" onClick={() => onEdit(application)} className={textLink}>Edit</button>
             {application.jobUrl && <a href={application.jobUrl} target="_blank" rel="noopener noreferrer" className={textButton}>Job post</a>}
             {application.reportId && <Link to={`/interview/${application.reportId}`} className={textButton}>Report</Link>}

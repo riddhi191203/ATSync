@@ -10,6 +10,13 @@ import { toast } from "../../../ui/toast"
 import { control, panel, primary, textLink } from "../../../ui/styles"
 
 const LEVELS = [ [ "", "Level not set" ], [ "beginner", "Beginner" ], [ "intermediate", "Intermediate" ], [ "advanced", "Advanced" ] ]
+const DEPTH = { beginner: 1, intermediate: 2, advanced: 3 }
+// Three marks, filled to the level you set.
+const Meter = ({ level }) => (
+    <span aria-hidden className="flex gap-0.5">
+        {[ 1, 2, 3 ].map((n) => <span key={n} className={`h-3 w-4 rounded-[2px] ${n <= (DEPTH[level] ?? 0) ? "bg-primary" : "bg-line"}`} />)}
+    </span>
+)
 const message = (error) => error.response?.data?.message || "Something went wrong. Please try again."
 
 const ReportLink = ({ item }) => (
@@ -76,7 +83,18 @@ const Skills = () => {
 
             <Alert message={error} className="mb-6" />
 
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            {skills.length > 0 && (
+                <dl className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+                    {[ "advanced", "intermediate", "beginner", "" ].map((level) => (
+                        <div key={level} className="bg-card px-5 py-4">
+                            <dt className="flex items-center gap-2 text-sm text-fg-soft"><Meter level={level} />{level ? LEVELS.find(([ value ]) => value === level)[1] : "Level not set"}</dt>
+                            <dd className="mt-1 font-display text-2xl font-semibold">{skills.filter((skill) => (skill.level || "") === level).length}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <section aria-label="My skills" className={panel}>
                     <h2 className="text-lg font-semibold">My skills <span className="text-muted">{skills.length}</span></h2>
 
@@ -100,6 +118,7 @@ const Skills = () => {
                                         : <p className="text-xs text-muted">Added by you</p>}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-4">
+                                    <Meter level={skill.level} />
                                     <select aria-label={`Level for ${skill.name}`} value={skill.level} onChange={(e) => run(() => api.setLevel(skill._id, e.target.value))} className={control}>
                                         {LEVELS.map(([ value, label ]) => <option key={value} value={value}>{label}</option>)}
                                     </select>
@@ -118,8 +137,8 @@ const Skills = () => {
                             {gaps.map((gap) => (
                                 <li key={gap.key} className="py-3">
                                     <p className="break-words font-medium">{gap.name}</p>
-                                    <div aria-hidden className="my-1.5 h-1 rounded-full bg-subtle">
-                                        <div className="h-1 rounded-full bg-primary" style={{ width: `${(gap.reports / most) * 100}%` }} />
+                                    <div aria-hidden className="my-1.5 h-1.5 rounded-full bg-subtle">
+                                        <div className="hatched h-1.5 rounded-full" style={{ width: `${(gap.reports / most) * 100}%` }} />
                                     </div>
                                     <p className="text-xs text-muted">
                                         Missing in {gap.reports} {gap.reports === 1 ? "report" : "reports"}. Latest: <ReportLink item={gap} />

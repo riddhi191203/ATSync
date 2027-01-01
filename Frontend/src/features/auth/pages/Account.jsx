@@ -4,15 +4,16 @@ import { useSeo } from "../../../shared/seo/useSeo"
 import PageHeader from "../../../ui/PageHeader"
 import { Alert } from "../../../ui/Status"
 import { setTheme, themeChoice } from "../../../ui/theme"
-import { field, panel, textLink } from "../../../ui/styles"
+import { field, textLink } from "../../../ui/styles"
 import { useAuth } from "../hooks/useAuth"
 
 const THEMES = [ [ "light", "Light" ], [ "dark", "Dark" ], [ "system", "Match system" ] ]
 
+// The name of the setting beside what it holds.
 const Section = ({ id, title, children, className = "" }) => (
-    <section aria-labelledby={id} className={`${panel} ${className}`}>
-        <h2 id={id} className="font-semibold">{title}</h2>
-        <div className="mt-3 text-sm">{children}</div>
+    <section aria-labelledby={id} className={`grid gap-3 border-t border-line py-7 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-10 ${className}`}>
+        <h2 id={id} className="text-base font-semibold">{title}</h2>
+        <div className="max-w-md text-sm">{children}</div>
     </section>
 )
 
@@ -59,10 +60,10 @@ const Account = () => {
     }
 
     return (
-        <div className="mx-auto max-w-2xl">
+        <div className="max-w-3xl">
             <PageHeader title="Account" description="Your profile, appearance and data." />
 
-            <div className="space-y-4">
+            <div>
                 <Section id="profile-heading" title="Profile">
                     <dl>
                         <dt className="text-muted">Name</dt>
@@ -91,7 +92,7 @@ const Account = () => {
                     </p>
                 </Section>
 
-                <Section id="delete-heading" title="Delete account" className="mt-10 border-danger/40">
+                <Section id="delete-heading" title="Delete account" className="border-danger/40">
                     <p className="text-muted">
                         This removes your account and your reports, resumes, applications, skills, practice sessions, Copilot chats and
                         portfolio. It cannot be undone.
@@ -106,7 +107,7 @@ const Account = () => {
                             I understand this cannot be undone
                         </label>
                         <Alert message={error} className="mt-4" />
-                        <button type="submit" disabled={!sure || !password || busy} className="mt-4 cursor-pointer rounded-xl bg-danger-solid px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">
+                        <button type="submit" disabled={!sure || !password || busy} className="mt-4 cursor-pointer rounded-lg bg-danger-solid px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">
                             {busy ? "Deleting..." : "Delete my account"}
                         </button>
                     </form>

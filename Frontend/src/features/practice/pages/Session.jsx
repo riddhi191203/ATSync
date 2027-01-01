@@ -89,7 +89,7 @@ const Question = ({ item, number, rubric, sessionId, onAssessed, hidden }) => {
 
     return (
         <li hidden={hidden} className={panel}>
-            <p className="text-xs font-semibold uppercase tracking-widest text-link">Question {number} · {kindName(item.kind)}</p>
+            <p className="text-sm font-semibold text-link">Question {number}, {kindName(item.kind)}</p>
             <h2 className="mt-2 font-semibold">{item.question}</h2>
             {item.intention && <p className="mt-1 text-sm text-muted">What it tests: {item.intention}</p>}
 
@@ -146,7 +146,7 @@ const Session = () => {
 
     return (
         <>
-            <Link to="/practice" className="text-sm text-muted hover:text-link">← All sessions</Link>
+            <Link to="/practice" className="inline-flex min-h-6 items-center gap-1 text-sm text-muted hover:text-link"><span aria-hidden className="material-symbols-outlined !text-[16px]">arrow_back</span>All sessions</Link>
             <h1 className="mt-3 break-words text-2xl font-semibold tracking-tight">{session.role}</h1>
 
             <details open={assessed === 0} className={`mt-6 ${panel}`}>
@@ -160,7 +160,7 @@ const Session = () => {
                     ))}
                 </ul>
                 <p className="mt-4 text-xs text-muted">
-                    Each is rated: {rubric.scale.join(" · ")}. The score is the total out of {rubric.criteria.length * rubric.maxPoints}.
+                    Each is rated: {rubric.scale.join(", ")}. The score is the total out of {rubric.criteria.length * rubric.maxPoints}.
                     Your answer is sent to Google’s Gemini to be assessed, and its ratings can be wrong.
                 </p>
             </details>
@@ -175,13 +175,13 @@ const Session = () => {
                         onClick={() => setIndex(n)}
                         aria-current={n === at ? "step" : undefined}
                         aria-label={`Question ${n + 1}${item.feedback ? ", assessed" : ""}`}
-                        className={`flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-lg border px-2 text-sm font-semibold ${n === at ? "border-primary bg-primary text-white" : "border-line-strong text-fg-soft hover:border-primary"}`}
+                        className={`flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1 rounded-lg border px-2 text-sm font-semibold ${n === at ? "border-primary bg-primary text-on-primary" : "border-line-strong text-fg-soft hover:border-primary"}`}
                     >
                         {n + 1}{item.feedback && <span aria-hidden>✓</span>}
                     </button>
                 ))}
             </nav>
-            <p className="mt-3 text-sm text-muted">Question {at + 1} of {count} · {assessed} assessed</p>
+            <p className="mt-3 text-sm text-muted">Question {at + 1} of {count}, {assessed} assessed</p>
 
             {/* All stay mounted, so a half-written answer survives moving between them. */}
             <ol className="mt-3">

@@ -82,7 +82,6 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await page.getByLabel(/PDF file/).setInputFiles({ name: "resume.pdf", mimeType: "application/pdf", buffer: resume })
     await page.getByRole("button", { name: "Save resume" }).click()
     await expect(page.getByRole("heading", { name: "Frontend roles" })).toBeVisible()
-    await page.getByRole("button", { name: "View saved text" }).click()
     await expect(page.locator("pre")).toContainText("Alex Example")
 
     await nav.getByRole("link", { name: "Dashboard" }).click()
@@ -229,7 +228,7 @@ test("practise interview answers and get feedback against the rubric", async ({ 
     await page.reload()
     await expect(page.getByText("75%", { exact: true })).toBeVisible()
     await page.getByRole("link", { name: "All sessions" }).click()
-    await expect(page.getByText("1 of 5 assessed · average 75%")).toBeVisible()
+    await expect(page.getByText("1 of 5 assessed, average 75%")).toBeVisible()
     expect(await overflow()).toBeLessThanOrEqual(0)
 
     // A report's questions can be practised too.
@@ -270,7 +269,7 @@ test("the Copilot answers from the user's own records", async ({ page }) => {
     await page.getByRole("link", { name: "Copilot" }).click()
     await page.getByLabel("Your career goal").fill("Senior frontend developer")
     await page.getByRole("button", { name: "Save goal" }).click()
-    await expect(page.getByText("Saved.")).toBeVisible()
+    await expect(page.getByText("Saved.", { exact: true })).toBeVisible()
 
     await page.getByRole("button", { name: "Which applications need a follow-up?" }).click()
     const chat = page.getByRole("region", { name: "Chat" })
@@ -377,7 +376,7 @@ test("delete an account and everything in it", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await page.getByRole("button", { name: "Open menu" }).click()
     await page.getByRole("link", { name: "Account", exact: true }).click()
-    await expect(page.getByText(email)).toBeVisible()
+    await expect(page.getByRole("main").getByText(email)).toBeVisible()
 
     const remove = page.getByRole("button", { name: "Delete my account" })
     await page.getByLabel("Your password").fill("not-my-password")
@@ -413,7 +412,7 @@ test("switch theme, keep it, and get a page for a wrong address", async ({ page 
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible()
     await page.getByRole("link", { name: "Go to the home page" }).click()
     await expect(page).toHaveURL(/localhost:4173\/$/)
-    await expect(page.getByRole("heading", { name: "Your next career move, powered by AI." })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "See what the job asks for, and what your resume proves." })).toBeVisible()
 })
 
 test("a report on a phone shows one score and every tab", async ({ page }) => {
@@ -575,4 +574,65 @@ test("public pages lead to sign-up, and a signed-in user is sent to the dashboar
         await page.goto(path)
         await expect(page).toHaveURL(/\/dashboard$/)
     }
+})
+
+test("search, the application table and details, the job panel and resume changes", async ({ page, context }) => {
+    await page.goto("/register")
+    await page.getByLabel(/name/i).first().fill("Workspace User")
+    await page.getByLabel(/email/i).fill(`workspace-${Date.now()}@example.com`)
+    await setPassword(page, "Str0ng!pass")
+    await page.getByRole("button", { name: /create account/i }).click()
+    await expect(page.getByText("Recent Reports")).toBeVisible()
+
+    // Ctrl+K, type, Enter.
+    await page.keyboard.press("Control+k")
+    const search = page.getByRole("combobox", { name: "Search pages and reports" })
+    await search.fill("applic")
+    await search.press("Enter")
+    await expect(page).toHaveURL(/\/applications$/)
+    await expect(page.getByRole("dialog", { name: "Search" })).toHaveCount(0)
+
+    await page.getByRole("button", { name: "Add application" }).click()
+    await page.getByLabel("Company").fill("Globex")
+    await page.getByLabel("Job title").fill("React Engineer")
+    await page.getByRole("button", { name: "Save application" }).click()
+    await page.getByRole("button", { name: "Table" }).click()
+    const table = page.getByRole("region", { name: "Applications table" })
+    await table.getByLabel("Stage for React Engineer at Globex").selectOption("applied")
+    await expect(table.getByLabel("Stage for React Engineer at Globex")).toBeEnabled()
+    await table.getByRole("button", { name: "React Engineer", exact: true }).click()
+    const details = page.getByRole("dialog", { name: "Application details" })
+    await expect(details.getByRole("listitem")).toContainText([ "Saved", "Applied" ])
+    await page.keyboard.press("Escape")
+    await expect(details).toHaveCount(0)
+
+    // On a phone the job's details open over the list.
+    await page.setViewportSize({ width: 390, height: 780 })
+    await page.goto("/jobs")
+    await page.getByRole("button", { name: "React Developer (Remote)", exact: true }).click()
+    const job = page.getByRole("dialog", { name: "Job details" })
+    await expect(job.getByRole("link", { name: /Apply on Himalayas/ })).toBeVisible()
+    await job.getByRole("button", { name: "Close" }).click()
+    await expect(job).toHaveCount(0)
+
+    // A second version of a resume can be compared with the first.
+    const pdf = async (line) => {
+        const printer = await context.newPage()
+        await printer.setContent(`<p>Alex Example</p><p>${line}</p>`)
+        const file = await printer.pdf()
+        await printer.close()
+        return { name: "resume.pdf", mimeType: "application/pdf", buffer: file }
+    }
+    await page.goto("/resumes")
+    await page.getByRole("button", { name: "Add resume" }).click()
+    await page.getByLabel("Name").fill("Frontend roles")
+    await page.getByLabel(/PDF file/).setInputFiles(await pdf("React developer."))
+    await page.getByRole("button", { name: "Save resume" }).click()
+    await expect(page.locator("pre")).toContainText("React developer.")
+    await page.getByLabel("Upload new version").setInputFiles(await pdf("React and Node.js developer."))
+    await expect(page.locator("pre")).toContainText("React and Node.js developer.")
+    await page.getByLabel("Show changes since version 1").check()
+    await expect(page.locator("pre")).toContainText("Removed: React developer.")
+    await expect(page.locator("pre")).toContainText("Added: React and Node.js developer.")
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 })

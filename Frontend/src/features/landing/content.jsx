@@ -1,22 +1,32 @@
-import { Bar, Chips, Rows, row } from "./demos"
-
+// The three that carry the workflow, each shown with its screen.
 export const features = [
     {
-        title: "AI resume analysis", wide: true,
-        text: "Paste a job description and get the requirements checked against your resume, line by line.",
-        demo: <Rows items={[ [ "React: “built the booking app in React”", "shown" ], [ "Docker", "not found" ] ]} />,
+        title: "Resume analysis",
+        text: "Each requirement of a job checked against your resume, with the words that prove it quoted back.",
+        shot: "report",
+        alt: "A report with a match score, a strip showing which requirements are met, and the biggest gaps",
     },
     {
-        title: "Match score", text: "A score with its parts shown, so you can check how it was worked out.",
-        demo: <><p className="mb-2 text-3xl font-semibold">74%</p><Bar value={74} /></>,
+        title: "Application tracking",
+        text: "Stages, notes and follow-up dates, as cards, a table or a board.",
+        shot: "applications",
+        alt: "The applications page with a bar of applications by stage above a list of jobs",
     },
-    { title: "Skill gap detection", text: "What the role asks for that your resume does not show.", demo: <Chips items={[ "Docker · high", "CI/CD · medium", "Testing · medium" ]} /> },
-    { title: "Preparation roadmap", text: "A day-by-day plan you can tick off.", demo: <Rows items={[ [ "Day 1: Containers", "done" ], [ "Day 2: Pipelines", "next" ] ]} /> },
-    { title: "Remote job discovery", text: "Search remote roles listed by Himalayas and save them.", demo: <Rows items={[ [ "Frontend Developer", "Remote" ], [ "Data Engineer", "Remote" ] ]} /> },
-    { title: "Application tracking", wide: true, text: "Stages, notes and follow-up dates, as a list or a board.", demo: <Chips items={[ "Saved 3", "Applied 5", "Interview 2", "Offer 1" ]} /> },
-    { title: "Interview practice", text: "Type answers and get feedback against a scoring guide you can read.", demo: <Rows items={[ [ "Question 1 of 5", "assessed" ] ]} /> },
-    { title: "AI Career Copilot", text: "Ask about your job search. It answers from your own records.", demo: <p className={row}>Which applications need a follow-up?</p> },
-    { title: "GitHub portfolio", text: "Feature your public repositories and say what you did on each.", demo: <Rows items={[ [ "booking-site", "★ Featured" ] ]} /> },
+    {
+        title: "Skills and gaps",
+        text: "What you list, how well you know it, and what the jobs asked for that you have not shown.",
+        shot: "skills",
+        alt: "The skills page with counts by level, a list of skills and the gaps found in reports",
+    },
+]
+
+export const more = [
+    { title: "Match score", text: "A score with its parts shown, so you can check how it was worked out." },
+    { title: "Preparation roadmap", text: "A day-by-day plan you can tick off." },
+    { title: "Interview practice", text: "Type answers and get feedback against a scoring guide you can read." },
+    { title: "Remote jobs", text: "Search remote roles listed by Himalayas and save them." },
+    { title: "Career Copilot", text: "Ask about your job search. It answers from your own records." },
+    { title: "GitHub portfolio", text: "Feature your public repositories and say what you did on each." },
 ]
 
 export const steps = [

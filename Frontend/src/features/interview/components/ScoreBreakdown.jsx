@@ -1,15 +1,20 @@
+// The swatch matches the coverage strip above: filled if shown, red stripes if not.
 const Requirement = ({ item }) => (
-    <li className="flex gap-3">
-        <span aria-hidden className={`material-symbols-outlined text-[18px] ${item.met ? "text-success" : "text-danger"}`}>
-            {item.met ? "check_circle" : "cancel"}
-        </span>
+    <li className="flex gap-3 py-3">
+        <span aria-hidden className={`mt-1 h-3 w-3 shrink-0 rounded-[2px] ${item.met ? "bg-primary" : "hatched"}`} />
         <div className="min-w-0">
-            <p className="text-sm text-fg-soft">
+            <p className="text-sm font-medium">
                 {item.name}
-                <span className="ml-2 text-xs text-muted">{item.importance}</span>
-                <span className="sr-only">{item.met ? ", shown" : ", not found"}</span>
+                <span className="ml-2 text-xs font-normal text-muted">{item.importance}</span>
             </p>
-            {item.met && <p className="mt-0.5 break-words text-xs italic text-muted">&ldquo;{item.evidence}&rdquo;</p>}
+            {item.met ? (
+                <p className="mt-1 break-words text-sm leading-relaxed">
+                    <span className="sr-only">Shown in your resume: </span>
+                    <span className="marked">&ldquo;{item.evidence}&rdquo;</span>
+                </p>
+            ) : (
+                <p className="mt-1 text-sm text-danger">Not found in your resume</p>
+            )}
         </div>
     </li>
 )
@@ -52,7 +57,7 @@ const ScoreBreakdown = ({ report }) => {
             </p>
 
             <h2 className="mt-8 text-lg font-semibold">Requirements ({report.requirements.length})</h2>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-2 divide-y divide-line">
                 {report.requirements.map((item) => <Requirement key={item.name} item={item} />)}
             </ul>
         </section>
