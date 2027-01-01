@@ -60,7 +60,10 @@ test("register, sign in, analyse a PDF resume and download the tailored one", as
     await expect(page.getByText("Copied", { exact: true })).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("[which users]")
     await page.setViewportSize({ width: 360, height: 740 })
+    // Fonts differ between machines, so the layout has to survive a much wider one.
+    const wider = await page.addStyleTag({ content: "*:not(.material-symbols-outlined) { font-family: monospace !important }" })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+    await wider.evaluate((tag) => tag.remove())
     await page.setViewportSize({ width: 1280, height: 720 })
 
     const download = page.waitForEvent("download")

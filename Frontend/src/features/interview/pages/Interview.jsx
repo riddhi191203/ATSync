@@ -26,7 +26,7 @@ const toggle = (active) =>
   }`
 
 const tabStyle = (active) =>
-  `-mb-px cursor-pointer whitespace-nowrap border-b-[3px] px-1 py-2.5 text-sm font-semibold sm:px-4 ${
+  `-mb-px min-w-0 cursor-pointer border-b-[3px] px-0.5 py-2.5 text-xs font-semibold sm:px-4 sm:text-sm ${
     active ? "border-primary text-fg" : "border-transparent text-muted hover:text-fg"
   }`
 
