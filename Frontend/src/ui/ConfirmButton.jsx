@@ -7,7 +7,7 @@ const ConfirmButton = ({ label, question, onConfirm, className = "" }) => {
 
     if (!asking) {
         return (
-            <button type="button" onClick={() => setAsking(true)} className={`cursor-pointer text-sm text-muted hover:text-danger ${className}`}>
+            <button type="button" onClick={() => setAsking(true)} className={`inline-flex min-h-6 cursor-pointer items-center text-sm text-muted hover:text-danger ${className}`}>
                 {label}
             </button>
         )
@@ -28,11 +28,11 @@ const ConfirmButton = ({ label, question, onConfirm, className = "" }) => {
                         setAsking(false)
                     }
                 }}
-                className="cursor-pointer font-semibold text-danger hover:text-danger disabled:opacity-60"
+                className="min-h-6 cursor-pointer font-semibold text-danger hover:underline disabled:opacity-60"
             >
                 Yes, delete
             </button>
-            <button type="button" autoFocus onClick={() => setAsking(false)} className="cursor-pointer text-muted hover:text-fg">
+            <button type="button" autoFocus onClick={() => setAsking(false)} className="min-h-6 cursor-pointer text-muted hover:text-fg">
                 Cancel
             </button>
         </span>

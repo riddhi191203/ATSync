@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from "react"
 import { useSeo } from "../../../shared/seo/useSeo"
-import { Alert, ErrorState, Loading } from "../../../ui/Status"
+import { Alert, ErrorState } from "../../../ui/Status"
+import EmptyState from "../../../ui/EmptyState"
+import PageHeader from "../../../ui/PageHeader"
+import { PageSkeleton } from "../../../ui/Skeleton"
 import ConfirmButton from "../../../ui/ConfirmButton"
 import * as api from "../services/resumes.api"
-import { field, primary } from "../../../ui/styles"
+import { field, panel, primary, textButton, textLink } from "../../../ui/styles"
 
 const message = (error) => error.response?.data?.message || "Something went wrong. Please try again."
 const day = (value) => new Date(value).toLocaleDateString()
@@ -38,7 +41,7 @@ const UploadForm = ({ onAdded }) => {
     }
 
     return (
-        <form onSubmit={submit} noValidate className="rounded-2xl border border-line bg-card p-6">
+        <form onSubmit={submit} noValidate className={panel}>
             <h2 className="text-lg font-semibold">Add a resume</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
                 <label className="text-sm text-fg-soft">
@@ -92,17 +95,17 @@ const ResumeCard = ({ resume, onChanged }) => {
     }
 
     return (
-        <li className="rounded-2xl border border-line bg-card p-6">
+        <li className={panel}>
             {name === null ? (
                 <div className="flex items-start justify-between gap-4">
                     <h2 className="min-w-0 break-words text-lg font-semibold">{resume.name}</h2>
-                    <button type="button" onClick={() => setName(resume.name)} className="cursor-pointer text-sm text-link hover:text-link">Rename</button>
+                    <button type="button" onClick={() => setName(resume.name)} className={textLink}>Rename</button>
                 </div>
             ) : (
                 <form onSubmit={rename} className="flex flex-wrap items-center gap-3">
                     <input aria-label="New name" autoFocus value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className={`${field} flex-1`} />
                     <button type="submit" className={primary}>Save</button>
-                    <button type="button" onClick={() => setName(null)} className="cursor-pointer text-sm text-muted">Cancel</button>
+                    <button type="button" onClick={() => setName(null)} className={textButton}>Cancel</button>
                 </form>
             )}
 
@@ -122,7 +125,7 @@ const ResumeCard = ({ resume, onChanged }) => {
             </ol>
 
             <div className="mt-4 flex flex-wrap items-center gap-5">
-                <label className="cursor-pointer text-sm font-semibold text-link focus-within:underline hover:text-link">
+                <label className={`focus-within:underline ${textLink}`}>
                     Upload new version
                     <input
                         type="file"
@@ -135,7 +138,7 @@ const ResumeCard = ({ resume, onChanged }) => {
                         }}
                     />
                 </label>
-                <button type="button" onClick={toggleText} aria-expanded={text !== null} className="cursor-pointer text-sm text-muted hover:text-fg">
+                <button type="button" onClick={toggleText} aria-expanded={text !== null} className={textButton}>
                     {text === null ? "View saved text" : "Hide text"}
                 </button>
                 <ConfirmButton label="Delete resume" question={`Delete "${resume.name}"?`} onConfirm={() => run(() => api.deleteResume(resume._id))} />
@@ -172,24 +175,21 @@ const Resumes = () => {
     if (!resumes) {
         return error
             ? <ErrorState title="Could not load your resumes" text={error} onRetry={load} />
-            : <Loading title="Loading resumes..." />
+            : <PageSkeleton label="Loading resumes" />
     }
 
     return (
         <>
-            <h1 className="text-3xl font-black tracking-tight">Resumes</h1>
-            <p className="mt-2 max-w-xl text-muted">Save a resume once, keep versions for different roles and pick one when you analyse a job.</p>
+            <PageHeader title="Resumes" description="Save a resume once, keep versions for different roles and pick one when you analyse a job." />
 
-            <div className="mt-8">
-                <UploadForm onAdded={load} />
-            </div>
+            <UploadForm onAdded={load} />
 
             <Alert message={error} className="mt-6" />
 
             {resumes.length === 0 ? (
-                <p className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">No saved resumes yet.</p>
+                <div className="mt-6"><EmptyState title="No saved resumes yet." text="Add a PDF above, then choose it when you analyse a job." /></div>
             ) : (
-                <ul className="mt-8 grid gap-6 lg:grid-cols-2">
+                <ul className="mt-6 grid items-start gap-6 lg:grid-cols-2">
                     {resumes.map((resume) => <ResumeCard key={resume._id} resume={resume} onChanged={load} />)}
                 </ul>
             )}
