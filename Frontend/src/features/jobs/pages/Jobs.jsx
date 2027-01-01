@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router"
 import { useSeo } from "../../../shared/seo/useSeo"
-import { Alert, ErrorState, Loading } from "../../../ui/Status"
+import { Alert, ErrorState } from "../../../ui/Status"
+import EmptyState from "../../../ui/EmptyState"
+import PageHeader from "../../../ui/PageHeader"
+import Skeleton from "../../../ui/Skeleton"
 import { createApplication, listApplications } from "../../applications/services/applications.api"
 import { salaryOf, toApplication } from "../listing"
 import { searchJobs } from "../services/jobs.api"
-import { field, panel, primary } from "../../../ui/styles"
+import { field, panel, primary, secondary, textLink } from "../../../ui/styles"
 
 const COUNTRIES = [
     [ "IN", "India" ], [ "US", "United States" ], [ "GB", "United Kingdom" ], [ "CA", "Canada" ],
@@ -38,9 +41,9 @@ const Job = ({ job, saved, saving, onSave }) => {
                 {/* Their terms: the apply link is used exactly as given. */}
                 <a href={job.url} target="_blank" rel="noopener noreferrer" aria-label={`Apply on Himalayas: ${job.title}`} className={primary}>Apply on Himalayas</a>
                 {saved ? (
-                    <Link to="/applications" className="text-success hover:text-success">In your tracker</Link>
+                    <Link to="/applications" className="inline-flex min-h-6 items-center font-semibold text-success hover:underline">In your tracker</Link>
                 ) : (
-                    <button type="button" disabled={saving} onClick={() => onSave(job)} aria-label={`Save to tracker: ${job.title}`} className="cursor-pointer text-link hover:text-link disabled:opacity-60">
+                    <button type="button" disabled={saving} onClick={() => onSave(job)} aria-label={`Save to tracker: ${job.title}`} className={secondary}>
                         Save to tracker
                     </button>
                 )}
@@ -106,14 +109,16 @@ const Jobs = () => {
 
     return (
         <>
-            <h1 className="text-3xl font-black tracking-tight">Jobs</h1>
-            <p className="mt-2 max-w-2xl text-muted">
-                Remote jobs only, listed by{" "}
-                <a href="https://himalayas.app" target="_blank" rel="noopener noreferrer" className="text-link hover:text-link">Himalayas</a>.
-                ATSync does not check the listings.
-            </p>
+            <PageHeader
+                title="Jobs"
+                description={<>
+                    Remote jobs only, listed by{" "}
+                    <a href="https://himalayas.app" target="_blank" rel="noopener noreferrer" className={textLink}>Himalayas</a>.
+                    ATSync does not check the listings.
+                </>}
+            />
 
-            <form role="search" onSubmit={submit} className={`mt-6 flex flex-col gap-4 md:flex-row md:items-end ${panel}`}>
+            <form role="search" onSubmit={submit} className={`flex flex-col gap-4 md:flex-row md:items-end ${panel}`}>
                 <label className="block flex-1 text-sm text-fg-soft">
                     Role or skill
                     <input type="search" value={form.q} maxLength={100} onChange={(e) => setForm({ ...form, q: e.target.value })} className={`mt-1.5 ${field}`} />
@@ -134,14 +139,14 @@ const Jobs = () => {
             <Alert message={error} className="mt-6" />
 
             {!result ? (
-                busy ? <Loading title="Finding jobs..." /> : <ErrorState title="Could not load jobs" onRetry={() => load({ ...form, q: form.q.trim() })} />
+                busy ? <div role="status" aria-label="Finding jobs" className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3"><Skeleton className="h-56" /><Skeleton className="h-56" /><Skeleton className="h-56" /></div> : <ErrorState title="Could not load jobs" onRetry={() => load({ ...form, q: form.q.trim() })} />
             ) : (
                 <section aria-label="Listings" aria-busy={busy} className="mt-8">
                     <p role="status" className="text-sm text-muted">
                         {busy ? "Searching..." : `${result.total.toLocaleString("en-US")} ${result.total === 1 ? "listing" : "listings"}, newest first`}
                     </p>
                     {result.jobs.length === 0 ? (
-                        <p className="mt-4 text-sm text-muted">Nothing matched. Try a broader word or include worldwide jobs.</p>
+                        <div className="mt-4"><EmptyState title="Nothing matched." text="Try a broader word or include worldwide jobs." /></div>
                     ) : (
                         <ul className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {result.jobs.map((job) => <Job key={job.id} job={job} saved={savedUrls.has(job.url)} saving={savingId === job.id} onSave={save} />)}

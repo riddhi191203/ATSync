@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import { listResumes } from "../../resumes/services/resumes.api"
 import { Alert } from "../../../ui/Status"
+import { panel, primary, textButton, field as shared } from "../../../ui/styles"
 import { dayOf, formatDay, stageLabel, STAGES } from "../stages"
 
-const field = "mt-1.5 w-full rounded-xl border border-line-strong bg-page px-4 py-2.5 text-sm text-fg outline-none focus:border-primary"
+const field = `mt-1.5 ${shared}`
 
 const valuesFrom = (application) => ({
     company: application.company ?? "",
@@ -61,7 +62,7 @@ const ApplicationForm = ({ initial, onSave, onCancel }) => {
     }
 
     return (
-        <form onSubmit={submit} noValidate aria-label={editing ? "Edit application" : "New application"} className="rounded-2xl border border-line bg-card p-6">
+        <form onSubmit={submit} noValidate aria-label={editing ? "Edit application" : "New application"} className={panel}>
             <h2 className="text-lg font-semibold">{editing ? "Edit application" : "New application"}</h2>
 
             <div className="mt-4 grid gap-4 text-sm text-fg-soft md:grid-cols-2">
@@ -96,10 +97,10 @@ const ApplicationForm = ({ initial, onSave, onCancel }) => {
             <Alert message={error} className="mt-4" />
 
             <div className="mt-5 flex flex-wrap items-center gap-4">
-                <button type="submit" disabled={busy} className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60">
+                <button type="submit" disabled={busy} className={primary}>
                     {busy ? "Saving..." : "Save application"}
                 </button>
-                <button type="button" onClick={onCancel} className="cursor-pointer text-sm text-muted hover:text-fg">Cancel</button>
+                <button type="button" onClick={onCancel} className={textButton}>Cancel</button>
             </div>
         </form>
     )

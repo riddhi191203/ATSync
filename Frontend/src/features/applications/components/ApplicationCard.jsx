@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 import ConfirmButton from "../../../ui/ConfirmButton"
+import { field, textButton, textLink } from "../../../ui/styles"
 import { formatDay, isDue, STAGES } from "../stages"
 
 const ApplicationCard = ({ application, onMove, onEdit, onDelete }) => (
@@ -19,15 +20,15 @@ const ApplicationCard = ({ application, onMove, onEdit, onDelete }) => (
             aria-label={`Stage for ${application.jobTitle} at ${application.company}`}
             value={application.stage}
             onChange={(e) => onMove(application, e.target.value)}
-            className="mt-3 w-full rounded-lg border border-line-strong bg-page px-3 py-2 text-sm text-fg outline-none focus:border-primary"
+            className={`mt-3 ${field}`}
         >
             {STAGES.map((stage) => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
         </select>
 
         <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-            <button type="button" onClick={() => onEdit(application)} className="cursor-pointer text-link hover:text-link">Edit</button>
-            {application.jobUrl && <a href={application.jobUrl} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-fg">Job post</a>}
-            {application.reportId && <Link to={`/interview/${application.reportId}`} className="text-muted hover:text-fg">Report</Link>}
+            <button type="button" onClick={() => onEdit(application)} className={textLink}>Edit</button>
+            {application.jobUrl && <a href={application.jobUrl} target="_blank" rel="noopener noreferrer" className={textButton}>Job post</a>}
+            {application.reportId && <Link to={`/interview/${application.reportId}`} className={textButton}>Report</Link>}
             <ConfirmButton label="Delete" question="Delete this application?" onConfirm={() => onDelete(application)} />
         </div>
     </li>

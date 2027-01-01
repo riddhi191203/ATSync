@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 import { useSeo } from "../../../shared/seo/useSeo"
-import { Alert, ErrorState, Loading } from "../../../ui/Status"
+import { Alert, ErrorState } from "../../../ui/Status"
+import EmptyState from "../../../ui/EmptyState"
+import PageHeader from "../../../ui/PageHeader"
+import { PageSkeleton } from "../../../ui/Skeleton"
+import { control, primary } from "../../../ui/styles"
 import ApplicationCard from "../components/ApplicationCard"
 import ApplicationForm from "../components/ApplicationForm"
 import * as api from "../services/applications.api"
@@ -73,7 +77,7 @@ const Applications = () => {
     if (!applications) {
         return error
             ? <ErrorState title="Could not load your applications" text={error} onRetry={load} />
-            : <Loading title="Loading applications..." />
+            : <PageSkeleton label="Loading applications" />
     }
 
     const card = (application) => (
@@ -94,37 +98,31 @@ const Applications = () => {
 
     return (
         <>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="text-3xl font-black tracking-tight">Applications</h1>
-                    <p className="mt-2 max-w-xl text-muted">Keep track of where you have applied and when to follow up.</p>
-                </div>
+            <PageHeader title="Applications" description="Keep track of where you have applied and when to follow up.">
                 {!editing && (
-                    <button type="button" onClick={() => setEditing({})} className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">
-                        Add application
-                    </button>
+                    <button type="button" onClick={() => setEditing({})} className={`shrink-0 ${primary}`}>Add application</button>
                 )}
-            </div>
+            </PageHeader>
 
             {editing && (
-                <div className="mt-8">
+                <div className="mb-6">
                     <ApplicationForm key={editing._id ?? "new"} initial={editing} onSave={save} onCancel={() => setEditing(null)} />
                 </div>
             )}
 
-            <Alert message={error} className="mt-6" />
+            <Alert message={error} className="mb-6" />
 
             {applications.length === 0 ? (
-                <p className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">No applications yet.</p>
+                <EmptyState title="No applications yet." text="Add one here, or use “Track this job” on a report or a job listing." />
             ) : (
                 <>
-                    <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
                         <div role="group" aria-label="View" className="flex rounded-xl border border-line bg-card p-1">
                             {toggle("list", "List")}
                             {toggle("board", "Board")}
                         </div>
                         {view === "list" && (
-                            <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-xl border border-line-strong bg-card px-4 py-2 text-sm text-fg">
+                            <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value)} className={control}>
                                 <option value="all">All ({applications.length})</option>
                                 <option value="due">Follow-up due ({due})</option>
                                 {STAGES.map((stage) => (

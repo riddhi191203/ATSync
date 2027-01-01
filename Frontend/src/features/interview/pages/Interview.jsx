@@ -11,7 +11,7 @@ import ScoreBreakdown from "../components/ScoreBreakdown"
 import ScoreSummary, { GapList } from "../components/ScoreSummary"
 import { bySeverity } from "../gaps"
 import { Alert, ErrorState, Loading } from "../../../ui/Status"
-import { panel, primary } from "../../../ui/styles"
+import { panel, primary, secondary } from "../../../ui/styles"
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -19,9 +19,6 @@ const TABS = [
   { id: "roadmap", label: "Roadmap" },
   { id: "tips", label: "Resume tips" },
 ]
-
-const secondary =
-  "cursor-pointer rounded-xl border border-line-strong px-5 py-2.5 text-center text-sm font-semibold text-fg-soft hover:border-primary hover:text-fg disabled:cursor-wait disabled:opacity-60"
 
 const toggle = (active) =>
   `cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold transition ${
